@@ -40,7 +40,11 @@ MEMORY
 FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 1024K
 RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 128K
 ITCMRAM (xrw)      : ORIGIN = 0x00000000, LENGTH = 64K
-RTT_RAM (rw)   : ORIGIN = 0x38000000, LENGTH = 8K
+/* SRAM4 region 1: shared RTT, separate trace buffers, then 8 KiB spare. */
+RTT_RAM (rw)       : ORIGIN = 0x38000000, LENGTH = 8K
+SYSVIEW_CM7 (rw)   : ORIGIN = 0x38002000, LENGTH = 8K
+SYSVIEW_CM4 (rw)   : ORIGIN = 0x38004000, LENGTH = 8K
+TRACE_SPARE (rw)   : ORIGIN = 0x38006000, LENGTH = 8K
 }
 /* Highest address of the user mode stack */
 _estack = 0x20020000;    /* end of RAM */
@@ -230,6 +234,14 @@ SECTIONS
     *(.rtt_buffer)
     . = ALIGN(32);
   } >RTT_RAM
+
+  /* Only this image owns the channel in its assigned 8 KiB slot. */
+  .sysview (NOLOAD) :
+  {
+    . = ALIGN(32);
+    *(.sysview_buffer)
+    . = ALIGN(32);
+  } >SYSVIEW_CM7
 
   /* Remove information from the standard libraries */
   /DISCARD/ :

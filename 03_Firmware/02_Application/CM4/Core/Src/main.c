@@ -25,8 +25,10 @@
 
 #include "elog.h"                 /* Middleware                               */
 #include "elog_init.h"
+#include "SEGGER_SYSVIEW.h"
 
 #include "debug.h"                /* User modules                             */
+#include "system_view.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -115,6 +117,12 @@ int main(void)
 
   /* Initialize all configured peripherals */
   /* USER CODE BEGIN 2 */
+#if SYSTEM_VIEW_ENABLE
+    if (0 != SystemView_Init())
+    {
+        Error_Handler();
+    }
+#endif  /* SYSTEM_VIEW_ENABLE */
     if (0 != Debug_Init())
     {
         Error_Handler();
@@ -135,9 +143,15 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+#if SYSTEM_VIEW_ENABLE
+    SEGGER_SYSVIEW_MarkStart(SYSTEM_VIEW_MARKER_LOOP);
+#endif  /* SYSTEM_VIEW_ENABLE */
 #if DEBUG_LOG_ENABLE
     log_d("System Running...");
 #endif  /* DEBUG_LOG_ENABLE */
+#if SYSTEM_VIEW_ENABLE
+    SEGGER_SYSVIEW_MarkStop(SYSTEM_VIEW_MARKER_LOOP);
+#endif  /* SYSTEM_VIEW_ENABLE */
     HAL_Delay(500U);
   }
   /* USER CODE END 3 */

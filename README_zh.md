@@ -32,13 +32,15 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 通信模块
 ├── 03_Firmware/                        # 嵌入式固件
 │   ├── 01_Bootloader/                  # 引导程序
-│   └── 02_Application/                 # 双核启动与日志输出（RTT / USART1）
+│   └── 02_Application/                 # 双核启动、日志与 SystemView 追踪
 └── 04_Tools/                           # 上位机及辅助工具
 ```
 
 ## 当前进度
 
 [STM32H757XIH6 应用固件](03_Firmware/02_Application/README_zh.md)已实现双核启动同步。CM7（480 MHz）和 CM4（240 MHz）使用 EasyLogger 记录运行日志，通过硬件信号量协调写入。默认通过 SEGGER RTT 输出，用 J-Link 即可查看两核日志，也可在编译时切换到 USART1。
+
+已用 SEGGER SystemView 在开发板上同时录制两核的 SysTick 中断和主循环标记。详见[录制步骤与实测截图](03_Firmware/02_Application/README_zh.md#用-systemview-录制)。
 
 在 `03_Firmware/02_Application/` 下运行 `make -C Makefile` 可构建两核固件。用 VS Code 打开该目录，按 F5 可依次构建 CM4 和 CM7，通过 J-Link 烧录两核并调试 CM7。
 

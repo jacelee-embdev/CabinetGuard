@@ -22,6 +22,9 @@
 #include "stm32h7xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "SEGGER_SYSVIEW.h"       /* Middleware                               */
+
+#include "system_view.h"          /* User modules                             */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -183,11 +186,23 @@ void PendSV_Handler(void)
 void SysTick_Handler(void)
 {
   /* USER CODE BEGIN SysTick_IRQn 0 */
-
+#if SYSTEM_VIEW_ENABLE
+    /* SysTick starts before the local RTT channel is configured. */
+    const uint8_t trace_ready = g_system_view_ready;
+    if (0U != trace_ready)
+    {
+        SEGGER_SYSVIEW_RecordEnterISR();
+    }
+#endif  /* SYSTEM_VIEW_ENABLE */
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();
   /* USER CODE BEGIN SysTick_IRQn 1 */
-
+#if SYSTEM_VIEW_ENABLE
+    if (0U != trace_ready)
+    {
+        SEGGER_SYSVIEW_RecordExitISR();
+    }
+#endif  /* SYSTEM_VIEW_ENABLE */
   /* USER CODE END SysTick_IRQn 1 */
 }
 

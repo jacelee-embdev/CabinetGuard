@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "usart.h"
+#include "tim.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -27,8 +28,11 @@
 
 #include "elog.h"                 /* Middleware                               */
 #include "elog_init.h"
+#include "SEGGER_SYSVIEW.h"
+#include "SEGGER_RTT.h"
 
 #include "debug.h"                /* User modules                             */
+#include "system_view.h"
 #include "bsp_mpu.h"
 /* USER CODE END Includes */
 
@@ -39,6 +43,9 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+
+#define SHARED_RTT_ENABLE (SYSTEM_VIEW_ENABLE ||                               \
+    (DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)))
 
 /* DUAL_CORE_BOOT_SYNC_SEQUENCE: Define for dual core boot synchronization    */
 /*                             demonstration code based on hardware semaphore */
@@ -97,9 +104,9 @@ int main(void)
   MPU_Config();
 
 /* USER CODE BEGIN Boot_Mode_Sequence_1 */
-#if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
+#if SHARED_RTT_ENABLE
     MPU_ConfigRttRegion();
-#endif  /* RTT output */
+#endif  /* SHARED_RTT_ENABLE */
 
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
   /* Wait until CPU2 boots and enters in stop mode or timeout*/
@@ -128,7 +135,7 @@ int main(void)
 HSEM notification */
 /*HW semaphore Clock enable*/
 __HAL_RCC_HSEM_CLK_ENABLE();
-    /* Reserve the shared debug output before waking CM4. */
+    /* Hold HSEM1 until both TIM2 and the RTT control block are ready. */
     const HAL_StatusTypeDef lock_status = HAL_HSEM_FastTake(DEBUG_HSEM_ID);
     if (HAL_OK != lock_status)
     {
@@ -155,7 +162,29 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART1_UART_Init();
+#if SYSTEM_VIEW_ENABLE
+    MX_TIM2_Init();
+#endif  /* SYSTEM_VIEW_ENABLE */
   /* USER CODE BEGIN 2 */
+#if SYSTEM_VIEW_ENABLE
+    if (HAL_OK != HAL_TIM_Base_Start(&htim2))
+    {
+        Error_Handler();
+    }
+#endif  /* SYSTEM_VIEW_ENABLE */
+
+#if SHARED_RTT_ENABLE
+    /* Initialize once for both clients, even with UART or disabled logs. */
+    SEGGER_RTT_Init();
+#endif  /* SHARED_RTT_ENABLE */
+
+#if SYSTEM_VIEW_ENABLE
+    if (0 != SystemView_Init())
+    {
+        Error_Handler();
+    }
+#endif  /* SYSTEM_VIEW_ENABLE */
+
     const int debug_status = Debug_Init();
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
     /* Release the startup lock before handling a stream setup failure. */
@@ -182,9 +211,15 @@ Error_Handler();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+#if SYSTEM_VIEW_ENABLE
+    SEGGER_SYSVIEW_MarkStart(SYSTEM_VIEW_MARKER_LOOP);
+#endif  /* SYSTEM_VIEW_ENABLE */
 #if DEBUG_LOG_ENABLE
     log_i("System Running...");
 #endif  /* DEBUG_LOG_ENABLE */
+#if SYSTEM_VIEW_ENABLE
+    SEGGER_SYSVIEW_MarkStop(SYSTEM_VIEW_MARKER_LOOP);
+#endif  /* SYSTEM_VIEW_ENABLE */
     HAL_Delay(1000U);
   }
   /* USER CODE END 3 */
