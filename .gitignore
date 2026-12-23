@@ -1,0 +1,5 @@
+# Local assistant configuration
+.agents/
+
+# Executables from the host GCC task in .vscode/tasks.json
+*.exe

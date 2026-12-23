@@ -1,0 +1,47 @@
+**English** | [简体中文](README_zh.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+# CabinetGuard
+
+CabinetGuard is an environmental monitor for a single equipment cabinet, designed for the dual-core STM32H757 microcontroller. The first milestone is to monitor temperature, humidity, and water leaks continuously without a computer or network connection. The touchscreen will distinguish environmental alarms from sensor faults.
+
+Later work will focus on recording when alarms start and clear and exporting logs over Ethernet so technicians can investigate events between inspections. Over-the-air (OTA) firmware updates depend on whether the site allows access to a maintenance network and scheduled downtime.
+
+## Project layout
+
+```text
+CabinetGuard/
+├── 01_Project_Management/              # Project management
+│   ├── 01_需求分析/                    # Requirements analysis
+│   ├── 02_功能定义与功能图谱/          # Feature definition and mapping
+│   ├── 03_技术方案分析与制定/          # Technical design
+│   ├── 04_硬件选型/                    # Hardware selection
+│   ├── 05_设计风险分析/                # Design risk assessment
+│   └── 06_开发计划与测试规划/          # Development and test planning
+├── 02_Reference/                       # Hardware references
+│   ├── 01_MCU/                         # Microcontroller
+│   ├── 02_Development_Board/           # Development board and onboard peripherals
+│   ├── 03_SDRAM/                       # External RAM
+│   ├── 04_SD_NAND/                     # Log storage
+│   ├── 05_W5500/                       # Ethernet module
+│   ├── 06_LCD_Touch/                   # LCD and touch input
+│   ├── 07_Temperature_Humidity/        # Temperature and humidity sensor
+│   ├── 08_Water_Leak/                  # Water leak sensor
+│   ├── 09_EEPROM/                      # Nonvolatile storage
+│   └── 10_RS485/                       # RS485 communication module
+├── 03_Firmware/                        # Embedded firmware
+│   ├── 01_Bootloader/                  # Bootloader
+│   └── 02_Application/                 # Application firmware
+└── 04_Tools/                           # Host applications and utilities
+```
+
+## Current status
+
+The project is in the planning stage. The repository has 4 top-level directories and 18 subdirectories. The [project management folder](01_Project_Management/) contains 6 documents covering requirements, features, technical design, hardware selection, design risks, and development and test plans.
+
+The reference, firmware, and tools directories contain only placeholder files. Firmware development, host tool development, and on-board testing have yet to begin.
+
+## License
+
+This project is licensed under the **MIT License**.Copyright (c) 2026 JesMicro. See the [LICENSE](LICENSE) file in the repository root for the full license text.
