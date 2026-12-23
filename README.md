@@ -32,15 +32,15 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 communication module
 ├── 03_Firmware/                        # Embedded firmware
 │   ├── 01_Bootloader/                  # Bootloader
-│   └── 02_Application/                 # Application firmware
+│   └── 02_Application/                 # Dual-core startup and peripheral initialization
 └── 04_Tools/                           # Host applications and utilities
 ```
 
 ## Current status
 
-The project is in the planning stage. The repository has 4 top-level directories and 18 subdirectories. The [project management folder](01_Project_Management/) contains 6 documents covering requirements, features, technical design, hardware selection, design risks, and development and test plans.
+The [STM32H757XIH6 CubeMX base project](03_Firmware/02_Application/README.md) synchronizes both cores at startup, configures the system clock, and initializes USART1. Both images passed a full build and offline GDB breakpoint checks. Review the CM4 processor settings before flashing.
 
-The reference, firmware, and tools directories contain only placeholder files. Firmware development, host tool development, and on-board testing have yet to begin.
+The [project management folder](01_Project_Management/) contains six documents covering requirements, features, technical design, hardware selection, risks, and test planning. Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The bootloader and host tools directories contain only placeholders.
 
 ## License
 
