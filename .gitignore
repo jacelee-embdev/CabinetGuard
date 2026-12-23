@@ -1,5 +1,46 @@
 # Local assistant configuration
+.agent/
 .agents/
 
-# Executables from the host GCC task in .vscode/tasks.json
-*.exe
+# Reproducible compiler and linker outputs
+**/Makefile/CM4/build/
+**/Makefile/CM7/build/
+**/Makefile/CM7/build_fatfs_check/
+*.o
+*.d
+*.dep
+*.crf
+*.lnp
+*.lst
+*.map
+*.axf
+
+# Reproducible firmware outputs
+*.bin
+*.hex
+*.mxxx
+
+# Superseded scatter-file backups
+*_sct.[Bb][Aa][Kk]
+
+# Generated build and debugger logs
+*.build_log.htm
+UV4_cli_output.htm
+JLinkLog.txt
+JLinkDebugLog.txt
+
+# Generated call graphs are excluded by each lab's .gitignore using exact paths.
+
+# Required project inputs and explicitly retained user configuration
+!*.uvprojx
+!*.uvoptx
+!*.uvguix.*
+!*.uvgui.*
+!*.dbgconf
+!JLinkSettings.ini
+!*.scvd
+!*.ioc
+!.mxproject
+!*.sct
+!*.lib
+!.gitkeep
