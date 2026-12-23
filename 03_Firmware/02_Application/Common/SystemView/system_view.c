@@ -15,13 +15,13 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Connect two bare-metal recorders to one RTT control block and TIM2.
+ * @brief Trace both FreeRTOS kernels using one RTT control block and TIM2.
  *
  * Processing flow:
  *
  * CM7 configures its channel before releasing the startup lock. CM4 waits
  * for that release, requests the timer clock and sets up its own channel.
- * Publish readiness before SysTick starts submitting events to SEGGER.
+ * Connect each recorder to its local FreeRTOS instance before task creation.
  *
  * @version v1.0 2026-12-23
  *
@@ -50,10 +50,17 @@
 
 #define SYSTEM_VIEW_TIMEOUT_MS (100U)  /* CM7 startup wait limit.             */
 
-/* SysTick runs during HAL initialization, before the channels are valid. */
+/* Each core publishes readiness after checking its own RTT channel. */
 volatile uint8_t g_system_view_ready = 0U;
 
 /********************************** Defines ***********************************/
+
+/********************************* Declaring **********************************/
+
+/* SEGGER_SYSVIEW_FreeRTOS.c exports this table without a header declaration. */
+extern const SEGGER_SYSVIEW_OS_API SYSVIEW_X_OS_TraceAPI;
+
+/********************************* Declaring **********************************/
 
 /**************************** Function Definitions ****************************/
 
@@ -63,7 +70,7 @@ volatile uint8_t g_system_view_ready = 0U;
 static void SystemView_SendDescription(void)
 {
     SEGGER_SYSVIEW_SendSysDesc("N=CabinetGuard " SEGGER_SYSVIEW_CORE_NAME
-                               ",D=STM32H757XIH6");
+                               ",D=STM32H757XIH6,O=FreeRTOS");
     SEGGER_SYSVIEW_SendSysDesc("I#15=SysTick");
     SEGGER_SYSVIEW_NameMarker(SYSTEM_VIEW_MARKER_LOOP, "Main loop work");
 }
@@ -106,7 +113,7 @@ int SystemView_Init(void)
 
     /************ 2. Register the local channel ***********/
     SEGGER_SYSVIEW_Init(SEGGER_SYSVIEW_TIMESTAMP_FREQ, SystemCoreClock,
-                        NULL, SystemView_SendDescription);
+                        &SYSVIEW_X_OS_TraceAPI, SystemView_SendDescription);
 
     /* The vendor initializer returns void. Check both descriptors. */
     const unsigned int channel = SEGGER_SYSVIEW_RTT_CHANNEL;
@@ -119,7 +126,7 @@ int SystemView_Init(void)
         return -1;
     }
 
-    /* Publish only after the whole local recorder is ready for SysTick. */
+    /* Publish only after the local recorder is ready for task events. */
     __DMB();
     g_system_view_ready = 1U;
     return 0;

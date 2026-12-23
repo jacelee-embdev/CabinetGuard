@@ -38,7 +38,25 @@
 
 #include "debug.h"                /* User modules                             */
 
+/* CM7 and CM4 can migrate to FreeRTOS independently. */
+#if __has_include("FreeRTOSConfig.h")
+#define ELOG_PORT_USE_FREERTOS
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
+#include "main.h"
+
+#if (configUSE_MUTEXES != 1) || (configSUPPORT_DYNAMIC_ALLOCATION != 1) || \
+    (INCLUDE_xTaskGetSchedulerState != 1) || (INCLUDE_vTaskSuspend != 1)
+#error "EasyLogger requires dynamic mutexes, scheduler state and indefinite waits"
+#endif
+#endif
+
 /********************************** Includes **********************************/
+
+#ifdef ELOG_PORT_USE_FREERTOS
+static SemaphoreHandle_t sg_elog_mutex = NULL;
+#endif
 
 /**************************** Function Definitions ****************************/
 
@@ -48,6 +66,14 @@
  */
 ElogErrCode elog_port_init(void)
 {
+#ifdef ELOG_PORT_USE_FREERTOS
+    sg_elog_mutex = xSemaphoreCreateMutex();
+    if (NULL == sg_elog_mutex)
+    {
+        Error_Handler();
+    }
+#endif
+
     return ELOG_NO_ERR;
 }
 
@@ -57,6 +83,14 @@ ElogErrCode elog_port_init(void)
  */
 ElogErrCode elog_port_deinit(void)
 {
+#ifdef ELOG_PORT_USE_FREERTOS
+    if (NULL != sg_elog_mutex)
+    {
+        vSemaphoreDelete(sg_elog_mutex);
+        sg_elog_mutex = NULL;
+    }
+#endif
+
     return ELOG_NO_ERR;
 }
 
@@ -82,20 +116,51 @@ void elog_port_output(const char * const p_log, const size_t size)
 
 /**
  * @brief Keep interrupts enabled so the HAL tick can advance during output.
- * @note Each core has one main-loop writer and its own formatting buffer.
+ * @note Each core protects its own formatting buffer after scheduling starts.
  *       Debug_Write handles inter-core exclusion with HSEM1.
  */
 void elog_port_output_lock(void)
 {
+#ifdef ELOG_PORT_USE_FREERTOS
+    const BaseType_t scheduler_state = xTaskGetSchedulerState();
+
+    if (taskSCHEDULER_NOT_STARTED == scheduler_state)
+    {
+        return;
+    }
+
+    if (taskSCHEDULER_RUNNING != scheduler_state)
+    {
+        Error_Handler();
+    }
+
+    if (pdTRUE != xSemaphoreTake(sg_elog_mutex, portMAX_DELAY))
+    {
+        Error_Handler();
+    }
+#else
     /* No per-core lock is needed in the bare-metal main loop.                */
+#endif
 }
 
 /**
- * @brief Match the empty per-core lock hook.
+ * @brief Release the per-core lock after output.
  */
 void elog_port_output_unlock(void)
 {
+#ifdef ELOG_PORT_USE_FREERTOS
+    if (taskSCHEDULER_NOT_STARTED == xTaskGetSchedulerState())
+    {
+        return;
+    }
+
+    if (pdTRUE != xSemaphoreGive(sg_elog_mutex))
+    {
+        Error_Handler();
+    }
+#else
     /* No local lock to release.                                              */
+#endif
 }
 
 /**
