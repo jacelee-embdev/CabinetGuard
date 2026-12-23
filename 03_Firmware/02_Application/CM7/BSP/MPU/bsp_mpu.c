@@ -19,7 +19,7 @@
  *
  * @version v1.0 2026-12-23
  *
- * @note 1 tab == 4 spaces! Match RTT_RAM in both linker scripts.
+ * @note 1 tab == 4 spaces! Cover all four SRAM4 slots in both images.
  *
  ******************************************************************************/
 
@@ -33,7 +33,7 @@
 
 /********************************** Defines ***********************************/
 
-#define MPU_RTT_BASE_ADDRESS (0x38000000U)  /* First 8 KiB of SRAM4.          */
+#define MPU_RTT_BASE_ADDRESS (0x38000000U)  /* First 32 KiB of SRAM4.         */
 
 /********************************** Defines ***********************************/
 
@@ -50,7 +50,7 @@ void MPU_ConfigRttRegion(void)
     region.Enable           = MPU_REGION_ENABLE;
     region.Number           = MPU_REGION_NUMBER1;
     region.BaseAddress      = MPU_RTT_BASE_ADDRESS;
-    region.Size             = MPU_REGION_SIZE_8KB;
+    region.Size             = MPU_REGION_SIZE_32KB;
     region.SubRegionDisable = 0U;
     region.TypeExtField     = MPU_TEX_LEVEL1;
     region.AccessPermission = MPU_REGION_FULL_ACCESS;

@@ -213,10 +213,7 @@ int Debug_Init(void)
 
 #if (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_UART) && defined(CORE_CM4)
     __HAL_RCC_C2_USART1_CLK_ENABLE();
-#elif (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT) && defined(CORE_CM7)
-    /* Initialize the shared control block before releasing HSEM1.            */
-    SEGGER_RTT_Init();
-#endif  /* Core-specific output setup */
+#endif  /* CM4 UART clock */
 
     const int result = setvbuf(stdout, s_buffer, _IOLBF, sizeof(s_buffer));
     if (0 != result)

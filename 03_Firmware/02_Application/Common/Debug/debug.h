@@ -57,7 +57,7 @@ extern "C" {
  * @brief Prepare this core's output before its first call to printf.
  * @retval 0  Output initialized or disabled.
  * @retval -1 The HSEM clock or stdout buffer is unavailable.
- * @note CM7 initializes the shared output before releasing HSEM1.
+ * @note CM7 initializes the shared RTT block before calling Debug_Init.
  *       Both cores must select the same output mode and logging state.
  */
 int Debug_Init(void);

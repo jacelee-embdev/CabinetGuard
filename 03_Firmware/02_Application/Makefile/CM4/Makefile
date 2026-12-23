@@ -38,6 +38,8 @@ BUILD_DIR = build
 C_SOURCES =  \
 ../../CM4/Core/Src/main.c \
 ../../Common/Debug/debug.c \
+../../Common/SystemView/system_view.c \
+../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
 ../../Middlewares_User/SEGGER_RTT/SEGGER_RTT.c \
 ../../Middlewares_User/EasyLogger/src/elog.c \
 ../../Middlewares_User/EasyLogger/src/elog_utils.c \
@@ -72,7 +74,7 @@ ASM_SOURCES =  \
 startup_stm32h757xx_CM4.s
 
 # ASMM sources
-ASMM_SOURCES = 
+ASMM_SOURCES = ../../Middlewares_User/SEGGER_RTT/SEGGER_RTT_ASM_ARMv7M.S
 
 
 
@@ -130,6 +132,8 @@ AS_INCLUDES =
 C_INCLUDES =  \
 -I../../CM4/Core/Inc \
 -I../../Common/Debug \
+-I../../Common/SystemView \
+-I../../Middlewares_User/SystemView/Inc \
 -I../../Middlewares_User/SEGGER_RTT \
 -I../../Middlewares_User/EasyLogger/inc \
 -I../../Middlewares_User/EasyLogger/init \
