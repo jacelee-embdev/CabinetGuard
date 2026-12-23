@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1104" viewBox="0 0 1000 1104" role="img" aria-labelledby="title desc">
+  <title id="title">SRAM4 debug memory layout</title>
+  <desc id="desc">Four 8 KiB regions cover 0x38000000 through 0x38007FFF. Each row shows the start address and byte count of a buffer or reserved area. Row heights are not proportional to size.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #182f44; font-size: 18px }
+    .code { font-family: Consolas, "Liberation Mono", monospace; font-size: 18px }
+    .head { font-weight: 700; font-size: 21px }
+    .meta { font-size: 16px; font-weight: 600; letter-spacing: .4px }
+    .teal { fill: #006b60 } .blue { fill: #1c509e } .muted { fill: #4c6073 } .amber { fill: #914510 }
+  </style>
+  <rect x="0" y="0" width="1000" height="1104" rx="14" fill="#f6f9fc" stroke="none"/>
+  <text x="36" y="46" text-anchor="start" class="head">SRAM4   /   32 KiB</text>
+  <text x="964" y="46" text-anchor="end" class="code muted">0x38000000 – 0x38007FFF</text>
+  <text x="52" y="92" text-anchor="start" class="meta muted">START ADDRESS</text>
+  <text x="290" y="92" text-anchor="start" class="meta muted">BUFFER</text>
+  <text x="573" y="92" text-anchor="start" class="meta muted">USE</text>
+  <text x="948" y="92" text-anchor="end" class="meta muted">SIZE</text>
+
+  <!-- RTT_RAM -->
+  <rect x="28" y="113" width="944" height="349" rx="10" fill="#fff" stroke="#cbd7e4"/>
+  <rect x="28" y="113" width="944" height="55" rx="10" fill="#dff4ee" stroke="none"/>
+  <text x="52" y="148" text-anchor="start" class="head teal">RTT_RAM</text>
+  <text x="290" y="148" text-anchor="start" class="head teal">CM7 + CM4</text>
+  <text x="948" y="148" text-anchor="end" class="head teal">8 KiB</text>
+  <text x="52" y="199" text-anchor="start" class="code muted">0x38000000</text>
+  <text x="290" y="199" text-anchor="start" class="code">_SEGGER_RTT</text>
+  <text x="573" y="199" text-anchor="start" class="muted">Shared control block</text>
+  <text x="948" y="199" text-anchor="end" class="code">168 B</text>
+  <rect x="48" y="217" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="248" text-anchor="start" class="code muted">0x380000A8</text>
+  <text x="290" y="248" text-anchor="start" class="code">Alignment padding</text>
+  <text x="948" y="248" text-anchor="end" class="code">24 B</text>
+  <rect x="48" y="266" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="297" text-anchor="start" class="code muted">0x380000C0</text>
+  <text x="290" y="297" text-anchor="start" class="code">CH0 Down</text>
+  <text x="573" y="297" text-anchor="start" class="muted">Host to target</text>
+  <text x="948" y="297" text-anchor="end" class="code">16 B</text>
+  <rect x="48" y="315" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="346" text-anchor="start" class="code muted">0x380000D0</text>
+  <text x="290" y="346" text-anchor="start" class="code">Alignment padding</text>
+  <text x="948" y="346" text-anchor="end" class="code">16 B</text>
+  <rect x="48" y="364" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="395" text-anchor="start" class="code muted">0x380000E0</text>
+  <text x="290" y="395" text-anchor="start" class="code">CH0 Up</text>
+  <text x="573" y="395" text-anchor="start" class="muted">printf / EasyLogger</text>
+  <text x="948" y="395" text-anchor="end" class="code">4096 B</text>
+  <rect x="48" y="413" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="444" text-anchor="start" class="code muted">0x380010E0</text>
+  <text x="290" y="444" text-anchor="start" class="code">Unused</text>
+  <text x="948" y="444" text-anchor="end" class="code">3872 B</text>
+
+  <!-- SYSVIEW_CM7 -->
+  <rect x="28" y="484" width="944" height="202" rx="10" fill="#fff" stroke="#cbd7e4"/>
+  <rect x="28" y="484" width="944" height="55" rx="10" fill="#e1ecff" stroke="none"/>
+  <text x="52" y="519" text-anchor="start" class="head blue">SYSVIEW_CM7</text>
+  <text x="290" y="519" text-anchor="start" class="head blue">SystemView   /   CM7</text>
+  <text x="948" y="519" text-anchor="end" class="head blue">8 KiB</text>
+  <text x="52" y="570" text-anchor="start" class="code muted">0x38002000</text>
+  <text x="290" y="570" text-anchor="start" class="code">CH1 Down</text>
+  <text x="573" y="570" text-anchor="start" class="muted">Recording commands</text>
+  <text x="948" y="570" text-anchor="end" class="code">8 B</text>
+  <rect x="48" y="588" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="619" text-anchor="start" class="code muted">0x38002008</text>
+  <text x="290" y="619" text-anchor="start" class="code">Alignment padding</text>
+  <text x="948" y="619" text-anchor="end" class="code">24 B</text>
+  <rect x="48" y="637" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="668" text-anchor="start" class="code muted">0x38002020</text>
+  <text x="290" y="668" text-anchor="start" class="code">CH1 Up</text>
+  <text x="573" y="668" text-anchor="start" class="muted">Trace events</text>
+  <text x="948" y="668" text-anchor="end" class="code">8160 B</text>
+
+  <!-- SYSVIEW_CM4 -->
+  <rect x="28" y="708" width="944" height="202" rx="10" fill="#fff" stroke="#cbd7e4"/>
+  <rect x="28" y="708" width="944" height="55" rx="10" fill="#e1ecff" stroke="none"/>
+  <text x="52" y="743" text-anchor="start" class="head blue">SYSVIEW_CM4</text>
+  <text x="290" y="743" text-anchor="start" class="head blue">SystemView   /   CM4</text>
+  <text x="948" y="743" text-anchor="end" class="head blue">8 KiB</text>
+  <text x="52" y="794" text-anchor="start" class="code muted">0x38004000</text>
+  <text x="290" y="794" text-anchor="start" class="code">CH2 Down</text>
+  <text x="573" y="794" text-anchor="start" class="muted">Recording commands</text>
+  <text x="948" y="794" text-anchor="end" class="code">8 B</text>
+  <rect x="48" y="812" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="843" text-anchor="start" class="code muted">0x38004008</text>
+  <text x="290" y="843" text-anchor="start" class="code">Alignment padding</text>
+  <text x="948" y="843" text-anchor="end" class="code">24 B</text>
+  <rect x="48" y="861" width="904" height="1" rx="0" fill="#dce4eb" stroke="none"/>
+  <text x="52" y="892" text-anchor="start" class="code muted">0x38004020</text>
+  <text x="290" y="892" text-anchor="start" class="code">CH2 Up</text>
+  <text x="573" y="892" text-anchor="start" class="muted">Trace events</text>
+  <text x="948" y="892" text-anchor="end" class="code">8160 B</text>
+
+  <!-- TRACE_SPARE -->
+  <rect x="28" y="932" width="944" height="104" rx="10" fill="#fff" stroke="#cbd7e4"/>
+  <rect x="28" y="932" width="944" height="55" rx="10" fill="#e7edf3" stroke="none"/>
+  <text x="52" y="967" text-anchor="start" class="head muted">TRACE_SPARE</text>
+  <text x="290" y="967" text-anchor="start" class="head muted">Reserved</text>
+  <text x="948" y="967" text-anchor="end" class="head muted">8 KiB</text>
+  <text x="52" y="1018" text-anchor="start" class="code muted">0x38006000</text>
+  <text x="290" y="1018" text-anchor="start" class="code">Reserved</text>
+  <text x="573" y="1018" text-anchor="start" class="muted">Future trace buffers</text>
+  <text x="948" y="1018" text-anchor="end" class="code">8192 B</text>
+  <text x="52" y="1069" text-anchor="start" class="code muted">0x38008000</text>
+  <text x="290" y="1069" text-anchor="start" class="muted">End of debug region (exclusive)</text>
+  <text x="948" y="1069" text-anchor="end" class="meta muted">Not to scale</text>
+</svg>

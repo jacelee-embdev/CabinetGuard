@@ -4,9 +4,11 @@
 
 # STM32H757XIH6 双核日志（SEGGER RTT 与 USART1）
 
-[机柜卫士](../../README_zh.md) v0.7.0 在 CM7 和 CM4 上分别运行 FreeRTOS。用 J-Link 连接 RTT 通道 0，可按标签区分两核的日志。
+> **[机柜卫士](../../README_zh.md) v0.7.1 已完成双核基础工程搭建。** 基于 STM32CubeMX 生成的工程，已将 `printf` 重定向到双核互斥访问的 USART1，并依次移植 EasyLogger、SEGGER RTT、SystemView 和 FreeRTOS。后续开发可直接复用任务调度、日志和追踪功能。
 
 ## 本次关键变更与实现步骤
+
+### v0.6.0 → v0.7.0 双核 FreeRTOS 移植
 
 从 v0.6.0（`007-dual-core-systemview-integration`）的双核裸机工程迁移到 FreeRTOS，保留 HSEM0 启动同步和共享 RTT 控制块。
 
@@ -32,67 +34,53 @@
 
 8. **上板验证**。两核编译通过。经 J-Link 烧录后，已在 RTT 通道 0 观察到两个任务按上述间隔输出 `System Running...`。
 
+### v0.7.0 → v0.7.1 SystemView 内核补丁
+
+基于 v0.7.0（`008-dual-core-freertos-integration`）修改双核共用的 FreeRTOS V10.3.1 源码，补丁标记为 `SystemView patch`。
+
+9. **补齐内核接口**。[FreeRTOS.h](Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h) 提供默认钩子，[task.h](Middlewares/Third_Party/FreeRTOS/Source/include/task.h#L1444) 声明、[tasks.c](Middlewares/Third_Party/FreeRTOS/Source/tasks.c#L3895) 实现栈起始地址查询函数 `pxTaskGetStackStart()`。
+10. **修正就绪事件**。任务进入延时、溢出延时或挂起列表时记录其离开就绪态。优先级变化时用 [prvReaddTaskToReadyList()](Middlewares/Third_Party/FreeRTOS/Source/tasks.c#L224) 重新入队，避免重复上报就绪。
+11. **追踪中断**。[port.c](Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c#L496) 记录 SysTick 进出，与 [portmacro.h](Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h#L93) 的 `portEND_SWITCHING_ISR()` 均在退出时记录是否请求任务切换。
+12. **双核验证**。SystemView 开关两种配置均编译通过，开启后上板实测。
+
+**SystemView** 录制约 4.86 秒，Core 0、Core 1 的 `defaultTask` 分别激活 4 次、2 次。
+
+[![SystemView 双核时间线](Images/systemview-dual-core.png)](Images/systemview-dual-core.png)
+
+**J-Link RTT Viewer** 显示 `I/CM7` 每秒一条，`D/CM4` 每两秒一条。
+
+[![SEGGER RTT 双核日志](Images/rtt-dual-core.png)](Images/rtt-dual-core.png)
+
 **开发约定**：CubeMX 生成代码使用 CMSIS-RTOS v2，手写代码使用 FreeRTOS 原生 API。
 
 ## 双核调试输出
 
-`printf()` 经 `_write()`、EasyLogger 经 [elog_port_output()](Middlewares_User/EasyLogger/port/elog_port.c#L103) 调用 [Debug_Write()](Common/Debug/debug.c#L234)。等待 HSEM1 超过 100 ms 时丢弃该条日志。
+[![HSEM1 加锁、RTT 或 USART1 写入及解锁流程](Images/debug-output-zh.svg)](Images/debug-output-zh.svg)
 
-```text
-  printf() / puts()                log_i() / log_d()
-         |                                 |
-      _write()                  elog_output()  [本核 Mutex]
-         |                                 |
-         |                         elog_port_output()
-         +-----------------+---------------+
-                           |
-                     Debug_Write()  [HSEM1]
-                           |
-                  +--------+--------+
-                  |                 |
-              RTT 通道 0           USART1
-```
+### 为什么用 Mutex 和 HSEM1
 
-在 [debug.h](Common/Debug/debug.h) 中用 `DEBUG_OUTPUT_MODE` 将默认的 RTT 输出切换至 [USART1](CM7/Core/Src/usart.c)。[SystemView 通道](Middlewares_User/SystemView/Inc/SEGGER_SYSVIEW_Conf.h)独立于日志输出。
+EasyLogger 用时间、级别和标签区分双核日志。[DEBUG_OUTPUT_MODE](Common/Debug/debug.h) 选择 RTT 通道 0（默认）或 [USART1](CM7/Core/Src/usart.c)，[SystemView](Middlewares_User/SystemView/Inc/SEGGER_SYSVIEW_Conf.h) 使用通道 1、2。
+
+- **核内任务互斥**。调度器启动后，[elog_output()](Middlewares_User/EasyLogger/src/elog.c#L592) 在格式化前[获取本核 Mutex](Middlewares_User/EasyLogger/port/elog_port.c#L122)，输出返回后[释放](Middlewares_User/EasyLogger/port/elog_port.c#L149)。其他任务阻塞等待，避免改写同一 `log_buf`。HSEM1 快速获取时进程号固定为 0，无法区分同核任务。
+- **核间输出互斥**。两核的 Mutex 彼此独立。[elog_port_output()](Middlewares_User/EasyLogger/port/elog_port.c#L103) 和 `_write()` 都调用 [Debug_Write()](Common/Debug/debug.c#L234)。它取得 HSEM1 后才写入共享通道，写入成功或失败都[释放 HSEM1](Common/Debug/debug.c#L192)。`printf` 绕过 EasyLogger 的锁，HSEM1 只保护一次写入。
+
+### 为什么不关中断或进入临界区
+
+两者都无法阻止另一核写入，还会延迟本核中断响应。关全局中断设置 `PRIMASK`，FreeRTOS 临界区通过 `BASEPRI` 屏蔽优先级数值 5–15 的中断，都会挡住优先级 15 的 TIM6 或 TIM7。此时 `HAL_GetTick()` 停止递增，若持续拿不到 HSEM1，软件设定的 100 ms 超时就无法生效。
+
+[Debug_Lock()](Common/Debug/debug.c#L167) 检测到 `IPSR`、`PRIMASK`、`BASEPRI` 或 `FAULTMASK` 非零时直接返回 `-1`，跳过 HSEM1 轮询。正常轮询满 100 ms 仍未取得锁也返回 `-1`。两种情况都丢弃日志，不补发。IRQ 中不能等待 Mutex，应通知任务打印。
 
 ## SRAM4 调试内存布局
 
 [CM7](Makefile/CM7/stm32h757xx_flash_CM7.ld#L44-L47) 和 [CM4](Makefile/CM4/stm32h757xx_flash_CM4.ld#L43-L46) 的链接脚本将 SRAM4 前 32 KiB 分成四区，[MPU](CM7/BSP/MPU/bsp_mpu.c) 禁用该区域的缓存。
 
-```text
-           ┌─ RTT_RAM  ·  CM7 + CM4 ─────────────── 8 KiB ─┐
-0x38000000 │  RTT control block  (_SEGGER_RTT)      168 B  │
-0x380000A8 │  Alignment padding                      24 B  │
-0x380000C0 │  CH0 Down                               16 B  │
-0x380000D0 │  Alignment padding                      16 B  │
-0x380000E0 │  CH0 Up  ·  printf / EasyLogger       4096 B  │
-0x380010E0 │  Unused                               3872 B  │
-           ├─ SYSVIEW_CM7  ·  SystemView ────────── 8 KiB ─┤
-0x38002000 │  CH1 Down  ·  CM7 commands               8 B  │
-0x38002008 │  Alignment padding                      24 B  │
-0x38002020 │  CH1 Up  ·  CM7 events                8160 B  │
-           ├─ SYSVIEW_CM4  ·  SystemView ────────── 8 KiB ─┤
-0x38004000 │  CH2 Down  ·  CM4 commands               8 B  │
-0x38004008 │  Alignment padding                      24 B  │
-0x38004020 │  CH2 Up  ·  CM4 events                8160 B  │
-           ├─ TRACE_SPARE ───────────────────────── 8 KiB ─┤
-0x38006000 │  Reserved                             8192 B  │
-0x38008000 └───────────────────────────────────────────────┘
-```
+[![SRAM4 分区](Images/sram4-debug-layout-zh.svg)](Images/sram4-debug-layout-zh.svg)
 
-- **连接时填控制块地址** `0x38000000`。J-Link 从 `_SEGGER_RTT` 中读取各通道的缓冲区地址、容量和读写位置。三个通道共用这一个控制块。
-- **Up** 表示开发板发往电脑，传输日志或追踪事件。**Down** 表示电脑发往开发板，例如 SystemView 的开始和停止录制命令。
-- **Alignment padding** 是为下一个缓冲区起点对齐到 32 字节边界而留出的空间。**Unused** 是 RTT 分区的剩余空间，**TRACE_SPARE** 是完整预留的 8 KiB。
+连接 J-Link 时填写三通道共用的 **RTT 控制块地址 `0x38000000`**。上行传输日志和事件，下行传输命令。对齐填充保证缓冲区按 32 字节对齐。
 
 ## 构建和烧录
 
 在本目录运行 [`make -C Makefile`](Makefile/Makefile)，产物位于各核的 `build/`。用 VS Code 打开本目录，按 F5 依次[构建](.vscode/tasks.json) CM4、CM7 并[烧录两核](.vscode/launch.json)。停在 CM7 的 `main()` 后再按 F5 运行。
-
-## 用 SystemView 录制
-
-在 [system_view.h](Common/SystemView/system_view.h) 启用 `SYSTEM_VIEW_ENABLE`。在 [SystemView](https://www.segger.com/downloads/systemview/) 按 **Alt + Enter**，选 J-Link、USB、`STM32H757XI_M7`、SWD、4000 kHz。核心数填 2，RTT 控制块地址填 `0x38000000`。点击 **Finish**，按 **F5** 开始，**Shift + F5** 停止，**Ctrl + S** 保存。
-
-**追踪限制**：v0.7.0 已接入任务追踪接口，尚未修改内核。计划在 v0.7.1 补充任务状态和中断追踪钩子，再验证完整时间线。
 
 ## 许可证
 

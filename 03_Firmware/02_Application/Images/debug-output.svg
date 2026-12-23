@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1084" viewBox="0 0 1000 1084" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Dual-core debug output and HSEM1 lock scope</title>
+  <desc id="desc">Newlib and EasyLogger call Debug_Write. After Debug_Lock acquires HSEM1, the selected backend writes to RTT channel 0 or USART1. Both paths release HSEM1 through Debug_Unlock.</desc>
+  <style>
+    text { text-anchor: middle; fill: #182f44; font: 600 24px Consolas, "Liberation Mono", monospace }
+    .note { font: 18px "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #465e72 }
+    .api { font-size: 19px; font-weight: 400; fill: #254965 }
+    .label { font: 600 18px "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #174b96 }
+    .lock { fill: #174b96 }
+    .entry { fill: #00685d }
+    .edge { fill: none; stroke: #395a73; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#395a73"/></marker>
+  </defs>
+  <rect width="1000" height="1084" rx="16" fill="#f6f9fc"/>
+  <!-- Inputs -->
+  <text x="240" y="54" class="entry">printf() / puts()</text>
+  <text x="760" y="54" class="entry">log_i() / log_d()</text>
+  <path d="M240 74 V202" class="edge" marker-end="url(#arrow)"/>
+  <path d="M760 74 V99" class="edge" marker-end="url(#arrow)"/>
+  <text x="760" y="128">elog_output()</text>
+  <text x="760" y="160" class="note">Hold the local mutex through formatting and output</text>
+  <path d="M760 174 V202" class="edge" marker-end="url(#arrow)"/>
+  <text x="240" y="232">_write()</text>
+  <text x="760" y="232">elog_port_output()</text>
+  <path d="M240 252 V278 Q240 292 254 292 H746 Q760 292 760 278 V252" class="edge"/>
+  <circle cx="500" cy="292" r="5.5" fill="#395a73"/>
+  <path d="M500 292 V332" class="edge" marker-end="url(#arrow)"/>
+  <text x="500" y="367">Debug_Write()</text>
+  <path d="M500 385 V421" class="edge" marker-end="url(#arrow)"/>
+  <!-- Acquire HSEM1 before either output path -->
+  <rect x="185" y="424" width="630" height="127" rx="15" fill="#e6efff" stroke="#a6c3eb"/>
+  <text x="500" y="457" class="lock">Debug_Lock(100U)</text>
+  <text x="500" y="492" class="label">Acquire HSEM1  ·  Poll for up to 100 ms</text>
+  <text x="500" y="526" class="api">HAL_HSEM_FastTake(DEBUG_HSEM_ID) → __DMB()</text>
+  <path d="M500 551 V590" class="edge"/>
+  <circle cx="500" cy="590" r="5.5" fill="#395a73"/>
+  <path d="M500 590 H254 Q240 590 240 604 V676" class="edge" marker-end="url(#arrow)"/>
+  <path d="M500 590 H746 Q760 590 760 604 V676" class="edge" marker-end="url(#arrow)"/>
+  <text x="500" y="627" class="api">DEBUG_OUTPUT_MODE</text>
+  <text x="500" y="653" class="note">One output per build</text>
+  <!-- Exactly one backend is compiled -->
+  <text x="240" y="711">Debug_RttWrite()</text>
+  <text x="760" y="711">Debug_UartWrite()</text>
+  <path d="M240 729 V766" class="edge" marker-end="url(#arrow)"/>
+  <path d="M760 729 V766" class="edge" marker-end="url(#arrow)"/>
+  <text x="240" y="801" class="entry">SEGGER_RTT_Write(0U, …)</text>
+  <text x="760" y="801" class="entry">USART1</text>
+  <text x="240" y="831" class="note">RTT channel 0 (default)</text>
+  <text x="760" y="831" class="api">USART1-&gt;TDR</text>
+  <path d="M240 849 V875 Q240 889 254 889 H746 Q760 889 760 875 V849" class="edge"/>
+  <circle cx="500" cy="889" r="5.5" fill="#395a73"/>
+  <path d="M500 889 V929" class="edge" marker-end="url(#arrow)"/>
+  <!-- Common exit after a successful lock, including write errors -->
+  <rect x="185" y="932" width="630" height="127" rx="15" fill="#e6efff" stroke="#a6c3eb"/>
+  <text x="500" y="966" class="lock">Debug_Unlock()</text>
+  <text x="500" y="1001" class="label">Release HSEM1 on write success or failure</text>
+  <text x="500" y="1035" class="api">__DMB() → HAL_HSEM_Release(DEBUG_HSEM_ID, 0U)</text>
+</svg>
