@@ -32,13 +32,15 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 communication module
 ├── 03_Firmware/                        # Embedded firmware
 │   ├── 01_Bootloader/                  # Bootloader
-│   └── 02_Application/                 # Dual-core startup and peripheral initialization
+│   └── 02_Application/                 # Dual-core startup and CM7 serial logging
 └── 04_Tools/                           # Host applications and utilities
 ```
 
 ## Current status
 
-The [STM32H757XIH6 CubeMX base project](03_Firmware/02_Application/README.md) synchronizes both cores at startup, configures the system clock, and initializes USART1. Both images passed a full build and offline GDB breakpoint checks. Review the CM4 processor settings before flashing.
+The [STM32H757XIH6 application firmware](03_Firmware/02_Application/README.md) synchronizes the two cores at startup and logs CM7 activity over USART1. The configured clock speeds are 480 MHz for CM7 and 240 MHz for CM4. CM7 sends `[CM7] System Running...` about once a second. CM4 enters an empty loop after initialization.
+
+Run `make -C Makefile` from `03_Firmware/02_Application/` to build both images. Both cores passed a full build and offline GDB breakpoint checks. Review the CM4 processor settings before flashing.
 
 The [project management folder](01_Project_Management/) contains six documents covering requirements, features, technical design, hardware selection, risks, and test planning. Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The bootloader and host tools directories contain only placeholders.
 
