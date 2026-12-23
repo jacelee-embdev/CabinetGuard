@@ -1441,6 +1441,22 @@ TaskHandle_t xTaskGetHandle( const char *pcNameToQuery ) PRIVILEGED_FUNCTION; /*
  */
 UBaseType_t uxTaskGetStackHighWaterMark( TaskHandle_t xTask ) PRIVILEGED_FUNCTION;
 
+/* SystemView patch BEGIN. */
+/**
+ * task.h
+ * <PRE>uint8_t *pxTaskGetStackStart( TaskHandle_t xTask );</PRE>
+ *
+ * INCLUDE_pxTaskGetStackStart must be set to 1 in FreeRTOSConfig.h for
+ * this function to be available.
+ *
+ * @param xTask The handle of the task being queried.  Pass NULL to query
+ * the calling task.
+ *
+ * @return A pointer to the base of the task's allocated stack buffer.
+ */
+uint8_t *pxTaskGetStackStart( TaskHandle_t xTask ) PRIVILEGED_FUNCTION;
+/* SystemView patch END. */
+
 /**
  * task.h
  * <PRE>configSTACK_DEPTH_TYPE uxTaskGetStackHighWaterMark2( TaskHandle_t xTask );</PRE>
