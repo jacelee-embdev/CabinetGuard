@@ -32,15 +32,15 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 通信模块
 ├── 03_Firmware/                        # 嵌入式固件
 │   ├── 01_Bootloader/                  # 引导程序
-│   └── 02_Application/                 # 双核启动与 CM7 串口日志
+│   └── 02_Application/                 # 双核启动与共享串口日志
 └── 04_Tools/                           # 上位机及辅助工具
 ```
 
 ## 当前进度
 
-[STM32H757XIH6 应用固件](03_Firmware/02_Application/README_zh.md)已实现双核启动同步和 CM7 串口日志。CM7 与 CM4 的时钟分别配置为 480 MHz 和 240 MHz。CM7 通过 USART1 约每秒输出一行 `[CM7] System Running...`，CM4 完成初始化后进入空循环。
+[STM32H757XIH6 应用固件](03_Firmware/02_Application/README_zh.md)已实现双核启动同步和串口日志共享。CM7（480 MHz）和 CM4（240 MHz）通过硬件信号量协调对 USART1 的访问。在同一个串口终端中，可通过 `[CM7]` 和 `[CM4]` 前缀区分日志来源。
 
-在 `03_Firmware/02_Application/` 下运行 `make -C Makefile` 可构建两核固件。两核均已完成全量构建和 GDB 离线断点检查。烧录前需核对 CM4 的处理器配置。
+在 `03_Firmware/02_Application/` 下运行 `make -C Makefile` 可构建两核固件。用 VS Code 打开该目录，按 F5 可依次构建 CM4 和 CM7，通过 J-Link 烧录两核并调试 CM7。
 
 [项目管理](01_Project_Management/)下已整理 6 份文档，涵盖需求、功能、技术方案、硬件选型、风险及测试计划。传感器采集、触摸屏显示和告警逻辑尚未实现，Bootloader 与上位机工具目录仅含占位文件。
 
