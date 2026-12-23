@@ -38,6 +38,10 @@ BUILD_DIR = build
 C_SOURCES =  \
 ../../CM4/Core/Src/main.c \
 ../../Common/Debug/debug.c \
+../../Middlewares_User/EasyLogger/src/elog.c \
+../../Middlewares_User/EasyLogger/src/elog_utils.c \
+../../Middlewares_User/EasyLogger/port/elog_port.c \
+../../Middlewares_User/EasyLogger/init/elog_init.c \
 ../../CM4/Core/Src/stm32h7xx_it.c \
 ../../CM4/Core/Src/stm32h7xx_hal_msp.c \
 ../../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_cortex.c \
@@ -125,6 +129,8 @@ AS_INCLUDES =
 C_INCLUDES =  \
 -I../../CM4/Core/Inc \
 -I../../Common/Debug \
+-I../../Middlewares_User/EasyLogger/inc \
+-I../../Middlewares_User/EasyLogger/init \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy \
 -I../../Drivers/CMSIS/Device/ST/STM32H7xx/Include \

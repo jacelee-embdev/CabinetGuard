@@ -21,7 +21,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <stdio.h>                /* C standard library                       */
+#define LOG_TAG "CM4"             /* Identify this core before elog.h.       */
+
+#include "elog.h"                 /* Middleware                               */
+#include "elog_init.h"
 
 #include "debug.h"                /* User modules                             */
 /* USER CODE END Includes */
@@ -116,6 +119,13 @@ int main(void)
     {
         Error_Handler();
     }
+
+#if DEBUG_LOG_ENABLE
+    if (0 != Elog_Init())
+    {
+        Error_Handler();
+    }
+#endif  /* DEBUG_LOG_ENABLE */
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -126,12 +136,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 #if DEBUG_LOG_ENABLE
-    const int count = printf("[CM4] System Running...\r\n");
-    if (count < 0)
-    {
-        /* Allow the next periodic message to retry after a timeout. */
-        clearerr(stdout);
-    }
+    log_d("System Running...");
 #endif  /* DEBUG_LOG_ENABLE */
     HAL_Delay(500U);
   }

@@ -38,7 +38,7 @@ CabinetGuard/
 
 ## Current status
 
-The [STM32H757XIH6 application firmware](03_Firmware/02_Application/README.md) synchronizes the two cores at startup. CM7 (480 MHz) and CM4 (240 MHz) use a hardware semaphore to share USART1. The `[CM7]` and `[CM4]` prefixes identify the source of each message in a single serial terminal.
+The [STM32H757XIH6 application firmware](03_Firmware/02_Application/README.md) synchronizes the two cores at startup. CM7 (480 MHz) and CM4 (240 MHz) use EasyLogger for runtime logs and a hardware semaphore to coordinate access to USART1. In the shared serial terminal, `I/CM7` identifies informational messages from CM7 and `D/CM4` identifies debug messages from CM4.
 
 Run `make -C Makefile` from `03_Firmware/02_Application/` to build both images. Open that directory in VS Code and press F5 to build CM4 followed by CM7, flash both images via J-Link, and debug CM7.
 
