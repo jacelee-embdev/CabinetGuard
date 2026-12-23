@@ -37,7 +37,9 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 ../../CM7/Core/Src/main.c \
+../../CM7/BSP/MPU/bsp_mpu.c \
 ../../Common/Debug/debug.c \
+../../Middlewares_User/SEGGER_RTT/SEGGER_RTT.c \
 ../../Middlewares_User/EasyLogger/src/elog.c \
 ../../Middlewares_User/EasyLogger/src/elog_utils.c \
 ../../Middlewares_User/EasyLogger/port/elog_port.c \
@@ -132,7 +134,9 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -I../../CM7/Core/Inc \
+-I../../CM7/BSP/MPU \
 -I../../Common/Debug \
+-I../../Middlewares_User/SEGGER_RTT \
 -I../../Middlewares_User/EasyLogger/inc \
 -I../../Middlewares_User/EasyLogger/init \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc \
@@ -190,7 +194,7 @@ $(BUILD_DIR)/%.o: %.s Makefile | $(BUILD_DIR)
 $(BUILD_DIR)/%.o: %.S Makefile | $(BUILD_DIR)
 	$(AS) -c $(CFLAGS) $< -o $@
 
-$(BUILD_DIR)/$(TARGET).elf: $(OBJECTS) Makefile
+$(BUILD_DIR)/$(TARGET).elf: $(OBJECTS) Makefile $(LDSCRIPT)
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
 

@@ -13,20 +13,20 @@
  * - stdio.h
  * - unistd.h
  * - stm32h7xx_hal.h
+ * - SEGGER_RTT.h (RTT output only)
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Serialize debug output from both cores through USART1.
+ * @brief Serialize debug output from both cores through USART1 or RTT.
  *
  * Processing flow:
  *
  * Route Newlib writes and caller-provided buffers through Debug_Write.
- * Take HSEM1 once per buffer and release it after the final stop bit
- * or on a transmit error.
+ * Hold HSEM1 for one complete UART or RTT write, including error paths.
  *
  * @version v1.0 2026-12-22
  *
- * @note 1 tab == 4 spaces! Only CM7 configures USART1 and its pins.
+ * @note 1 tab == 4 spaces! CM7 initializes the shared output.
  *
  ******************************************************************************/
 
@@ -43,6 +43,10 @@
 
 #include "stm32h7xx_hal.h"        /* MCU SDK / HAL                            */
 
+#if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
+#include "SEGGER_RTT.h"           /* Middleware                               */
+#endif  /* RTT output */
+
 /********************************** Includes **********************************/
 
 /********************************** Defines ***********************************/
@@ -51,15 +55,16 @@
 #define DEBUG_TX_TIMEOUT_MS         (5U)  /* Wait for one UART flag.          */
 #define DEBUG_STDOUT_BUFFER_BYTES (128U)  /* Line buffer per core.            */
 
-#if DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_UART
-#error "Only DEBUG_OUTPUT_UART is implemented in this project."
-#endif  /* DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_UART */
+#if (DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_UART) && \
+    (DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_RTT)
+#error "Unsupported debug output mode."
+#endif  /* DEBUG_OUTPUT_MODE */
 
 /********************************** Defines ***********************************/
 
 /******************************** UART Output *********************************/
 
-#if DEBUG_LOG_ENABLE
+#if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_UART)
 /**
  * @brief Poll a USART1 transmit flag with a wrap-safe tick timeout.
  * @param[in] flag : Transmit register empty or transmission complete flag.
@@ -117,9 +122,38 @@ static int Debug_UartWrite(const uint8_t * const p_data, const size_t size)
 
     return (int)size;
 }
-#endif  /* DEBUG_LOG_ENABLE */
+#endif  /* UART output */
 
 /******************************** UART Output *********************************/
+
+/********************************* RTT Output *********************************/
+
+#if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
+/**
+ * @brief Write to RTT channel 0 while the caller holds HSEM1.
+ * @param[in] p_data : Readable buffer with at least size bytes.
+ * @param[in] size   : Byte count from 1 to INT_MAX.
+ * @return Byte count on success, or -1 for invalid input or a skipped write.
+ * @note Channel 0 skips the entire write if the ring buffer lacks space.
+ */
+static int Debug_RttWrite(const uint8_t * const p_data, const size_t size)
+{
+    if ((NULL == p_data) || (0U == size) || (size > INT_MAX))
+    {
+        return -1;
+    }
+
+    const unsigned int written = SEGGER_RTT_Write(0U, p_data, (unsigned)size);
+    if (written != size)
+    {
+        return -1;
+    }
+
+    return (int)written;
+}
+#endif  /* RTT output */
+
+/********************************* RTT Output *********************************/
 
 /************************** Common Logging Functions **************************/
 
@@ -163,7 +197,7 @@ static void Debug_Unlock(void)
 #endif  /* DEBUG_LOG_ENABLE */
 
 /**
- * @brief Set up line buffering before the first stdout operation.
+ * @brief Prepare the selected output and set up local stdout buffering.
  * @retval 0  Ready or logging disabled.
  * @retval -1 Missing semaphore clock or failed stream setup.
  */
@@ -177,10 +211,12 @@ int Debug_Init(void)
         return -1;
     }
 
-#if defined(CORE_CM4)
-    /* CM7 holds HSEM1 until the shared transmitter is ready.                 */
+#if (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_UART) && defined(CORE_CM4)
     __HAL_RCC_C2_USART1_CLK_ENABLE();
-#endif  /* CORE_CM4 */
+#elif (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT) && defined(CORE_CM7)
+    /* Initialize the shared control block before releasing HSEM1.            */
+    SEGGER_RTT_Init();
+#endif  /* Core-specific output setup */
 
     const int result = setvbuf(stdout, s_buffer, _IOLBF, sizeof(s_buffer));
     if (0 != result)
@@ -218,7 +254,11 @@ int Debug_Write(const void * const p_data, const size_t size)
     }
 
     /********* 3. Write and release on all paths **********/
+#if DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_UART
     const int result = Debug_UartWrite(p_data, size);
+#elif DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT
+    const int result = Debug_RttWrite(p_data, size);
+#endif  /* DEBUG_OUTPUT_MODE */
     Debug_Unlock();
 
     return result;
@@ -233,7 +273,7 @@ int Debug_Write(const void * const p_data, const size_t size)
  * @param[in] p_data : Newlib buffer, optional when len is zero.
  * @param[in] len    : Nonnegative number of bytes requested.
  * @return Bytes consumed, or -1 with errno set on failure.
- * @note Disabled logging consumes the request without touching USART1.
+ * @note Disabled logging consumes the request without using the output.
  */
 int _write(const int file, char * const p_data, const int len)
 {

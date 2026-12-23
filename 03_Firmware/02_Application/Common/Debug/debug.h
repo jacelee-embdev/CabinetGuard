@@ -35,10 +35,10 @@
 
 #define DEBUG_HSEM_ID     (1U)    /* Startup and output lock.                 */
 #define DEBUG_OUTPUT_UART (0U)    /* Shared USART1.                           */
-#define DEBUG_OUTPUT_RTT  (1U)    /* Reserved for a future RTT port.          */
+#define DEBUG_OUTPUT_RTT  (1U)    /* Shared RTT channel 0.                    */
 
 #ifndef DEBUG_OUTPUT_MODE
-#define DEBUG_OUTPUT_MODE DEBUG_OUTPUT_UART
+#define DEBUG_OUTPUT_MODE DEBUG_OUTPUT_RTT
 #endif  /* DEBUG_OUTPUT_MODE */
 
 #ifndef DEBUG_LOG_ENABLE
@@ -57,8 +57,8 @@ extern "C" {
  * @brief Prepare this core's output before its first call to printf.
  * @retval 0  Output initialized or disabled.
  * @retval -1 The HSEM clock or stdout buffer is unavailable.
- * @note CM7 configures USART1 before calling this function. CM4 only
- *       requests its own peripheral clock and waits on HSEM1 at first write.
+ * @note CM7 initializes the shared output before releasing HSEM1.
+ *       Both cores must select the same output mode and logging state.
  */
 int Debug_Init(void);
 
@@ -67,9 +67,10 @@ int Debug_Init(void);
  * @param[in] p_data : Readable bytes, required for nonzero size.
  * @param[in] size   : Byte count, at most INT_MAX.
  * @return Byte count on success, zero for empty or disabled output.
- * @retval -1 Invalid input, unsafe context, timeout or hardware error.
- * @note Call from the main loop with a running HAL tick. A timeout may
- *       leave a partial record. One printf may issue several writes.
+ * @retval -1 Invalid input, unsafe context, timeout or output failure.
+ * @note Call from the main loop with a running HAL tick. A UART timeout may
+ *       leave a partial record. RTT skips the buffer if it does not fit.
+ *       One printf may issue several writes.
  */
 int Debug_Write(const void * const p_data, const size_t size);
 
