@@ -32,13 +32,13 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 communication module
 ├── 03_Firmware/                        # Embedded firmware
 │   ├── 01_Bootloader/                  # Bootloader
-│   └── 02_Application/                 # Dual-core startup and shared serial logging
+│   └── 02_Application/                 # Dual-core startup and logging (RTT / USART1)
 └── 04_Tools/                           # Host applications and utilities
 ```
 
 ## Current status
 
-The [STM32H757XIH6 application firmware](03_Firmware/02_Application/README.md) synchronizes the two cores at startup. CM7 (480 MHz) and CM4 (240 MHz) use EasyLogger for runtime logs and a hardware semaphore to coordinate access to USART1. In the shared serial terminal, `I/CM7` identifies informational messages from CM7 and `D/CM4` identifies debug messages from CM4.
+The [STM32H757XIH6 application firmware](03_Firmware/02_Application/README.md) synchronizes the two cores at startup. CM7 (480 MHz) and CM4 (240 MHz) use EasyLogger for runtime logs and a hardware semaphore to coordinate writes. Both cores default to SEGGER RTT, so a J-Link probe can read their logs. You can select USART1 at compile time.
 
 Run `make -C Makefile` from `03_Firmware/02_Application/` to build both images. Open that directory in VS Code and press F5 to build CM4 followed by CM7, flash both images via J-Link, and debug CM7.
 

@@ -29,6 +29,7 @@
 #include "elog_init.h"
 
 #include "debug.h"                /* User modules                             */
+#include "bsp_mpu.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -96,6 +97,10 @@ int main(void)
   MPU_Config();
 
 /* USER CODE BEGIN Boot_Mode_Sequence_1 */
+#if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
+    MPU_ConfigRttRegion();
+#endif  /* RTT output */
+
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
   /* Wait until CPU2 boots and enters in stop mode or timeout*/
   timeout = 0xFFFF;
@@ -123,7 +128,7 @@ int main(void)
 HSEM notification */
 /*HW semaphore Clock enable*/
 __HAL_RCC_HSEM_CLK_ENABLE();
-    /* Reserve USART1 before waking CM4. */
+    /* Reserve the shared debug output before waking CM4. */
     const HAL_StatusTypeDef lock_status = HAL_HSEM_FastTake(DEBUG_HSEM_ID);
     if (HAL_OK != lock_status)
     {
