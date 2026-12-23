@@ -23,7 +23,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <stdio.h>
+#include <stdio.h>                /* C standard library                       */
+
+#include "debug.h"                /* User modules                             */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -118,6 +120,12 @@ int main(void)
 HSEM notification */
 /*HW semaphore Clock enable*/
 __HAL_RCC_HSEM_CLK_ENABLE();
+    /* Reserve USART1 before waking CM4. */
+    const HAL_StatusTypeDef lock_status = HAL_HSEM_FastTake(DEBUG_HSEM_ID);
+    if (HAL_OK != lock_status)
+    {
+        Error_Handler();
+    }
 /*Take HSEM */
 HAL_HSEM_FastTake(HSEM_ID_0);
 /*Release HSEM in order to notify the CPU2(CM4)*/
@@ -140,7 +148,16 @@ Error_Handler();
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+    const int debug_status = Debug_Init();
+#if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
+    /* Release the startup lock before handling a stream setup failure. */
+    __DMB();
+    HAL_HSEM_Release(DEBUG_HSEM_ID, 0U);
+#endif  /* DUAL_CORE_BOOT_SYNC_SEQUENCE */
+    if (0 != debug_status)
+    {
+        Error_Handler();
+    }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -150,8 +167,15 @@ Error_Handler();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    printf("[CM7] System Running...\r\n");
-    HAL_Delay(1000);
+#if DEBUG_LOG_ENABLE
+    const int count = printf("[CM7] System Running...\r\n");
+    if (count < 0)
+    {
+        /* Allow the next periodic message to retry after a timeout. */
+        clearerr(stdout);
+    }
+#endif  /* DEBUG_LOG_ENABLE */
+    HAL_Delay(1000U);
   }
   /* USER CODE END 3 */
 }

@@ -21,7 +21,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>                /* C standard library                       */
 
+#include "debug.h"                /* User modules                             */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -110,7 +112,10 @@ int main(void)
 
   /* Initialize all configured peripherals */
   /* USER CODE BEGIN 2 */
-
+    if (0 != Debug_Init())
+    {
+        Error_Handler();
+    }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -120,6 +125,15 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+#if DEBUG_LOG_ENABLE
+    const int count = printf("[CM4] System Running...\r\n");
+    if (count < 0)
+    {
+        /* Allow the next periodic message to retry after a timeout. */
+        clearerr(stdout);
+    }
+#endif  /* DEBUG_LOG_ENABLE */
+    HAL_Delay(500U);
   }
   /* USER CODE END 3 */
 }

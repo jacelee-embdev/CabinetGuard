@@ -37,6 +37,7 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 ../../CM7/Core/Src/main.c \
+../../Common/Debug/debug.c \
 ../../CM7/Core/Src/gpio.c \
 ../../CM7/Core/Src/usart.c \
 ../../CM7/Core/Src/stm32h7xx_it.c \
@@ -127,6 +128,7 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -I../../CM7/Core/Inc \
+-I../../Common/Debug \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy \
 -I../../Drivers/CMSIS/Device/ST/STM32H7xx/Include \

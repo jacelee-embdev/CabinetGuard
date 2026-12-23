@@ -21,7 +21,7 @@
 #include "usart.h"
 
 /* USER CODE BEGIN 0 */
-#include <stdio.h>
+
 /* USER CODE END 0 */
 
 UART_HandleTypeDef huart1;
@@ -136,23 +136,5 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 }
 
 /* USER CODE BEGIN 1 */
-#ifdef __GNUC__
-    #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
-#else
-    #define PUTCHAR_PROTOTYPE int fputc(int ch, FILE *f)
-#endif
-
-/**
-  * @brief  Retargets the C library printf function to USART1.
-  * @retval Character transmitted
-  */
-PUTCHAR_PROTOTYPE
-{
-    uint8_t data = (uint8_t)ch;
-
-    HAL_UART_Transmit(&huart1, &data, 1, HAL_MAX_DELAY);
-
-    return ch;
-}
 
 /* USER CODE END 1 */
