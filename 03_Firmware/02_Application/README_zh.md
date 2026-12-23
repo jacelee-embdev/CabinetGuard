@@ -4,54 +4,60 @@
 
 # STM32H757XIH6 双核日志（SEGGER RTT 与 USART1）
 
-[机柜卫士](../../README_zh.md)采用双核裸机架构。RTT 通道 0 输出 EasyLogger 日志，通道 1、2 分别追踪 CM7、CM4。
+[机柜卫士](../../README_zh.md) v0.7.0 在 CM7 和 CM4 上分别运行 FreeRTOS。用 J-Link 连接 RTT 通道 0，可按标签区分两核的日志。
 
 ## 本次关键变更与实现步骤
 
-在 `006-dual-core-segger-rtt-integration` 基础上增加 SystemView 双核追踪。
+从 v0.6.0（`007-dual-core-systemview-integration`）的双核裸机工程迁移到 FreeRTOS，保留 HSEM0 启动同步和共享 RTT 控制块。
 
-1. **导入源码**。从 [SEGGER 官方仓库](https://github.com/SEGGERMicro/SystemView) 下载源码，将头文件和源文件分别放入 [SystemView](Middlewares_User/SystemView/) 的 `Inc` 和 `Src`，用[兼容头](Middlewares_User/SEGGER_RTT/SEGGER_RTT_ConfDefaults.h)复用 RTT 配置。
-2. **统一时间戳**。在 [CubeMX](STM32H757XIH6.ioc) 启用 TIM2，[CM7](CM7/Core/Src/tim.c) 配置 10 MHz 计数器供两核读取。
-3. **分配通道**。在[配置头文件](Middlewares_User/SystemView/Inc/SEGGER_SYSVIEW_Conf.h)中指定通道和时间戳。两核链接脚本分别预留缓冲区，[MPU](CM7/BSP/MPU/bsp_mpu.c) 将 SRAM4 前 32 KiB 设为不可缓存。
-4. **接入追踪**。新增 [system_view.c](Common/SystemView/system_view.c) 和 [system_view.h](Common/SystemView/system_view.h)。[CM7](CM7/Core/Src/main.c) 启动 TIM2，初始化 RTT 和本核追踪后释放 HSEM1，[CM4](CM4/Core/Src/main.c) 再初始化追踪。两核在 SysTick 和主循环直接调用官方 API。
-5. **更新构建**。[CM4](Makefile/CM4/Makefile) 和 [CM7](Makefile/CM7/Makefile) 的 Makefile 编译适配层、`SEGGER_SYSVIEW.c` 和 RTT 汇编。
+1. **将 TIM2 初始化交给 CubeMX 管理**。此前的 [tim.c](CM7/Core/Src/tim.c) 和 [tim.h](CM7/Core/Inc/tim.h) 由我们手写。由于 [.ioc](STM32H757XIH6.ioc) 中已配置 TIM2，CubeMX 重新生成代码时会覆盖这两个同名文件。经核对，生成版与手写版的初始化接口和计数参数一致，因此保留生成版。TIM2 仍由 CM7 启动，双核 SystemView 继续共用 10 MHz 时间基准。
+2. **保护多任务日志**。在 [elog_port.c](Middlewares_User/EasyLogger/port/elog_port.c) 中用 `xSemaphoreCreateMutex()` 为每核创建一把互斥锁。调度器启动后，EasyLogger 在格式化前获取锁，输出后释放锁，反初始化时删除锁。核间写入仍由 HSEM1 保护。
+3. **分配时基**。将 HAL 时基移至各核的定时器，把 SysTick 留给 FreeRTOS。
 
-详细步骤和源码位置见 [SystemView 双核移植](Docs/SystemView双核移植.md)。
+   | 用途 | CM7 | CM4 |
+   |---|---|---|
+   | HAL | TIM6，1 kHz | TIM7，1 kHz |
+   | FreeRTOS | SysTick，1 kHz | SysTick，1 kHz |
+   | SystemView | TIM2，10 MHz | 共用 TIM2 |
 
-## 双核调试输出架构
+4. **生成双核工程**。用 STM32CubeMX 6.16.1 和 STM32CubeH7 V1.12.1 为两核选择 `CMSIS_V2`。两核分别编译 FreeRTOS V10.3.1，各自运行调度器，用 `heap_4.c` 管理各自的 15 KiB 堆。
+5. **将原有的 SystemView 裸机追踪适配到 FreeRTOS**。在 [CM7](CM7/Core/Inc/FreeRTOSConfig.h) 和 [CM4](CM4/Core/Inc/FreeRTOSConfig.h) 的 `FreeRTOSConfig.h` 中配置追踪宏并包含 `SEGGER_SYSVIEW_FreeRTOS.h`。在 [system_view.c](Common/SystemView/system_view.c) 注册 `SYSVIEW_X_OS_TraceAPI`，沿用双核 RTT 通道和 TIM2 时间戳。
+6. **更新构建**。[CM7](Makefile/CM7/Makefile) 和 [CM4](Makefile/CM4/Makefile) 的 Makefile 加入内核、CMSIS-RTOS v2 适配层、HAL 时基和 `SEGGER_SYSVIEW_FreeRTOS.c`，保留原有中间件和共享内存布局。
+7. **迁移周期日志**。在各核的 `freertos.c` 中定义 `LOG_TAG`，将日志移入 `defaultTask`，每个任务分配 1 KiB 栈，用 `vTaskDelay()` 延时。
 
-CM7 和 CM4 共用一套输出逻辑。标准库通过 `_write()` 重定向输出，EasyLogger 通过 [elog_port_output()](Middlewares_User/EasyLogger/port/elog_port.c#L69-L82) 提交整条日志。两条路径都进入 [Debug_Write()](Common/Debug/debug.c#L234-L259)。
+   | 任务源码 | 标签 | 日志宏 | 延时 |
+   |---|---|---|---|
+   | [CM7](CM7/Core/Src/freertos.c) | `CM7` | `log_i()` | 1000 ms |
+   | [CM4](CM4/Core/Src/freertos.c) | `CM4` | `log_d()` | 2000 ms |
+
+8. **上板验证**。两核编译通过。经 J-Link 烧录后，已在 RTT 通道 0 观察到两个任务按上述间隔输出 `System Running...`。
+
+**开发约定**：CubeMX 生成代码使用 CMSIS-RTOS v2，手写代码使用 FreeRTOS 原生 API。
+
+## 双核调试输出
+
+`printf()` 经 `_write()`、EasyLogger 经 [elog_port_output()](Middlewares_User/EasyLogger/port/elog_port.c#L103) 调用 [Debug_Write()](Common/Debug/debug.c#L234)。等待 HSEM1 超过 100 ms 时丢弃该条日志。
 
 ```text
-       printf() / puts()                   log_i() / log_d()
-               ↓                                   ↓
-        Newlib (stdout)                      elog_output()
-               ↓                                   ↓
-           _write()                       elog_port_output()
-               └─────────────────┬─────────────────┘
-                                 ↓
-                           Debug_Write()
-                                 ↓
-                           Debug_Lock()   → HAL_HSEM_FastTake(1)
-                                 ↓
-                         DEBUG_OUTPUT_MODE
-               ┌─────────────────┴─────────────────┐
-               ↓                                   ↓
-       Debug_UartWrite()                   Debug_RttWrite()
-               ↓                                   ↓
-          USART1->TDR                  SEGGER_RTT_Write(0, ...)
-               └─────────────────┬─────────────────┘
-                                 ↓
-                          Debug_Unlock()  → HAL_HSEM_Release(1, 0)
+  printf() / puts()                log_i() / log_d()
+         |                                 |
+      _write()                  elog_output()  [本核 Mutex]
+         |                                 |
+         |                         elog_port_output()
+         +-----------------+---------------+
+                           |
+                     Debug_Write()  [HSEM1]
+                           |
+                  +--------+--------+
+                  |                 |
+              RTT 通道 0           USART1
 ```
 
-[debug.h](Common/Debug/debug.h) 中的 `DEBUG_OUTPUT_MODE` 在编译时二选一，默认走 RTT 通道 0。两核用硬件信号量 HSEM1 互斥，保护一次完整的写入。拿锁失败就返回；拿锁成功后，无论写入成功还是失败，都会执行 `Debug_Unlock()`。
-
-SystemView 事件由 CM7、CM4 分别写入自己的 RTT 通道，不经过 `Debug_Write()`。因此即使日志切到 USART1，仍可通过 RTT 录制双核事件。
+在 [debug.h](Common/Debug/debug.h) 中用 `DEBUG_OUTPUT_MODE` 将默认的 RTT 输出切换至 [USART1](CM7/Core/Src/usart.c)。[SystemView 通道](Middlewares_User/SystemView/Inc/SEGGER_SYSVIEW_Conf.h)独立于日志输出。
 
 ## SRAM4 调试内存布局
 
-[CM7 链接脚本](Makefile/CM7/stm32h757xx_flash_CM7.ld#L44-L47)和 [CM4 链接脚本](Makefile/CM4/stm32h757xx_flash_CM4.ld#L43-L46)将 SRAM4 的前 32 KiB 划为四个区。图中左侧是当前两核 ELF 中各块的起始地址，右侧是分配大小。`0x38008000` 是这段区域之后的第一个地址。
+[CM7](Makefile/CM7/stm32h757xx_flash_CM7.ld#L44-L47) 和 [CM4](Makefile/CM4/stm32h757xx_flash_CM4.ld#L43-L46) 的链接脚本将 SRAM4 前 32 KiB 分成四区，[MPU](CM7/BSP/MPU/bsp_mpu.c) 禁用该区域的缓存。
 
 ```text
            ┌─ RTT_RAM  ·  CM7 + CM4 ─────────────── 8 KiB ─┐
@@ -80,20 +86,13 @@ SystemView 事件由 CM7、CM4 分别写入自己的 RTT 通道，不经过 `Deb
 
 ## 构建和烧录
 
-`SYSTEM_VIEW_ENABLE` 控制追踪。[debug.h](Common/Debug/debug.h) 可关闭日志或切换到 [USART1](CM7/Core/Src/usart.c)。
-
-在本目录运行 [`make -C Makefile`](Makefile/Makefile)，产物位于各核的 `build/`。用 VS Code 打开本目录，按 F5 [构建](.vscode/tasks.json)并[烧录](.vscode/launch.json)两核，停在 CM7 的 `main()` 后再按 F5 运行。
+在本目录运行 [`make -C Makefile`](Makefile/Makefile)，产物位于各核的 `build/`。用 VS Code 打开本目录，按 F5 依次[构建](.vscode/tasks.json) CM4、CM7 并[烧录两核](.vscode/launch.json)。停在 CM7 的 `main()` 后再按 F5 运行。
 
 ## 用 SystemView 录制
 
-1. 在 [SystemView](https://www.segger.com/downloads/systemview/) 按 **Alt + Enter**，选 J-Link、USB、`STM32H757XI_M7`、SWD、4000 kHz。核心数填 2，RTT 地址填 `0x38000000`。
-2. 点击 **Finish**，按 **F5** 开始，**Shift + F5** 停止，**Ctrl + S** 保存。
+在 [system_view.h](Common/SystemView/system_view.h) 启用 `SYSTEM_VIEW_ENABLE`。在 [SystemView](https://www.segger.com/downloads/systemview/) 按 **Alt + Enter**，选 J-Link、USB、`STM32H757XI_M7`、SWD、4000 kHz。核心数填 2，RTT 控制块地址填 `0x38000000`。点击 **Finish**，按 **F5** 开始，**Shift + F5** 停止，**Ctrl + S** 保存。
 
-[![双核实测，点击查看原图](Docs/images/systemview-dual-core.png)](Docs/images/systemview-dual-core.png)
-
-用滚轮放大 **Timeline**，在 **Events List** 筛选 **Markers** 查看 `Main loop work` 耗时（不含延时）。**CPU Load** 显示单核负载，**Context** 汇总次数和耗时，**Project** 管理录制配置。
-
-两核编译通过。实测 6.65 秒，每核记录 6652 次 SysTick，周期约 1 ms。
+**追踪限制**：v0.7.0 已接入任务追踪接口，尚未修改内核。计划在 v0.7.1 补充任务状态和中断追踪钩子，再验证完整时间线。
 
 ## 许可证
 

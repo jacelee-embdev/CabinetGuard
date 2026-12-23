@@ -32,15 +32,17 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 communication module
 ├── 03_Firmware/                        # Embedded firmware
 │   ├── 01_Bootloader/                  # Bootloader
-│   └── 02_Application/                 # Dual-core startup, logging and SystemView tracing
+│   └── 02_Application/                 # Dual-core FreeRTOS, logging and SystemView tracing
 └── 04_Tools/                           # Host applications and utilities
 ```
 
 ## Current status
 
-The [STM32H757XIH6 application firmware](03_Firmware/02_Application/README.md) synchronizes the two cores at startup. CM7 (480 MHz) and CM4 (240 MHz) use EasyLogger for runtime logs and a hardware semaphore to coordinate writes. Both cores default to SEGGER RTT, so a J-Link probe can read their logs. You can select USART1 at compile time.
+The [STM32H757XIH6 application firmware v0.7.0](03_Firmware/02_Application/README.md) runs independent FreeRTOS V10.3.1 instances on CM7 (480 MHz) and CM4 (240 MHz). The cores synchronize at startup. Each core protects EasyLogger with its own mutex, and a hardware semaphore coordinates writes between cores.
 
-On the development board, SEGGER SystemView recorded SysTick interrupts and main loop markers from both cores simultaneously. See the [recording instructions and screenshot](03_Firmware/02_Application/README.md#record-with-systemview).
+Periodic logging has been verified on the development board. Connect a J-Link probe to SEGGER RTT channel 0 to see an info message from CM7 every second and a debug message from CM4 every two seconds. You can select USART1 at compile time.
+
+The firmware now uses the [SystemView task tracing interface](03_Firmware/02_Application/README.md#record-with-systemview). Additional task state and interrupt trace hooks are planned for v0.7.1.
 
 Run `make -C Makefile` from `03_Firmware/02_Application/` to build both images. Open that directory in VS Code and press F5 to build CM4 followed by CM7, flash both images via J-Link, and debug CM7.
 

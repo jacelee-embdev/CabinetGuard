@@ -32,15 +32,17 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 通信模块
 ├── 03_Firmware/                        # 嵌入式固件
 │   ├── 01_Bootloader/                  # 引导程序
-│   └── 02_Application/                 # 双核启动、日志与 SystemView 追踪
+│   └── 02_Application/                 # 双核 FreeRTOS、日志与 SystemView 追踪
 └── 04_Tools/                           # 上位机及辅助工具
 ```
 
 ## 当前进度
 
-[STM32H757XIH6 应用固件](03_Firmware/02_Application/README_zh.md)已实现双核启动同步。CM7（480 MHz）和 CM4（240 MHz）使用 EasyLogger 记录运行日志，通过硬件信号量协调写入。默认通过 SEGGER RTT 输出，用 J-Link 即可查看两核日志，也可在编译时切换到 USART1。
+[STM32H757XIH6 应用固件 v0.7.0](03_Firmware/02_Application/README_zh.md) 在 CM7（480 MHz）和 CM4（240 MHz）上分别运行 FreeRTOS V10.3.1。两核同步启动，各自用互斥锁保护 EasyLogger 日志，通过硬件信号量协调核间写入。
 
-已用 SEGGER SystemView 在开发板上同时录制两核的 SysTick 中断和主循环标记。详见[录制步骤与实测截图](03_Firmware/02_Application/README_zh.md#用-systemview-录制)。
+已在开发板上验证双核周期日志。用 J-Link 连接 SEGGER RTT 通道 0，可看到 CM7 每秒输出一条信息日志，CM4 每两秒输出一条调试日志。也可在编译时切换到 USART1。
+
+已接入 [SystemView 任务追踪接口](03_Firmware/02_Application/README_zh.md#用-systemview-录制)。计划在 v0.7.1 补充任务状态和中断追踪钩子。
 
 在 `03_Firmware/02_Application/` 下运行 `make -C Makefile` 可构建两核固件。用 VS Code 打开该目录，按 F5 可依次构建 CM4 和 CM7，通过 J-Link 烧录两核并调试 CM7。
 
