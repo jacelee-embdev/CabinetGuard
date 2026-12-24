@@ -4,7 +4,7 @@
 
 # CabinetGuard
 
-> **Development update** The [high-level design for the bootloader and over-the-air (OTA) firmware updates](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/) is complete. Eight diagrams cover the system architecture, Flash and EEPROM partitions, RAM layout, dual-core startup and coordination, the OTA update process, and rollback.
+> **Development update** The [high-level design for the bootloader and over-the-air (OTA) firmware updates](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/) is complete. [Eight diagrams](#bootloader-and-ota-diagrams) cover the system architecture, Flash and EEPROM partitions, RAM layout, dual-core startup and coordination, the OTA update process, and rollback.
 
 CabinetGuard is an environmental monitor for a single equipment cabinet, designed for the dual-core STM32H757 microcontroller. The first milestone is to monitor temperature, humidity, and water leaks continuously without a computer or network connection. The touchscreen will distinguish environmental alarms from sensor faults.
 
@@ -49,6 +49,63 @@ You can build and debug the two projects in [03_Firmware](03_Firmware/) separate
 Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The host tools directory contains only a placeholder.
 
 The [development overview](01_Project_Management/06_开发计划与测试规划/01_总览/) contains the version roadmap and the hardware and software interface assignment table. The [hardware references](02_Reference/) cover the STM32H757, the development board, storage, Ethernet, the LCD touchscreen, temperature and humidity sensors, water leak sensors, and RS485 communication.
+
+## Bootloader and OTA diagrams
+
+Select a diagram to view it at full resolution. The labels are in Chinese. [Browse the editable draw.io files](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/).
+
+**01 · System architecture**
+
+[![Core and peripheral connections](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/01_系统架构设计_Bootloader与OTA总体架构图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/01_系统架构设计_Bootloader与OTA总体架构图.drawio.png)
+
+<details>
+<summary>02 · Flash partitions</summary>
+
+[![A/B slots for both cores](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/02_存储空间设计_Flash分区图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/02_存储空间设计_Flash分区图.drawio.png)
+
+</details>
+
+<details>
+<summary>03 · RAM layout</summary>
+
+[![Shared memory layout](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/03_存储空间设计_RAM布局图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/03_存储空间设计_RAM布局图.drawio.png)
+
+</details>
+
+<details>
+<summary>04 · EEPROM partitions</summary>
+
+[![Redundant boot records](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/04_存储空间设计_EEPROM分区图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/04_存储空间设计_EEPROM分区图.drawio.png)
+
+</details>
+
+<details>
+<summary>05 · Dual-core startup</summary>
+
+[![Dual-core boot confirmation](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/05_运行流程设计_双核启动流程图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/05_运行流程设计_双核启动流程图.drawio.png)
+
+</details>
+
+<details>
+<summary>06 · OTA update flow</summary>
+
+[![Transfer and trial boot](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/06_运行流程设计_OTA升级流程图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/06_运行流程设计_OTA升级流程图.drawio.png)
+
+</details>
+
+<details>
+<summary>07 · Inter-core signaling</summary>
+
+[![Dual-core synchronization](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/07_运行流程设计_双核交互时序图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/07_运行流程设计_双核交互时序图.drawio.png)
+
+</details>
+
+<details>
+<summary>08 · Firmware update state machine and rollback</summary>
+
+[![Trial boot and rollback](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/08_可靠性设计_固件升级状态机与回滚机制图.drawio.png)](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/08_可靠性设计_固件升级状态机与回滚机制图.drawio.png)
+
+</details>
 
 ## License
 
