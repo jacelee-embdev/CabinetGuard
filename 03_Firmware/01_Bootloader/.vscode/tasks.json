@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build CM7",
+      "type": "process",
+      "command": "D:/User_Tools/GNU_Make/make-4.4.1-without-guile-w32-bin/bin/make.exe",
+      "options": {
+        "cwd": "${workspaceFolder}/Makefile/CM7"
+      },
+      "args": [
+        "-j6",
+        "GCC_PATH=D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+        "all"
+      ],
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build CM4",
+      "type": "process",
+      "command": "D:/User_Tools/GNU_Make/make-4.4.1-without-guile-w32-bin/bin/make.exe",
+      "options": {
+        "cwd": "${workspaceFolder}/Makefile/CM4"
+      },
+      "args": [
+        "-j6",
+        "GCC_PATH=D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+        "all"
+      ],
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build All",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Build CM4", "Build CM7"],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
