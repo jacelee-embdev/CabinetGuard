@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CabinetGuard - Flash CM4 + CM7, Debug CM7",
+      "type": "cortex-debug",
+      "request": "launch",
+      "preLaunchTask": "Build All",
+      "cwd": "${workspaceFolder}/Makefile/CM7",
+      "servertype": "jlink",
+      "serverpath": "D:/SEGGER/JLink_V812g/JLinkGDBServerCL.exe",
+      "armToolchainPath": "D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+      "device": "STM32H757XI_M7",
+      "interface": "swd",
+      "executable": "${workspaceFolder}/Makefile/CM7/build/STM32H757XIH6_CM7.elf",
+      "loadFiles": [
+        "${workspaceFolder}/Makefile/CM4/build/STM32H757XIH6_CM4.elf",
+        "${workspaceFolder}/Makefile/CM7/build/STM32H757XIH6_CM7.elf"
+      ],
+      "runToEntryPoint": "main"
+    }
+  ]
+}

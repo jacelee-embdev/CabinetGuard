@@ -4,11 +4,11 @@
 
 # CabinetGuard
 
-> **Version 0.7.1 completes the [dual-core firmware foundation](03_Firmware/02_Application/README.md) and development environment.** Starting with an STM32CubeMX project, we redirected `printf` to USART1, serialized access from both cores and integrated EasyLogger, SEGGER RTT, SystemView and FreeRTOS. Sensor, display and alarm tasks can now use the existing scheduling, logging and tracing facilities.
+> **v0.8.0** adds [component and module manuals](02_Reference/) and sets up two dual-core projects for future over-the-air (OTA) firmware updates. The projects include a bare-metal [Bootloader](03_Firmware/01_Bootloader/README.md) and a FreeRTOS [Application](03_Firmware/02_Application/README.md).
 
 CabinetGuard is an environmental monitor for a single equipment cabinet, designed for the dual-core STM32H757 microcontroller. The first milestone is to monitor temperature, humidity, and water leaks continuously without a computer or network connection. The touchscreen will distinguish environmental alarms from sensor faults.
 
-Later work will focus on recording when alarms start and clear and exporting logs over Ethernet so technicians can investigate events between inspections. Over-the-air (OTA) firmware updates depend on whether the site allows access to a maintenance network and scheduled downtime.
+Later work will focus on recording when alarms start and clear and exporting logs over Ethernet so technicians can investigate events between inspections. OTA firmware updates depend on whether the site allows access to a maintenance network and scheduled downtime.
 
 ## Project layout
 
@@ -33,22 +33,18 @@ CabinetGuard/
 │   ├── 09_EEPROM/                      # Nonvolatile storage
 │   └── 10_RS485/                       # RS485 communication module
 ├── 03_Firmware/                        # Embedded firmware
-│   ├── 01_Bootloader/                  # Bootloader
-│   └── 02_Application/                 # Dual-core FreeRTOS, logging and SystemView tracing
+│   ├── 01_Bootloader/                  # Boot project (dual-core, bare-metal)
+│   └── 02_Application/                 # App project (dual-core, FreeRTOS)
 └── 04_Tools/                           # Host applications and utilities
 ```
 
 ## Current status
 
-The [STM32H757XIH6 application firmware v0.7.1](03_Firmware/02_Application/README.md) runs independent FreeRTOS V10.3.1 instances on CM7 (480 MHz) and CM4 (240 MHz). The cores synchronize at startup. Each core protects EasyLogger with its own mutex, and a hardware semaphore coordinates writes between cores. See the [dual-core debug output diagram](03_Firmware/02_Application/README.md#dual-core-debug-output).
+[02_Reference](02_Reference/) organizes technical documentation for the STM32H757, the development board, and peripheral components and modules by hardware category. It covers storage, Ethernet, the LCD touchscreen, temperature and humidity sensors, water leak sensors, and RS485 communication.
 
-Periodic logging has been verified on the development board. Connect a J-Link probe to SEGGER RTT channel 0 to see an info message from CM7 every second and a debug message from CM4 every two seconds. You can select USART1 at compile time.
+You can build and debug the two projects in [03_Firmware](03_Firmware/) separately. In the Bootloader project, each core runs its own bare-metal main loop. In the Application project, each core runs its own FreeRTOS instance. The bootloader cannot yet launch the application, and firmware updates and rollback are still planned.
 
-The FreeRTOS kernel now includes task state and interrupt trace hooks. We verified [dual-core SystemView recording](03_Firmware/02_Application/README.md#key-changes-and-implementation-steps) on the development board.
-
-Run `make -C Makefile` from `03_Firmware/02_Application/` to build both images. Open that directory in VS Code and press F5 to build CM4 followed by CM7, flash both images via J-Link, and debug CM7.
-
-The [project management folder](01_Project_Management/) contains six documents covering requirements, features, technical design, hardware selection, risks, and test planning. Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The bootloader and host tools directories contain only placeholders.
+The [project management folder](01_Project_Management/) contains six documents covering requirements, features, technical design, hardware selection, risks, and test planning. Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The host tools directory contains only a placeholder.
 
 ## License
 
