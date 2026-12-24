@@ -4,7 +4,7 @@
 
 # CabinetGuard
 
-> **v0.8.0** adds [component and module manuals](02_Reference/) and sets up two dual-core projects for future over-the-air (OTA) firmware updates. The projects include a bare-metal [Bootloader](03_Firmware/01_Bootloader/README.md) and a FreeRTOS [Application](03_Firmware/02_Application/README.md).
+> **Development update** The [high-level design for the bootloader and over-the-air (OTA) firmware updates](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/) is complete. Eight diagrams cover the system architecture, Flash and EEPROM partitions, RAM layout, dual-core startup and coordination, the OTA update process, and rollback.
 
 CabinetGuard is an environmental monitor for a single equipment cabinet, designed for the dual-core STM32H757 microcontroller. The first milestone is to monitor temperature, humidity, and water leaks continuously without a computer or network connection. The touchscreen will distinguish environmental alarms from sensor faults.
 
@@ -21,6 +21,8 @@ CabinetGuard/
 │   ├── 04_硬件选型/                    # Hardware selection
 │   ├── 05_设计风险分析/                # Design risk assessment
 │   └── 06_开发计划与测试规划/          # Development and test planning
+│       ├── 01_总览/                    # Version roadmap and interface assignments
+│       └── 02_Bootloader与OTA开发/     # Bootloader and OTA design
 ├── 02_Reference/                       # Hardware references
 │   ├── 01_MCU/                         # Microcontroller
 │   ├── 02_Development_Board/           # Development board and onboard peripherals
@@ -40,11 +42,13 @@ CabinetGuard/
 
 ## Current status
 
-[02_Reference](02_Reference/) organizes technical documentation for the STM32H757, the development board, and peripheral components and modules by hardware category. It covers storage, Ethernet, the LCD touchscreen, temperature and humidity sensors, water leak sensors, and RS485 communication.
+The design gives CM7 and CM4 their own A/B application partitions and updates one core at a time. CM7 receives the firmware over Ethernet, writes it to the target core's inactive partition, and records the trial boot state in EEPROM. If the new firmware remains unconfirmed after the allowed number of boot attempts, the target core reverts to the last confirmed version.
 
-You can build and debug the two projects in [03_Firmware](03_Firmware/) separately. In the Bootloader project, each core runs its own bare-metal main loop. In the Application project, each core runs its own FreeRTOS instance. The bootloader cannot yet launch the application, and firmware updates and rollback are still planned.
+You can build and debug the two projects in [03_Firmware](03_Firmware/) separately. In the [Bootloader](03_Firmware/01_Bootloader/README.md) project, each core runs its own bare-metal main loop. In the [Application](03_Firmware/02_Application/README.md) project, each core runs its own FreeRTOS instance. The bootloader cannot yet launch the application, and firmware updates and rollback have not yet been implemented.
 
-The [project management folder](01_Project_Management/) contains six documents covering requirements, features, technical design, hardware selection, risks, and test planning. Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The host tools directory contains only a placeholder.
+Sensor acquisition, the touchscreen interface, and alarm logic are still planned. The host tools directory contains only a placeholder.
+
+The [development overview](01_Project_Management/06_开发计划与测试规划/01_总览/) contains the version roadmap and the hardware and software interface assignment table. The [hardware references](02_Reference/) cover the STM32H757, the development board, storage, Ethernet, the LCD touchscreen, temperature and humidity sensors, water leak sensors, and RS485 communication.
 
 ## License
 

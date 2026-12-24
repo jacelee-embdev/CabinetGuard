@@ -1,0 +1,572 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="h757-dual-timing" name="07  双核交互时序图">
+    <mxGraphModel dx="1920" dy="1080" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3840" pageHeight="2160" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="accent" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=8;strokeWidth=2;fillColor=#497B9D;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="80" y="49" width="15" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="label-1" parent="1" vertex="1" value="STM32H757XIH6   /   双核交互时序图" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=58;fontStyle=1;fontColor=#223544;">
+          <mxGeometry x="123" y="30" width="2020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="label-2" parent="1" vertex="1" value="SRAM4 保存两核交换的数据。BOOT_C2 启动 CM4，HSEM0 唤醒已进入停止模式的 CM4。" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=32;fontStyle=0;fontColor=#506776;">
+          <mxGeometry x="82" y="128" width="2600" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="label-3" parent="1" vertex="1" value="时间顺序   ↓" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=right;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=36;fontStyle=1;fontColor=#223544;">
+          <mxGeometry x="2950" y="42" width="810" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="label-4" parent="1" vertex="1" value="实线表示共享数据流向，虚线表示硬件信号。" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=right;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=29;fontStyle=0;fontColor=#506776;">
+          <mxGeometry x="2700" y="127" width="1060" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="left" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=2;fillColor=#E1EFF9;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="80" y="211" width="1410" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="label-5" parent="left" vertex="1" value="启动决策与固件写入" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=32;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="40" y="13" width="700" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="label-6" parent="left" vertex="1" value="Cortex-M7" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=45;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="760" y="9" width="560" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="right" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=2;fillColor=#DAF3E9;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2350" y="211" width="1410" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="label-7" parent="right" vertex="1" value="Cortex-M4" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=45;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="90" y="9" width="560" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="label-8" parent="right" vertex="1" value="引导、应答与停核" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=right;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=32;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="680" y="13" width="690" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="mem" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=2;fillColor=#F3F0FB;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1520" y="211" width="800" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="label-9" parent="mem" vertex="1" value="SRAM4   /   共享控制区" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=40;fontStyle=1;fontColor=#625488;">
+          <mxGeometry x="0" y="10" width="800" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-01" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=2;fillColor=#F3F6F7;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="80" y="326" width="3680" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-01-num" parent="phase-01" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#406F8E;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="20" y="12" width="78" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="label-10" parent="phase-01-num" vertex="1" value="01" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=30;fontStyle=1;fontColor=#FFFFFF;">
+          <mxGeometry x="0" y="0" width="78" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="label-11" parent="phase-01" vertex="1" value="上电启动与运行确认" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=37;fontStyle=1;fontColor=#223544;">
+          <mxGeometry x="124" y="5" width="1330" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="label-12" parent="phase-01" vertex="1" value="CM7 先启动。CM4 从固定入口执行引导程序，再进入指定的 A/B 分区。" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=right;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="1480" y="6" width="2155" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-02" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=2;fillColor=#F3F6F7;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="80" y="1110" width="3680" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-02-num" parent="phase-02" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#406F8E;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="20" y="12" width="78" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="label-13" parent="phase-02-num" vertex="1" value="02" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=30;fontStyle=1;fontColor=#FFFFFF;">
+          <mxGeometry x="0" y="0" width="78" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="label-14" parent="phase-02" vertex="1" value="CM4 固件升级期间的停核与恢复" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=37;fontStyle=1;fontColor=#223544;">
+          <mxGeometry x="124" y="5" width="1330" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="label-15" parent="phase-02" vertex="1" value="升级 CM7 时，CM7 直接写入 Bank 1 的非活动分区，跳过以下停核流程。" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=right;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="1480" y="6" width="2155" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-1" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="464" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-16" parent="step-1" vertex="1" value="1" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-2" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="595" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-17" parent="step-2" vertex="1" value="2" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-3" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="726" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-18" parent="step-3" vertex="1" value="3" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-4" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="857" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-19" parent="step-4" vertex="1" value="4" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-5" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="988" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-20" parent="step-5" vertex="1" value="5" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-6" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="1248" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-21" parent="step-6" vertex="1" value="6" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-7" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="1398" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-22" parent="step-7" vertex="1" value="7" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-8" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="1571" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-23" parent="step-8" vertex="1" value="8" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-9" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="1739" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-24" parent="step-9" vertex="1" value="9" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-10" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="1875" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-25" parent="step-10" vertex="1" value="10" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step-11" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=62;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#ABC4D5;shadow=0;container=0;">
+          <mxGeometry x="84" y="2011" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="label-26" parent="step-11" vertex="1" value="11" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Segoe UI;fontSize=31;fontStyle=1;fontColor=#406F8E;">
+          <mxGeometry x="0" y="0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="prepare" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="441.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-27" parent="prepare" vertex="1" value="CM7 应用选择 CM4 启动分区" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-28" parent="prepare" vertex="1" value="先写入 A 区或 B 区的基址，再置地址有效标志" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="idle" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#F3F6F7;strokeColor=#D1DFE4;shadow=0;container=0;">
+          <mxGeometry x="2810" y="441.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-29" parent="idle" vertex="1" value="CM4 尚未启动" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#506776;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-30" parent="idle" vertex="1" value="启动信息保存在 SRAM4，等待引导程序读取" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="enable" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="572.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-31" parent="enable" vertex="1" value="置位启动控制位 BOOT_C2" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-32" parent="enable" vertex="1" value="写入启动信息后，允许 CM4 从固定入口启动" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="stub" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="572.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-33" parent="stub" vertex="1" value="CM4 硬件启动 Boot Stub" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-34" parent="stub" vertex="1" value="从 0x08100000 处的向量表加载主栈和复位向量" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="sync" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="703.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-35" parent="sync" vertex="1" value="CM7 启动调度器，初始化核间同步" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-36" parent="sync" vertex="1" value="等待 CM4 应用开启通知并进入停止模式" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="load" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="703.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-37" parent="load" vertex="1" value="CM4 Boot Stub 读取启动信息" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-38" parent="load" vertex="1" value="读取基址并清除有效标志，校验向量表后跳转至 CM4 应用" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="kick" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="834.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-39" parent="kick" vertex="1" value="释放硬件信号量 HSEM0" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-40" parent="kick" vertex="1" value="核间同步就绪且 CM4 已进入停止模式后发送通知" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="wake" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="834.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-41" parent="wake" vertex="1" value="CM4 应用从 STOP 模式唤醒" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-42" parent="wake" vertex="1" value="进入 STOP 前启用 HSEM0 通知，唤醒后初始化外设" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="commit" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="965.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-43" parent="commit" vertex="1" value="CM7 核对 CM4 的实际运行分区" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-44" parent="commit" vertex="1" value="仅当待确认且分区匹配时，更新 EEPROM 启动记录" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="report" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="965.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-45" parent="report" vertex="1" value="CM4 应用自检通过后上报" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-46" parent="report" vertex="1" value="先写实际分区号，再置启动成功标志" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="req" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="1225.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-47" parent="req" vertex="1" value="CM7 发出停核请求" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-48" parent="req" vertex="1" value="清除旧应答后置位 REQ，最多等待 3 秒" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="poll" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="1225.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-49" parent="poll" vertex="1" value="CM4 检测停核请求" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-50" parent="poll" vertex="1" value="轮询 SRAM4，收到 REQ 后准备暂停应用" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="ackwait" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#FFF1DC;strokeColor=#E4BA80;shadow=0;container=0;">
+          <mxGeometry x="177" y="1375.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-51" parent="ackwait" vertex="1" value="CM7 收到 ACK 后再等待 20 ms" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#90511F;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-52" parent="ackwait" vertex="1" value="ACK 仅表示准备就绪，尚不能确认已进入 STOP" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="ack" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="1375.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-53" parent="ack" vertex="1" value="CM4 先写入 ACK，再进入 STOP" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-54" parent="ack" vertex="1" value="清除挂起事件，进入停止模式并等待 HSEM0 唤醒" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="flash" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="1530.5" width="853" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="label-55" parent="flash" vertex="1" value="CM7 擦写 Bank 2 非活动分区" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-56" parent="flash" vertex="1" value="校验镜像，成功后将待试分区写入 EEPROM" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="label-57" parent="flash" vertex="1" value="擦写或校验失败时中止升级，保留已确认版本" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="99" width="789" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sleep" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#FFF1DC;strokeColor=#E4BA80;shadow=0;container=0;">
+          <mxGeometry x="2810" y="1548.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-58" parent="sleep" vertex="1" value="CM4 保持停止状态" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#90511F;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-59" parent="sleep" vertex="1" value="暂停应用执行，等待 CM7 完成或中止升级" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="clear" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="1716.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-60" parent="clear" vertex="1" value="CM7 撤销停核请求" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-61" parent="clear" vertex="1" value="完成升级或停核后中止时，先清除 SRAM4 中的 REQ" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="pending" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#F3F6F7;strokeColor=#D1DFE4;shadow=0;container=0;">
+          <mxGeometry x="2810" y="1716.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-62" parent="pending" vertex="1" value="CM4 仍处于 STOP" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#506776;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-63" parent="pending" vertex="1" value="清除共享内存中的请求不会自动唤醒内核" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="release" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="1852.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-64" parent="release" vertex="1" value="CM7 再次释放 HSEM0" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-65" parent="release" vertex="1" value="获取并释放信号量，通知 CM4 退出 STOP" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="resume" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="1852.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-66" parent="resume" vertex="1" value="CM4 从暂停处继续执行" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-67" parent="resume" vertex="1" value="收到唤醒事件后退出 STOP，恢复原应用" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="reboot" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#EBF4F9;strokeColor=#9FBFD2;shadow=0;container=0;">
+          <mxGeometry x="177" y="1988.0" width="853" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-68" parent="reboot" vertex="1" value="CM7 根据升级结果结束会话" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="32" y="9" width="789" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-69" parent="reboot" vertex="1" value="成功则应答并复位试启动，中止则继续运行原版本" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="789" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="reset-ack" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=2;fillColor=#ECF6F1;strokeColor=#A4C6B8;shadow=0;container=0;">
+          <mxGeometry x="2810" y="1988.0" width="950" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="label-70" parent="reset-ack" vertex="1" value="CM4 清除停核应答" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="32" y="9" width="886" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="label-71" parent="reset-ack" vertex="1" value="清零 ACK。系统复位后，Boot Stub 重新读取启动指令" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="32" y="57" width="886" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="rail-0" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#9FBFD2;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1117.0" y="424" width="6" height="658" as="geometry" />
+        </mxCell>
+        <mxCell id="rail-ota-0" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#9FBFD2;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1117.0" y="1205" width="6" height="890" as="geometry" />
+        </mxCell>
+        <mxCell id="rail-1" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#A4C6B8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2717.0" y="650" width="6" height="432" as="geometry" />
+        </mxCell>
+        <mxCell id="rail-ota-1" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#A4C6B8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2717.0" y="1205" width="6" height="890" as="geometry" />
+        </mxCell>
+        <mxCell id="shm-0" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#BBB2D4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1917.0" y="424" width="6" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="shm-1" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#BBB2D4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1917.0" y="690" width="6" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="shm-2" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#BBB2D4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1917.0" y="955" width="6" height="127" as="geometry" />
+        </mxCell>
+        <mxCell id="shm-3" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#BBB2D4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1917.0" y="1205" width="6" height="315" as="geometry" />
+        </mxCell>
+        <mxCell id="shm-4" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#BBB2D4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1917.0" y="1691" width="6" height="143" as="geometry" />
+        </mxCell>
+        <mxCell id="shm-5" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;fillColor=#BBB2D4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1917.0" y="1980" width="6" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="base-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="483" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="base-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="483" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="base" parent="1" edge="1" source="base-send" target="base-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#5786A4;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-72" parent="1" vertex="1" value="写入 CM4 启动信息" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="1166" y="440" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-73" parent="1" vertex="1" value="分区基址  0x3800F014    ·    有效标志  0x3800F010" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1166" y="510" width="708" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="start-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#8373A8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="615" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="start-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#8373A8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="615" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="1" edge="1" source="start-send" target="start-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#8373A8;endArrow=block;endFill=1;endSize=17;startArrow=none;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-74" parent="1" vertex="1" value="启动 CM4" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#625488;">
+          <mxGeometry x="1450" y="572" width="940" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-75" parent="1" vertex="1" value="RCC   /   BOOT_C2" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1450" y="642" width="940" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="read-base-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="745" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-base-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="745" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-base" parent="1" edge="1" source="read-base-send" target="read-base-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#5786A4;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-76" parent="1" vertex="1" value="Boot Stub 读取分区基址" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="1966" y="702" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-77" parent="1" vertex="1" value="目标分区   A  0x08120000    /    B  0x081A0000" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1966" y="772" width="708" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="wake-init-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#8373A8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="876" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wake-init-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#8373A8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="876" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wake-init" parent="1" edge="1" source="wake-init-send" target="wake-init-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#8373A8;endArrow=block;endFill=1;endSize=17;startArrow=none;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-78" parent="1" vertex="1" value="唤醒 CM4 应用" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#625488;">
+          <mxGeometry x="1450" y="833" width="940" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-79" parent="1" vertex="1" value="硬件信号量   /   HSEM0" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1450" y="903" width="940" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="write-alive-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="1000" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="write-alive-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1000" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="write-alive" parent="1" edge="1" source="write-alive-send" target="write-alive-receive" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#408A79;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-80" parent="1" vertex="1" value="写入启动反馈" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="1966" y="957" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-81" parent="1" vertex="1" value="分区编号  0x3800F00C    ·    成功标志  0x3800F008" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1966" y="1027" width="708" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="read-alive-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1045" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-alive-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="1045" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-alive" parent="1" edge="1" source="read-alive-send" target="read-alive-receive" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#408A79;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-82" parent="1" vertex="1" value="CM7 读取并清除反馈" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="1166" y="1002" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="write-req-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="1250" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="write-req-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1250" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="write-req" parent="1" edge="1" source="write-req-send" target="write-req-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#5786A4;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-83" parent="1" vertex="1" value="写入停核请求 REQ" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="1166" y="1207" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-84" parent="1" vertex="1" value="请求地址   0x3800F018" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1166" y="1277" width="708" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="read-req-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1295" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-req-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="1295" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-req" parent="1" edge="1" source="read-req-send" target="read-req-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#5786A4;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-85" parent="1" vertex="1" value="CM4 读取 REQ" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="1966" y="1252" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="write-ack-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="1397" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="write-ack-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1397" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="write-ack" parent="1" edge="1" source="write-ack-send" target="write-ack-receive" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#408A79;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-86" parent="1" vertex="1" value="写入停核应答 ACK" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="1966" y="1354" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-87" parent="1" vertex="1" value="应答地址   0x3800F01C" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1966" y="1424" width="708" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="read-ack-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1442" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-ack-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="1442" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="read-ack" parent="1" edge="1" source="read-ack-send" target="read-ack-receive" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#408A79;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-88" parent="1" vertex="1" value="CM7 读取 ACK" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="1166" y="1399" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="window" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2;fillColor=#FFF1DC;strokeColor=#E4BA80;shadow=0;container=0;">
+          <mxGeometry x="1180" y="1536" width="1480" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="label-89" parent="window" vertex="1" value="擦写条件   /   停核应答与超时处理" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#90511F;">
+          <mxGeometry x="0" y="12" width="1480" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="label-90" parent="window" vertex="1" value="收到应答并等待 20 ms 后开始擦写。若 3 秒内未收到应答，则中止升级，不擦除目标分区。" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=29;fontStyle=0;fontColor=#445D6C;">
+          <mxGeometry x="0" y="68" width="1480" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="clear-req-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="1757" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="clear-req-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#5786A4;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="1757" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="clear-req" parent="1" edge="1" source="clear-req-send" target="clear-req-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#5786A4;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-91" parent="1" vertex="1" value="清除 REQ" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#305C7A;">
+          <mxGeometry x="1166" y="1714" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-92" parent="1" vertex="1" value="撤销停核请求" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1166" y="1784" width="708" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="wake-ota-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#8373A8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1107" y="1892" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wake-ota-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#8373A8;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="1892" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wake-ota" parent="1" edge="1" source="wake-ota-send" target="wake-ota-receive" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#8373A8;endArrow=block;endFill=1;endSize=17;startArrow=none;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-93" parent="1" vertex="1" value="唤醒 CM4，恢复原应用" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#625488;">
+          <mxGeometry x="1450" y="1849" width="940" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-94" parent="1" vertex="1" value="硬件信号量   /   HSEM0" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1450" y="1919" width="940" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="clear-ack-send" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="2707" y="2028" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="clear-ack-receive" parent="1" vertex="1" value="" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#408A79;strokeColor=none;shadow=0;container=0;">
+          <mxGeometry x="1907" y="2028" width="26" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="clear-ack" parent="1" edge="1" source="clear-ack-send" target="clear-ack-receive" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeWidth=5;strokeColor=#408A79;endArrow=block;endFill=1;endSize=17;startArrow=none;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label-95" parent="1" vertex="1" value="清除 ACK" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#285D50;">
+          <mxGeometry x="1966" y="1985" width="708" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="label-96" parent="1" vertex="1" value="本轮停核握手结束" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=left;verticalAlign=middle;spacing=0;overflow=visible;rotatable=0;connectable=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=0;fontColor=#485E6D;">
+          <mxGeometry x="1966" y="2055" width="708" height="48" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

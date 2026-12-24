@@ -1,0 +1,218 @@
+<mxfile host="Electron">
+  <diagram name="01 总体架构" id="overview">
+    <mxGraphModel dx="1700" dy="989" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#182A41;fontStyle=1;connectable=0;" value="Bootloader 与 OTA 总体架构图" vertex="1">
+          <mxGeometry height="43" width="810" x="32" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#50647B;fontStyle=0;connectable=0;" value="本图为设计阶段草案，后续将根据实际开发与测试情况调整。" vertex="1">
+          <mxGeometry height="26" width="870" x="33" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="version" parent="1" style="text;html=0;align=right;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=17;fontColor=#415A76;fontStyle=1;connectable=0;" value="CabinetGuard    /    V0.8.1" vertex="1">
+          <mxGeometry height="31" width="274" x="861" y="23" as="geometry" />
+        </mxCell>
+        <mxCell id="qt" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=30;fillColor=#F8FBFF;strokeColor=#8AB8F4;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="148" width="253" x="33" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="qticon" parent="qt" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDQwIDQwIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iI0RDRUJGRiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgsOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE4NjNCNSIgc3Ryb2tlLXdpZHRoPSIxLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjMiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNCIgcng9IjIiLz48cGF0aCBkPSJNMTIgMTd2NG0tNSAwaDEwTTYgMTNoN20tNy00aDQiLz48L2c+PC9zdmc+;connectable=0;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="19" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="qtname" parent="qt" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#1863B5;fontStyle=1;connectable=0;" value="Qt 上位机" vertex="1">
+          <mxGeometry height="44" width="176" x="73" y="21" as="geometry" />
+        </mxCell>
+        <mxCell id="qtl1" parent="qt" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=16;fontColor=#182A41;fontStyle=1;connectable=0;" value="固件升级工具" vertex="1">
+          <mxGeometry height="25" width="235" x="9" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="qtl2" parent="qt" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#384C63;fontStyle=0;connectable=0;" value="发送固件，显示升级结果" vertex="1">
+          <mxGeometry height="25" width="235" x="9" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="net" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=30;fillColor=#F8FBFF;strokeColor=#8AB8F4;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="148" width="253" x="33" y="382" as="geometry" />
+        </mxCell>
+        <mxCell id="neticon" parent="net" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDQwIDQwIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iI0RDRUJGRiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgsOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE4NjNCNSIgc3Ryb2tlLXdpZHRoPSIxLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjMiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBkPSJNNiA3aDEydjdoLTN2M0g5di0zSDZ6TTkgN3YzbTMtM3YzbTMtM3YzIi8+PC9nPjwvc3ZnPg==;connectable=0;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="19" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="netname" parent="net" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#1863B5;fontStyle=1;connectable=0;" value="W5500" vertex="1">
+          <mxGeometry height="44" width="176" x="73" y="21" as="geometry" />
+        </mxCell>
+        <mxCell id="netl1" parent="net" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=16;fontColor=#182A41;fontStyle=1;connectable=0;" value="以太网模块" vertex="1">
+          <mxGeometry height="25" width="235" x="9" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="netl2" parent="net" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#384C63;fontStyle=0;connectable=0;" value="提供上位机与主控的 TCP 连接" vertex="1">
+          <mxGeometry height="25" width="235" x="9" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="ee" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=30;fillColor=#F8FCFA;strokeColor=#8BC8AC;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="148" width="253" x="33" y="626" as="geometry" />
+        </mxCell>
+        <mxCell id="eeicon" parent="ee" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDQwIDQwIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iI0RCRjFFNSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgsOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIwNzY1MiIgc3Ryb2tlLXdpZHRoPSIxLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjUiIHk9IjIuNSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE5IiByeD0iMiIvPjxwYXRoIGQ9Ik01IDZIMm0zIDRIMm0zIDRIMm0zIDRIMk0xOSA2aDNtLTMgNGgzbS0zIDRoM20tMyA0aDNNMTAgM2EyIDIgMCAwIDAgNCAwTTkgMTJoNm0tNiA0aDQiLz48L2c+PC9zdmc+;connectable=0;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="19" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="eename" parent="ee" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#207652;fontStyle=1;connectable=0;" value="EEPROM" vertex="1">
+          <mxGeometry height="44" width="176" x="73" y="21" as="geometry" />
+        </mxCell>
+        <mxCell id="eel1" parent="ee" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=16;fontColor=#182A41;fontStyle=1;connectable=0;" value="BL24C16F" vertex="1">
+          <mxGeometry height="25" width="235" x="9" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="eel2" parent="ee" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#384C63;fontStyle=0;connectable=0;" value="保存启动分区与试启动状态" vertex="1">
+          <mxGeometry height="25" width="235" x="9" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="mcu" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=38;fillColor=#F5F8FC;strokeColor=#9EB5CA;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="683" width="738" x="398" y="111" as="geometry" />
+        </mxCell>
+        <mxCell id="mcuicon" parent="mcu" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDQwIDQwIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iI0RDRUJGRiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgsOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE4NjNCNSIgc3Ryb2tlLXdpZHRoPSIxLjY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgcng9IjIiLz48cmVjdCB4PSI5IiB5PSI5IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iLjgiLz48cGF0aCBkPSJNOCAydjNtNC0zdjNtNC0zdjNNOCAxOXYzbTQtM3YzbTQtM3YzTTIgOGgzbS0zIDRoM20tMyA0aDNNMTkgOGgzbS0zIDRoM20tMyA0aDMiLz48L2c+PC9zdmc+;connectable=0;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="24" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="chip" parent="mcu" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=23;fontColor=#193853;fontStyle=1;connectable=0;" value="STM32H757XIH6   双核主控" vertex="1">
+          <mxGeometry height="48" width="631" x="82" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="flash" parent="mcu" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#D1DCEA;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="587" width="694" x="22" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="flashName" parent="flash" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#193853;fontStyle=1;connectable=0;" value="内部 Flash" vertex="1">
+          <mxGeometry height="37" width="390" x="17" y="6" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="bank2" parent="flash" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="255" width="664" x="15" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2label" parent="bank2" style="connectable=0;rounded=1;absoluteArcSize=1;arcSize=12;fillColor=#193853;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="255" width="178" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2labeltitle" parent="bank2label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#FFFFFF;fontStyle=1;connectable=0;" value="Bank 2" vertex="1">
+          <mxGeometry height="37" width="170" x="4" y="31" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="bank2labelrule" parent="bank2label" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#55728A;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="1" width="130" x="24" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2labelcore" parent="bank2label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#FFFFFF;fontStyle=1;connectable=0;" value="Cortex-M4" vertex="1">
+          <mxGeometry height="31" width="170" x="4" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2labelrole" parent="bank2label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=14;fontColor=#BCD3EA;fontStyle=0;connectable=0;" value="应用职责" vertex="1">
+          <mxGeometry height="27" width="170" x="4" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2labela" parent="bank2label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#FFFFFF;fontStyle=0;connectable=0;" value="上报启动状态" vertex="1">
+          <mxGeometry height="25" width="172" x="3" y="181" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2labelb" parent="bank2label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#FFFFFF;fontStyle=0;connectable=0;" value="配合升级停核" vertex="1">
+          <mxGeometry height="25" width="172" x="3" y="206" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2appB" parent="bank2" style="rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#CFF0E9;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="482" x="182" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2appBaccent" parent="bank2appB" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#076D68;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="5" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2appBname" parent="bank2appB" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#076D68;fontStyle=1;connectable=0;" value="CM4 APP B" vertex="1">
+          <mxGeometry height="34" width="338" x="24" y="24.5" as="geometry" />
+        </mxCell>
+        
+        
+        <mxCell id="bank2appA" parent="bank2" style="rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#CFF0E9;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="482" x="182" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2appAaccent" parent="bank2appA" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#076D68;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="5" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2appAname" parent="bank2appA" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#076D68;fontStyle=1;connectable=0;" value="CM4 APP A" vertex="1">
+          <mxGeometry height="34" width="338" x="24" y="24.5" as="geometry" />
+        </mxCell>
+        
+        
+        <mxCell id="bank2boot" parent="bank2" style="rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#FFEBD1;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="482" x="182" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2bootaccent" parent="bank2boot" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#904400;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="5" as="geometry" />
+        </mxCell>
+        <mxCell id="bank2bootname" parent="bank2boot" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#904400;fontStyle=1;connectable=0;" value="CM4 Boot Stub" vertex="1">
+          <mxGeometry height="34" width="338" x="24" y="9" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="bank2bootsub" parent="bank2boot" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#904400;fontStyle=0;connectable=0;" value="按 M7 指定的分区启动 M4 应用" vertex="1">
+          <mxGeometry height="28" width="445" x="24" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1" parent="flash" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="255" width="664" x="15" y="317" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1label" parent="bank1" style="connectable=0;rounded=1;absoluteArcSize=1;arcSize=12;fillColor=#193853;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="255" width="178" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1labeltitle" parent="bank1label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#FFFFFF;fontStyle=1;connectable=0;" value="Bank 1" vertex="1">
+          <mxGeometry height="37" width="170" x="4" y="31" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="bank1labelrule" parent="bank1label" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#55728A;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="1" width="130" x="24" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1labelcore" parent="bank1label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#FFFFFF;fontStyle=1;connectable=0;" value="Cortex-M7" vertex="1">
+          <mxGeometry height="31" width="170" x="4" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1labelrole" parent="bank1label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=14;fontColor=#BCD3EA;fontStyle=0;connectable=0;" value="应用职责" vertex="1">
+          <mxGeometry height="27" width="170" x="4" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1labela" parent="bank1label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#FFFFFF;fontStyle=0;connectable=0;" value="双核固件校验与写入" vertex="1">
+          <mxGeometry height="25" width="172" x="3" y="181" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1labelb" parent="bank1label" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#FFFFFF;fontStyle=0;connectable=0;" value="M4 选区与回滚" vertex="1">
+          <mxGeometry height="25" width="172" x="3" y="206" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1appB" parent="bank1" style="rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#DCEAFE;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="482" x="182" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1appBaccent" parent="bank1appB" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#1557AE;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="5" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1appBname" parent="bank1appB" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#1557AE;fontStyle=1;connectable=0;" value="CM7 APP B" vertex="1">
+          <mxGeometry height="34" width="338" x="24" y="24.5" as="geometry" />
+        </mxCell>
+        
+        
+        <mxCell id="bank1appA" parent="bank1" style="rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#DCEAFE;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="482" x="182" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1appAaccent" parent="bank1appA" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#1557AE;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="5" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1appAname" parent="bank1appA" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#1557AE;fontStyle=1;connectable=0;" value="CM7 APP A" vertex="1">
+          <mxGeometry height="34" width="338" x="24" y="24.5" as="geometry" />
+        </mxCell>
+        
+        
+        <mxCell id="bank1boot" parent="bank1" style="rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#FFEBD1;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="482" x="182" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1bootaccent" parent="bank1boot" style="rounded=1;absoluteArcSize=1;arcSize=0;fillColor=#904400;strokeColor=none;strokeWidth=1.1;" value="" vertex="1">
+          <mxGeometry height="83" width="5" as="geometry" />
+        </mxCell>
+        <mxCell id="bank1bootname" parent="bank1boot" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#904400;fontStyle=1;connectable=0;" value="CM7 Bootloader" vertex="1">
+          <mxGeometry height="34" width="338" x="24" y="9" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="bank1bootsub" parent="bank1boot" style="text;html=0;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#904400;fontStyle=0;connectable=0;" value="选择 M7 启动分区，管理试启动与回滚" vertex="1">
+          <mxGeometry height="28" width="445" x="24" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="tcp" edge="1" parent="1" source="qt" style="edgeStyle=none;rounded=1;strokeWidth=1.7;strokeColor=#687C94;startArrow=none;endArrow=none;startSize=5;endSize=5;startFill=1;endFill=1;exitX=0.5000000;exitY=1.0000000;entryX=0.5000000;entryY=0.0000000;entryPerimeter=0;exitPerimeter=0;" target="net">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="spi" edge="1" parent="1" source="net" style="edgeStyle=none;rounded=1;strokeWidth=1.7;strokeColor=#687C94;startArrow=none;endArrow=none;startSize=5;endSize=5;startFill=1;endFill=1;exitX=1.0000000;exitY=0.5000000;entryX=0.0000000;entryY=0.5051245;entryPerimeter=0;exitPerimeter=0;" target="mcu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i2c" edge="1" parent="1" source="ee" style="edgeStyle=none;rounded=1;strokeWidth=1.7;strokeColor=#687C94;startArrow=none;endArrow=none;startSize=5;endSize=5;startFill=1;endFill=1;exitX=1.0000000;exitY=0.5000000;entryX=0.0000000;entryY=0.8623719;entryPerimeter=0;exitPerimeter=0;" target="mcu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tcpName" parent="1" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=16;fontColor=#384C63;fontStyle=1;connectable=0;" value="TCP/IP" vertex="1">
+          <mxGeometry height="29" width="116" x="136" y="309" as="geometry" />
+        </mxCell>
+        <mxCell id="spiName" parent="1" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=16;fontColor=#384C63;fontStyle=1;connectable=0;" value="SPI" vertex="1">
+          <mxGeometry height="29" width="106" x="289" y="422" as="geometry" />
+        </mxCell>
+        <mxCell id="i2cName" parent="1" style="text;html=0;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Microsoft YaHei;fontSize=16;fontColor=#384C63;fontStyle=1;connectable=0;" value="I²C" vertex="1">
+          <mxGeometry height="29" width="106" x="289" y="666" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

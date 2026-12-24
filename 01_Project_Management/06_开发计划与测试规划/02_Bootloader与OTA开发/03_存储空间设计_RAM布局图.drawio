@@ -1,0 +1,1054 @@
+<mxfile host="Electron" compressed="false">
+  <diagram id="cg-ram03" name="03  RAM 分配与双核共享内存布局">
+    <mxGraphModel dx="3517" dy="2047" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3840" pageHeight="2920" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="zoom-sram4" parent="1" style="shape=stencil(jVFBDoMgEHwNdwONpmdrH9Eb4rYSkTWAWn9fyBqrJk16Ymd2ZpkFJkrfygEYz6zsgYkb4/yB2McjcjMR/JoTbgkXoiAs/QAqEDlJp2VtgDo+OOxg1k1YPdq24HRIXVExUSq0Nno1Ws/4nbhaqu7lcLQN4UEmd6p6nFLGN83K6I6F0CWnNOsQo+1OukVf9ta/pIXIf4uzk/QQQRn0sKFYfBeJ4LzlEx0csDaGnm8/4qyKFP2cqD4=);html=0;strokeWidth=2;strokeColor=#B5A9D8;fillColor=#F2EFFA;connectable=0;" value="" vertex="1">
+          <mxGeometry height="737" width="296" x="704" y="362" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom-sram1" parent="1" style="shape=stencil(jZHBEoIgEIafhrtB2nQ2e4huiFsyIesAab19MGumTodO7Pfvv8suMFH6VvbAeGZlB0ycGOcXxC4eURtJ4MeCuCUWeU4sfQ8qkDhIp2VtgDI+OLzDqJsw1WjbgtMhZUXFRKnQ2lir0XrGz6TVUt1vDh+2Ie5lqk5Rh0Oa8Um9MrrjtaSphdF2YZwHn6zF4X/vZ8mf5vUEuz1fWpVBDzPF4LtHhO2SV3SwYm0Mvd6yxdYVJfo4Ub0B);html=0;strokeWidth=2;strokeColor=#82BDAF;fillColor=#D4EFE7;connectable=0;" value="" vertex="1">
+          <mxGeometry height="355" width="296" x="704" y="1571" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom-sram2" parent="1" style="shape=stencil(jZHBEoIgEIafhrvCWHk2e4huiJSMyDpAWm8fzJqh06ET+/3777ILhFWu46MkNDN8kISdCaVXgCEcQZtRoOUBuUPOjwUyd6MUHsWJW8UbLTHjvIVezqr1S40ynbTKxyyrCasEGBNqFRhH6AW1hov+buFhWuSRx+oYDTDFGZ/YK8M7XiktLbQyiXEdfLGWxf/ez5I/zdsJ8uyUWoUGJ1cKwXePAPslb2DlhpXW+Hppi70rSPhxrH4D);html=0;strokeWidth=2;strokeColor=#82BDAF;fillColor=#E6F6F1;connectable=0;" value="" vertex="1">
+          <mxGeometry height="175" width="296" x="704" y="1463" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom-sram3" parent="1" style="shape=stencil(jZHBEoIgEIafhrtBY+PZ7CG6IVIyIusAab19MEuGTodO7Pfvv8suEFa7nk+S0MLwURJ2JpReAcZwBG1BgVYlcp/4UCFzN0nhUZy5VbzVEjPOWxjkojqfapTppVU+ZllDWC3AmFCrwDhCL6i1XAx3Cw/TIU88VsdohDnO+MReBd7xyim10MpkxnXwZC1P/3s/S/40byc40GNuFRqcXCkE3z0C7Je8gZUbVlrj6+Ut9q4g4cex5g0=);html=0;strokeWidth=2;strokeColor=#82BDAF;fillColor=#D4EFE7;connectable=0;" value="" vertex="1">
+          <mxGeometry height="219" width="296" x="704" y="1339" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom-dtcm" parent="1" style="shape=stencil(jZHBEoIgEIafhrtBOePZ7CG6IW7JiKwDpPX2wayZOh06sd+//y67wETpWzkA45mVPTBxZpxfEft4RG0igRc5cUucH07E0g+gAomjdFrWBijjg8MOJt2EuUbbFpwOKSsqJkqF1sZajdYzfiGtlqq7O3zYhniQqTpFPY5pxif1yuiO15rmFkbblXEZfLYeiv+9nyV/mrcT8ONmBmXQw0Ix+O4RYb/kDR1sWBtDr7dusXdFiT5OVG8=);html=0;strokeWidth=2;strokeColor=#9BBBE3;fillColor=#EAF2FE;connectable=0;" value="" vertex="1">
+          <mxGeometry height="615" width="296" x="704" y="2175" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom-control" parent="1" style="shape=stencil(lZHBDsIgDIafhvsEM73P+RDe2FYdGaML4KZvL6RkssWLJ/r9/du0hYnK9XICxgsjR2Diwji/IY7hCdpCAj8VxH3iIz+TIN0ErSd1llbJRgNlnLc4wKI6n4qU6cEqH7OiZqJq0ZhQq9A4xq+kNbIdHhafpiOeZKyO0YhzHPJFvdI475xSC61MZlwn/9+6LvnTvfUeyjK3thodrBSC7x4B9kve0cKGldZ0vbzF3hUk+jlRfwA=);html=0;strokeWidth=2;strokeColor=#DEB37C;fillColor=#FFF4E4;connectable=0;" value="" vertex="1">
+          <mxGeometry height="2428" width="270" x="2486" y="362" as="geometry" />
+        </mxCell>
+        <mxCell id="heading" parent="1" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="140" width="3712" x="64" y="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-6" parent="heading" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#1958B7;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="65" width="15" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-7" parent="heading" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=56;fontStyle=1;fontColor=#142F49;" value="STM32H757XIH6    /    RAM 分配与双核共享内存布局" vertex="1">
+          <mxGeometry height="83" width="2410" x="42" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-8" parent="heading" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=34;fontStyle=1;fontColor=#1958B7;" value="CabinetGuard     /     V0.8.1     ·     Bootloader 与 OTA" vertex="1">
+          <mxGeometry height="83" width="1202" x="2510" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-9" parent="heading" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#526B82;" value="高地址在上，区间包含起止地址。色带连接同一片内存的不同视图，区块高度不表示实际容量。" vertex="1">
+          <mxGeometry height="44" width="2900" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-10" parent="heading" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#526B82;" value="片内 RAM 合计   1,060 KiB" vertex="1">
+          <mxGeometry height="44" width="732" x="2980" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-11" parent="heading" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DBE4EE;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="3" width="3712" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="memory-overview" parent="1" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="2440" width="640" x="64" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-13" parent="memory-overview" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F0F5FA;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="76" width="640" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-14" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="01" vertex="1">
+          <mxGeometry height="76" width="80" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-15" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BBCDE0;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="38" width="3" x="94" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-16" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#142F49;" value="片内 RAM 总览" vertex="1">
+          <mxGeometry height="76" width="346" x="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-17" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#526B82;" value="8 块 RAM" vertex="1">
+          <mxGeometry height="76" width="156" x="462" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-18" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x38800FFF" vertex="1">
+          <mxGeometry height="38" width="204" y="128" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-19" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x38800000" vertex="1">
+          <mxGeometry height="38" width="204" y="274" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-20" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-21" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="292" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-22" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F7FAFD;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="200" width="408" x="232" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-23" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#365775;" value="Backup SRAM" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="170.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-24" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#365775;" value="4 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="226.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-25" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F0F2F5;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="138" width="408" x="232" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-26" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=0;fontColor=#677889;" value="保留" vertex="1">
+          <mxGeometry height="138" width="408" x="232" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-27" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800FFFF" vertex="1">
+          <mxGeometry height="38" width="204" y="466" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-28" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x38000000" vertex="1">
+          <mxGeometry height="38" width="204" y="682" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-29" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="483" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-30" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-31" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EEE9FB;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="270" width="408" x="232" y="458" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-32" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#5E4B97;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="270" width="9" x="232" y="458" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-33" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=38;fontStyle=1;fontColor=#5E4B97;" value="SRAM4" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="543.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-34" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#5E4B97;" value="64 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="599.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-35" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F0F2F5;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="240" width="408" x="232" y="728" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-36" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=0;fontColor=#677889;" value="保留" vertex="1">
+          <mxGeometry height="240" width="408" x="232" y="728" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-37" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x30047FFF" vertex="1">
+          <mxGeometry height="38" width="204" y="976" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-38" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x30040000" vertex="1">
+          <mxGeometry height="38" width="204" y="1046" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-39" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-40" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1064" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-41" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="124" width="408" x="232" y="968" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-42" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#066D64;" value="SRAM3" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="980.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-43" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#066D64;" value="32 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="1036.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-44" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3003FFFF" vertex="1">
+          <mxGeometry height="38" width="204" y="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-45" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x30020000" vertex="1">
+          <mxGeometry height="38" width="204" y="1154" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-46" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1117" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-47" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1172" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-48" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="108" width="408" x="232" y="1092" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-49" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#066D64;" value="SRAM2" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="1096.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-50" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#066D64;" value="128 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="1152.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-51" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3001FFFF" vertex="1">
+          <mxGeometry height="38" width="204" y="1208" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-52" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x30000000" vertex="1">
+          <mxGeometry height="38" width="204" y="1296" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-53" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1225" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-54" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1314" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-55" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="142" width="408" x="232" y="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-56" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#066D64;" value="SRAM1" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="1221.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-57" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#066D64;" value="128 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="1277.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-58" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F0F2F5;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="174" width="408" x="232" y="1342" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-59" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=0;fontColor=#677889;" value="保留" vertex="1">
+          <mxGeometry height="174" width="408" x="232" y="1342" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-60" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x2407FFFF" vertex="1">
+          <mxGeometry height="38" width="204" y="1524" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-61" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x24000000" vertex="1">
+          <mxGeometry height="38" width="204" y="1630" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-62" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1541" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-63" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1648" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-64" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F7FAFD;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="160" width="408" x="232" y="1516" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-65" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#365775;" value="AXI SRAM" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="1546.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-66" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#365775;" value="512 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="1602.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-67" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F0F2F5;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="128" width="408" x="232" y="1676" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-68" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=0;fontColor=#677889;" value="保留" vertex="1">
+          <mxGeometry height="128" width="408" x="232" y="1676" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-69" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x2001FFFF" vertex="1">
+          <mxGeometry height="38" width="204" y="1812" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-70" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x20000000" vertex="1">
+          <mxGeometry height="38" width="204" y="1998" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-71" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="1829" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-72" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="2016" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-73" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E3EEFF;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="240" width="408" x="232" y="1804" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-74" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#1958B7;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="240" width="9" x="232" y="1804" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-75" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=38;fontStyle=1;fontColor=#1958B7;" value="DTCM" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="1874.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-76" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#1958B7;" value="128 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="1930.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-77" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F0F2F5;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="114" width="408" x="232" y="2044" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-78" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=20;fontStyle=0;fontColor=#677889;" value="……&#10;片内 Flash、SRAM 别名区、系统存储器等" vertex="1">
+          <mxGeometry height="114" width="408" x="232" y="2044" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-79" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x0000FFFF" vertex="1">
+          <mxGeometry height="38" width="204" y="2166" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-80" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x00000000" vertex="1">
+          <mxGeometry height="38" width="204" y="2302" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-81" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="2183" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-82" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="18" x="214" y="2320" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-83" parent="memory-overview" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F7FAFD;strokeColor=#879DB1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="190" width="408" x="232" y="2158" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-84" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#365775;" value="ITCM" vertex="1">
+          <mxGeometry height="56" width="402" x="235" y="2203.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-85" parent="memory-overview" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=0;fontColor=#365775;" value="64 KiB" vertex="1">
+          <mxGeometry height="44" width="402" x="235" y="2259.0" as="geometry" />
+        </mxCell>
+        <mxCell id="sram4-map" parent="1" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="900" width="1486" x="1000" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-89" parent="sram4-map" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F0F5FA;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="76" width="1486" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-90" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="02" vertex="1">
+          <mxGeometry height="76" width="80" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-91" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BBCDE0;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="38" width="3" x="94" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-92" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#142F49;" value="SRAM4  ·  双核共享" vertex="1">
+          <mxGeometry height="76" width="547" x="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-93" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#526B82;" value="D3 域    /    64 KiB" vertex="1">
+          <mxGeometry height="76" width="335" x="1129.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-94" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=0;fontColor=#526B82;" value="低 32 KiB 沿用现有调试配置，高 32 KiB 为本阶段规划。" vertex="1">
+          <mxGeometry height="55" width="1486" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-95" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#FFEDD6;strokeColor=#96AABE;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="166" width="1486" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-96" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#924A0A;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="166" width="8" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-97" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=35;fontStyle=1;fontColor=#924A0A;" value="启动与 OTA 控制区" vertex="1">
+          <mxGeometry height="54" width="665" x="34" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-98" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=27;fontStyle=0;fontColor=#38536C;" value="0x3800F000 – 0x3800FFFF" vertex="1">
+          <mxGeometry height="39" width="665" x="34" y="237" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-99" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#924A0A;" value="4 KiB" vertex="1">
+          <mxGeometry height="54" width="285" x="1166" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-100" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="规划" vertex="1">
+          <mxGeometry height="39" width="285" x="1166" y="237" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-101" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EFF3F7;strokeColor=#96AABE;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="142" width="1486" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-102" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#526B82;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="142" width="8" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-103" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#526B82;" value="保留" vertex="1">
+          <mxGeometry height="54" width="665" x="34" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-104" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=27;fontStyle=0;fontColor=#38536C;" value="0x38008000 – 0x3800EFFF" vertex="1">
+          <mxGeometry height="39" width="665" x="34" y="391" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-105" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#526B82;" value="28 KiB" vertex="1">
+          <mxGeometry height="54" width="285" x="1166" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-106" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="未分配" vertex="1">
+          <mxGeometry height="39" width="285" x="1166" y="391" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-107" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EFF3F7;strokeColor=#96AABE;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="1486" y="454" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-108" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#526B82;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="8" y="454" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-109" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#526B82;" value="调试扩展预留" vertex="1">
+          <mxGeometry height="54" width="665" x="34" y="460.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-110" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=27;fontStyle=0;fontColor=#38536C;" value="0x38006000 – 0x38007FFF" vertex="1">
+          <mxGeometry height="39" width="665" x="34" y="515.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-111" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#526B82;" value="8 KiB" vertex="1">
+          <mxGeometry height="54" width="285" x="1166" y="460.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-112" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="TRACE_SPARE" vertex="1">
+          <mxGeometry height="39" width="285" x="1166" y="515.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-113" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#96AABE;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="1486" y="561" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-114" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#066D64;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="8" y="561" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-115" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#066D64;" value="SystemView  ·  CM4" vertex="1">
+          <mxGeometry height="54" width="665" x="34" y="567.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-116" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=27;fontStyle=0;fontColor=#38536C;" value="0x38004000 – 0x38005FFF" vertex="1">
+          <mxGeometry height="39" width="665" x="34" y="622.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-117" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#066D64;" value="8 KiB" vertex="1">
+          <mxGeometry height="54" width="285" x="1166" y="567.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-118" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="SYSVIEW_CM4" vertex="1">
+          <mxGeometry height="39" width="285" x="1166" y="622.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-119" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E3EEFF;strokeColor=#96AABE;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="1486" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-120" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#1958B7;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="8" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-121" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#1958B7;" value="SystemView  ·  CM7" vertex="1">
+          <mxGeometry height="54" width="665" x="34" y="674.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-122" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=27;fontStyle=0;fontColor=#38536C;" value="0x38002000 – 0x38003FFF" vertex="1">
+          <mxGeometry height="39" width="665" x="34" y="729.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-123" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#1958B7;" value="8 KiB" vertex="1">
+          <mxGeometry height="54" width="285" x="1166" y="674.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-124" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="SYSVIEW_CM7" vertex="1">
+          <mxGeometry height="39" width="285" x="1166" y="729.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-125" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EEE9FB;strokeColor=#96AABE;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="1486" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-126" parent="sram4-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#5E4B97;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="107" width="8" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-127" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#5E4B97;" value="SEGGER RTT" vertex="1">
+          <mxGeometry height="54" width="665" x="34" y="781.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-128" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=27;fontStyle=0;fontColor=#38536C;" value="0x38000000 – 0x38001FFF" vertex="1">
+          <mxGeometry height="39" width="665" x="34" y="836.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-129" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#5E4B97;" value="8 KiB" vertex="1">
+          <mxGeometry height="54" width="285" x="1166" y="781.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-130" parent="sram4-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="RTT_RAM" vertex="1">
+          <mxGeometry height="39" width="285" x="1166" y="836.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-fields" parent="1" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="2574" width="1020" x="2756" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-132" parent="ota-fields" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F0F5FA;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="76" width="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-133" parent="ota-fields" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="05" vertex="1">
+          <mxGeometry height="76" width="80" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-134" parent="ota-fields" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BBCDE0;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="38" width="3" x="94" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-135" parent="ota-fields" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#142F49;" value="启动与 OTA 控制区  ·  地址规划" vertex="1">
+          <mxGeometry height="76" width="615" x="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-136" parent="ota-fields" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=23;fontStyle=1;fontColor=#526B82;" value="SRAM4 高端    /    4 KiB" vertex="1">
+          <mxGeometry height="76" width="276" x="722" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-0" parent="ota-fields" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#526B82;" value="高地址在上    /    A – D 为控制字段，E 区分布在两端">
+          <mxGeometry x="0" y="82" width="1020" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-zone-Ehigh" parent="ota-fields" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="146" width="1020" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-2" parent="ota-zone-Ehigh" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EFF3F7;strokeColor=#879DB1;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="788" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-3" parent="ota-zone-Ehigh" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#526B82;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="8" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-4" parent="ota-zone-Ehigh" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=35;fontStyle=1;fontColor=#526B82;" value="E   ·   预留区    /    4,060 B">
+          <mxGeometry x="277" y="35" width="694" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-5" parent="ota-zone-Ehigh" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#38536C;" value="高地址段">
+          <mxGeometry x="242" y="99" width="768" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-6" parent="ota-zone-Ehigh" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="高、低两段合计 4,068 B，供后续扩展">
+          <mxGeometry x="242" y="151" width="768" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-7" parent="ota-zone-Ehigh" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800FFFF">
+          <mxGeometry x="0" y="11" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-8" parent="ota-zone-Ehigh" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="29" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-9" parent="ota-zone-Ehigh" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F024">
+          <mxGeometry x="0" y="173" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-10" parent="ota-zone-Ehigh" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="191" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-zone-A" parent="ota-fields" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="368" width="1020" height="334" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-12" parent="ota-zone-A" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#FCEAE7;strokeColor=#879DB1;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="788" height="334" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-13" parent="ota-zone-A" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#9C4135;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="8" height="334" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-14" parent="ota-zone-A" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=36;fontStyle=1;fontColor=#9C4135;" value="A   ·   CM7 跳转标志区    /    4 B">
+          <mxGeometry x="277" y="18" width="694" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-15" parent="ota-zone-A" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BAC9D8;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="277" y="99" width="694" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-16" parent="ota-zone-A" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F023">
+          <mxGeometry x="0" y="11" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-17" parent="ota-zone-A" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="29" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-18" parent="ota-zone-A" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F020">
+          <mxGeometry x="0" y="285" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-19" parent="ota-zone-A" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="303" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-20" parent="ota-zone-A" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#9C4135;" value="跳转标志    ·    4 B">
+          <mxGeometry x="246" y="117" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-21" parent="ota-zone-A" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM7 Bootloader → CM7 APP">
+          <mxGeometry x="246" y="178" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-22" parent="ota-zone-A" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="跳转前写入标志，APP 识别后清零。">
+          <mxGeometry x="246" y="239" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-zone-B" parent="ota-fields" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="702" width="1020" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-24" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#FFF1DD;strokeColor=#879DB1;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="788" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-25" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#924A0A;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="8" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-26" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=36;fontStyle=1;fontColor=#924A0A;" value="B   ·   CM4 OTA 停核协调区    /    8 B">
+          <mxGeometry x="277" y="18" width="694" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-27" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BAC9D8;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="277" y="99" width="694" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-28" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F01F">
+          <mxGeometry x="0" y="11" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-29" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="29" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-30" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F01C">
+          <mxGeometry x="0" y="276" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-31" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="294" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-32" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#924A0A;" value="停核应答  ACK    ·    4 B">
+          <mxGeometry x="246" y="117" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-33" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM4 APP → CM7 APP">
+          <mxGeometry x="246" y="178" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-34" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="CM4 准备停核时置位，唤醒后清零。应答仅表示已准备好。">
+          <mxGeometry x="246" y="239" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-35" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F01B">
+          <mxGeometry x="0" y="336" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-36" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="354" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-37" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F018">
+          <mxGeometry x="0" y="501" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-38" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="519" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-39" parent="ota-zone-B" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#AEBFCD;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="324" width="788" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-40" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#924A0A;" value="停核请求  REQ    ·    4 B">
+          <mxGeometry x="246" y="342" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-41" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM7 APP → CM4 APP">
+          <mxGeometry x="246" y="403" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-42" parent="ota-zone-B" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="CM7 在擦写前置位，结束或取消时清零。">
+          <mxGeometry x="246" y="464" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-zone-C" parent="ota-fields" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="1252" width="1020" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-44" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E3EEFF;strokeColor=#879DB1;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="788" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-45" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#1958B7;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="8" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-46" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=36;fontStyle=1;fontColor=#1958B7;" value="C   ·   CM4 启动控制区    /    8 B">
+          <mxGeometry x="277" y="18" width="694" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-47" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BAC9D8;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="277" y="99" width="694" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-48" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F017">
+          <mxGeometry x="0" y="11" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-49" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="29" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-50" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F014">
+          <mxGeometry x="0" y="276" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-51" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="294" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-52" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="目标分区基址    ·    4 B">
+          <mxGeometry x="246" y="117" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-53" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM7 APP → CM4 Boot Stub">
+          <mxGeometry x="246" y="178" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-54" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="CM7 先写入所选 A 区或 B 区的起始地址。">
+          <mxGeometry x="246" y="239" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-55" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F013">
+          <mxGeometry x="0" y="336" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-56" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="354" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-57" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F010">
+          <mxGeometry x="0" y="501" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-58" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="519" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-59" parent="ota-zone-C" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#AEBFCD;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="324" width="788" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-60" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="启动地址有效标志    ·    4 B">
+          <mxGeometry x="246" y="342" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-61" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM7 APP → CM4 Boot Stub">
+          <mxGeometry x="246" y="403" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-62" parent="ota-zone-C" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="基址写完后置位。Boot Stub 读取并清除标志，校验后跳转。">
+          <mxGeometry x="246" y="464" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-zone-D" parent="ota-fields" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="1802" width="1020" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-64" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#879DB1;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="788" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-65" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#066D64;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="8" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-66" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=36;fontStyle=1;fontColor=#066D64;" value="D   ·   CM4 启动反馈区    /    8 B">
+          <mxGeometry x="277" y="18" width="694" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-67" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BAC9D8;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="277" y="99" width="694" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-68" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F00F">
+          <mxGeometry x="0" y="11" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-69" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="29" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-70" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F00C">
+          <mxGeometry x="0" y="276" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-71" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="294" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-72" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#066D64;" value="实际运行分区    ·    4 B">
+          <mxGeometry x="246" y="117" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-73" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM4 APP → CM7 APP">
+          <mxGeometry x="246" y="178" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-74" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="CM4 先写入当前分区编号，A 区为 0，B 区为 1。">
+          <mxGeometry x="246" y="239" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-75" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F00B">
+          <mxGeometry x="0" y="336" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-76" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="354" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-77" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F008">
+          <mxGeometry x="0" y="501" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-78" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="519" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-79" parent="ota-zone-D" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#AEBFCD;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="324" width="788" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-80" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#066D64;" value="启动成功标志    ·    4 B">
+          <mxGeometry x="246" y="342" width="760" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-81" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=28;fontStyle=1;fontColor=#142F49;" value="CM4 APP → CM7 APP">
+          <mxGeometry x="246" y="403" width="760" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-82" parent="ota-zone-D" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="CM4 自检通过后置位，CM7 核对分区后确认固件。">
+          <mxGeometry x="246" y="464" width="760" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ota-zone-E" parent="ota-fields" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="2352" width="1020" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-84" parent="ota-zone-E" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EFF3F7;strokeColor=#879DB1;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="788" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-85" parent="ota-zone-E" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#526B82;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="232" y="0" width="8" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-86" parent="ota-zone-E" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=35;fontStyle=1;fontColor=#526B82;" value="E   ·   预留区    /    8 B">
+          <mxGeometry x="277" y="35" width="694" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-87" parent="ota-zone-E" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#38536C;" value="低地址段">
+          <mxGeometry x="242" y="99" width="768" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-88" parent="ota-zone-E" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="高、低两段合计 4,068 B，供后续扩展">
+          <mxGeometry x="242" y="151" width="768" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-89" parent="ota-zone-E" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=0;fontColor=#526B82;" value="0x3800F007">
+          <mxGeometry x="0" y="11" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-90" parent="ota-zone-E" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="29" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-91" parent="ota-zone-E" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=29;fontStyle=1;fontColor=#142F49;" value="0x3800F000">
+          <mxGeometry x="0" y="173" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="otaf-92" parent="ota-zone-E" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#B7C8D9;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="214" y="191" width="18" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dtcm-map" parent="1" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="811" width="1486" x="1000" y="2050" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-213" parent="dtcm-map" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F0F5FA;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="76" width="1486" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-214" parent="dtcm-map" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="04" vertex="1">
+          <mxGeometry height="76" width="80" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-215" parent="dtcm-map" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BBCDE0;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="38" width="3" x="94" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-216" parent="dtcm-map" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#142F49;" value="DTCM  ·  CM7 独享运行内存" vertex="1">
+          <mxGeometry height="76" width="570" x="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-217" parent="dtcm-map" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#526B82;" value="D1 域    /    128 KiB" vertex="1">
+          <mxGeometry height="76" width="312" x="1152.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-218" parent="dtcm-map" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#526B82;" value="同一块 DTCM 分时复用     ·     初始 MSP  0x20020000" vertex="1">
+          <mxGeometry height="59" width="1486" y="81" as="geometry" />
+        </mxCell>
+        <mxCell id="dtcm-0" parent="dtcm-map" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="596" width="735" y="144" as="geometry" x="0" />
+        </mxCell>
+        <mxCell id="ram-220" parent="dtcm-0" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#1958B7;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="76" width="735.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-221" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#FFFFFF;" value="CM7 Bootloader" vertex="1">
+          <mxGeometry height="76" width="735.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-222" parent="dtcm-0" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E3EEFF;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="101" width="735.0" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-223" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#1958B7;" value="主栈最低预留" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-224" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#1958B7;" value="1,024 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-225" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x2001FC00 – 0x2001FFFF" vertex="1">
+          <mxGeometry height="42" width="735.0" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-226" parent="dtcm-0" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F4F8FE;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="101" width="735.0" y="177" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-227" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-228" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="127,640 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-229" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x20000968 – 0x2001FBFF" vertex="1">
+          <mxGeometry height="42" width="735.0" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-230" parent="dtcm-0" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EFF3F7;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="96" width="735.0" y="278" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-231" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#526B82;" value="对齐填充" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-232" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#526B82;" value="4 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-233" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x20000964 – 0x20000967" vertex="1">
+          <mxGeometry height="42" width="735.0" y="327" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-234" parent="dtcm-0" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCEBFA;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="116" width="735.0" y="374" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-235" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#1958B7;" value=".bss" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-236" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#1958B7;" value="2,296 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-237" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x2000006C – 0x20000963" vertex="1">
+          <mxGeometry height="42" width="735.0" y="423" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-238" parent="dtcm-0" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EBF4FE;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="106" width="735.0" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-239" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#1958B7;" value=".data" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="497" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-240" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#1958B7;" value="108 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="497" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-241" parent="dtcm-0" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x20000000 – 0x2000006B" vertex="1">
+          <mxGeometry height="42" width="735.0" y="539" as="geometry" />
+        </mxCell>
+        <mxCell id="dtcm-1" parent="dtcm-map" style="group;connectable=0;" value="" vertex="1">
+          <mxGeometry height="596" width="735" x="751" y="144" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-243" parent="dtcm-1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#28577E;strokeColor=none;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="76" width="735.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-244" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#FFFFFF;" value="CM7 APP" vertex="1">
+          <mxGeometry height="76" width="735.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-245" parent="dtcm-1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E3EEFF;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="101" width="735.0" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-246" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#1958B7;" value="主栈最低预留" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-247" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#1958B7;" value="1,024 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-248" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x2001FC00 – 0x2001FFFF" vertex="1">
+          <mxGeometry height="42" width="735.0" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-249" parent="dtcm-1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F4F8FE;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="101" width="735.0" y="177" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-250" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-251" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="108,624 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-252" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x200053B0 – 0x2001FBFF" vertex="1">
+          <mxGeometry height="42" width="735.0" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-253" parent="dtcm-1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCEBFA;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="212" width="735.0" y="278" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-254" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#1958B7;" value=".bss" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-255" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#1958B7;" value="21,312 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-256" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x20000070 – 0x200053AF" vertex="1">
+          <mxGeometry height="42" width="735.0" y="327" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-257" parent="dtcm-1" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#A8C1E5;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="95" width="699.0" x="18" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-258" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#1958B7;" value="含 FreeRTOS 堆   15 KiB" vertex="1">
+          <mxGeometry height="43" width="699.0" x="18" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-259" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=24;fontStyle=0;fontColor=#38536C;" value="0x2000165C – 0x2000525B" vertex="1">
+          <mxGeometry height="39" width="699.0" x="18" y="424" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-260" parent="dtcm-1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EBF4FE;strokeColor=#9EB3C7;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="106" width="735.0" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-261" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#1958B7;" value=".data" vertex="1">
+          <mxGeometry height="43" width="284" x="21" y="497" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-262" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#1958B7;" value="112 B" vertex="1">
+          <mxGeometry height="43" width="173" x="541.0" y="497" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-263" parent="dtcm-1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=26;fontStyle=0;fontColor=#38536C;" value="0x20000000 – 0x2000006F" vertex="1">
+          <mxGeometry height="42" width="735.0" y="539" as="geometry" />
+        </mxCell>
+        <mxCell id="ram-264" parent="dtcm-map" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="按当前 .map 文件绘制。C 堆与主栈相向增长，C 堆最少预留 512 B。" vertex="1">
+          <mxGeometry height="50" width="1486" y="749" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4-ram-map" parent="1" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="1000" y="1186" width="1486" height="811" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-1" parent="cm4-ram-map" vertex="1" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F0F5FA;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="0" width="1486" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-2" parent="cm4-ram-map" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=31;fontStyle=1;fontColor=#1958B7;" value="03">
+          <mxGeometry x="10" y="0" width="80" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-3" parent="cm4-ram-map" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#BBCDE0;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="94" y="19" width="3" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-4" parent="cm4-ram-map" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=33;fontStyle=1;fontColor=#142F49;" value="SRAM1 – 3  ·  CM4 独享运行内存（工程分配）">
+          <mxGeometry x="122" y="0" width="988" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-5" parent="cm4-ram-map" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#526B82;" value="D2 域    /    288 KiB">
+          <mxGeometry x="1104" y="0" width="360" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-6" parent="cm4-ram-map" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=27;fontStyle=1;fontColor=#526B82;" value="两个阶段分时复用同一段连续内存     ·     CM4 按别名地址链接     ·     初始 MSP  0x10048000">
+          <mxGeometry x="0" y="81" width="1486" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4-phase-0" parent="cm4-ram-map" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="0" y="144" width="735" height="596" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-23" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#066D64;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="0" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-24" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#FFFFFF;" value="CM4 Boot Stub">
+          <mxGeometry x="0" y="0" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-25" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="76" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-26" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#066D64;" value="主栈最低预留">
+          <mxGeometry x="21" y="78" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-27" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#066D64;" value="1,024 B">
+          <mxGeometry x="538" y="78" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-28" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10047C00 – 0x10047FFF">
+          <mxGeometry x="0" y="115" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-29" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F4FBF9;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="152" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-30" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围  ·  SRAM3">
+          <mxGeometry x="21" y="154" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-31" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#38536C;" value="31,744 B">
+          <mxGeometry x="538" y="154" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-32" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10040000 – 0x10047BFF">
+          <mxGeometry x="0" y="191" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-33" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E8F6F2;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="228" width="735" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-34" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围  ·  SRAM2">
+          <mxGeometry x="21" y="230" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-35" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#38536C;" value="131,072 B">
+          <mxGeometry x="538" y="230" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-36" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10020000 – 0x1003FFFF">
+          <mxGeometry x="0" y="267" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-37" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F4FBF9;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="308" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-38" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围  ·  SRAM1">
+          <mxGeometry x="21" y="310" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-39" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#38536C;" value="128,888 B">
+          <mxGeometry x="538" y="310" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-40" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10000888 – 0x1001FFFF">
+          <mxGeometry x="0" y="347" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-41" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EFF3F7;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="384" width="735" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-42" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=21;fontStyle=0;fontColor=#526B82;" value="对齐填充    4 B    ·    0x10000884 – 0x10000887">
+          <mxGeometry x="0" y="384" width="735" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-43" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="440" width="735" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-44" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#066D64;" value=".bss">
+          <mxGeometry x="21" y="442" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-45" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#066D64;" value="2,072 B">
+          <mxGeometry x="538" y="442" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-46" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x1000006C – 0x10000883">
+          <mxGeometry x="0" y="479" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-47" parent="cm4-phase-0" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EAF8F5;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="520" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-48" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#066D64;" value=".data">
+          <mxGeometry x="21" y="522" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-49" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#066D64;" value="108 B">
+          <mxGeometry x="538" y="522" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-50" parent="cm4-phase-0" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10000000 – 0x1000006B">
+          <mxGeometry x="0" y="559" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4-phase-1" parent="cm4-ram-map" vertex="1" style="group;connectable=0;" value="">
+          <mxGeometry x="751" y="144" width="735" height="596" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-52" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#177F77;strokeColor=none;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="0" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-53" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=30;fontStyle=1;fontColor=#FFFFFF;" value="CM4 APP">
+          <mxGeometry x="0" y="0" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-54" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="76" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-55" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#066D64;" value="主栈最低预留">
+          <mxGeometry x="21" y="78" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-56" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#066D64;" value="1,024 B">
+          <mxGeometry x="538" y="78" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-57" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10047C00 – 0x10047FFF">
+          <mxGeometry x="0" y="115" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-58" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F4FBF9;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="152" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-59" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围  ·  SRAM3">
+          <mxGeometry x="21" y="154" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-60" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#38536C;" value="31,744 B">
+          <mxGeometry x="538" y="154" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-61" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10040000 – 0x10047BFF">
+          <mxGeometry x="0" y="191" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-62" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#E8F6F2;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="228" width="735" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-63" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围  ·  SRAM2">
+          <mxGeometry x="21" y="230" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-64" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#38536C;" value="131,072 B">
+          <mxGeometry x="538" y="230" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-65" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10020000 – 0x1003FFFF">
+          <mxGeometry x="0" y="267" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-66" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#F4FBF9;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="308" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-67" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#38536C;" value="C 堆可用范围  ·  SRAM1">
+          <mxGeometry x="21" y="310" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-68" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#38536C;" value="109,872 B">
+          <mxGeometry x="538" y="310" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-69" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x100052D0 – 0x1001FFFF">
+          <mxGeometry x="0" y="347" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-70" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#DCF3ED;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="384" width="735" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-71" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#066D64;" value=".bss">
+          <mxGeometry x="21" y="386" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-72" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#066D64;" value="21,088 B">
+          <mxGeometry x="538" y="386" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-73" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10000070 – 0x100052CF">
+          <mxGeometry x="0" y="423" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-74" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=1;absoluteArcSize=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4D0C5;strokeWidth=2;" value="">
+          <mxGeometry x="16" y="463" width="703" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-75" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=1;fontColor=#066D64;" value="含 FreeRTOS 堆   15 KiB">
+          <mxGeometry x="16" y="463" width="703" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-76" parent="cm4-phase-1" vertex="1" style="shape=rectangle;html=0;rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#EAF8F5;strokeColor=#92B9B4;strokeWidth=2;" value="">
+          <mxGeometry x="0" y="520" width="735" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-77" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=26;fontStyle=1;fontColor=#066D64;" value=".data">
+          <mxGeometry x="21" y="522" width="517" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-78" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=right;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=25;fontStyle=1;fontColor=#066D64;" value="112 B">
+          <mxGeometry x="538" y="522" width="176" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-79" parent="cm4-phase-1" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Consolas;fontSize=25;fontStyle=0;fontColor=#38536C;" value="0x10000000 – 0x1000006F">
+          <mxGeometry x="0" y="559" width="735" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cm4ram-80" parent="cm4-ram-map" vertex="1" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;overflow=visible;rotatable=0;strokeColor=none;fillColor=none;spacing=0;fontFamily=Microsoft YaHei;fontSize=24;fontStyle=0;fontColor=#526B82;" value="按当前 .map 文件绘制。三行 C 堆可用范围首尾相连，实际用量随运行变化。">
+          <mxGeometry x="0" y="749" width="1486" height="50" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
