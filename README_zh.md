@@ -4,7 +4,7 @@
 
 # 机柜卫士
 
-> **v0.8.0** 补充了[器件和模块手册](02_Reference/)，并为后续 OTA 开发准备了两套基础工程，分别是双核裸机 [Bootloader](03_Firmware/01_Bootloader/README_zh.md) 和双核 FreeRTOS [Application](03_Firmware/02_Application/README_zh.md)。
+> **当前进展**　[Bootloader 与 OTA 总体设计](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/)已完成。8 张设计图涵盖系统架构、Flash 分区、RAM 布局、EEPROM 分区、双核启动与交互、OTA 升级流程及回滚机制。
 
 机柜卫士是一款面向单个机柜的环境监控终端，目标平台为 STM32H757 双核微控制器。首期目标是在不连接电脑或网络的情况下，持续监测柜内温湿度和水浸状态，并在触摸屏上区分环境异常与探头故障。
 
@@ -21,6 +21,8 @@ CabinetGuard/
 │   ├── 04_硬件选型/
 │   ├── 05_设计风险分析/
 │   └── 06_开发计划与测试规划/
+│       ├── 01_总览/
+│       └── 02_Bootloader与OTA开发/
 ├── 02_Reference/                       # 参考资料
 │   ├── 01_MCU/                         # 主控芯片
 │   ├── 02_Development_Board/           # 开发板及板载资源
@@ -40,11 +42,13 @@ CabinetGuard/
 
 ## 当前进度
 
-[02_Reference](02_Reference/) 按硬件类别整理了 STM32H757、开发板及外围器件和模块的技术资料，涵盖存储、以太网、液晶触摸屏、温湿度与水浸传感器、RS485 通信等。
+按设计，CM7 和 CM4 各有 A/B 两个应用分区，每次只升级一个核。CM7 通过以太网接收固件，写入目标核的非活动分区，并将试启动状态保存到 EEPROM。若新固件在规定次数内未能确认启动，目标核将回滚到已确认版本。
 
-[03_Firmware](03_Firmware/) 下的两套工程目前可分别构建和调试。Bootloader 的两核各自运行裸机主循环，Application 的两核各自运行 FreeRTOS。固件引导、升级和回滚功能尚未实现。
+[03_Firmware](03_Firmware/) 下的两套工程目前可分别构建和调试。[Bootloader](03_Firmware/01_Bootloader/README_zh.md) 的两核各自运行裸机主循环，[Application](03_Firmware/02_Application/README_zh.md) 的两核各自运行 FreeRTOS。固件引导、升级和回滚功能尚未实现。
 
-[项目管理](01_Project_Management/)下已整理 6 份文档，涵盖需求、功能、技术方案、硬件选型、风险及测试计划。传感器采集、触摸屏显示和告警逻辑尚未实现，上位机工具目录仅含占位文件。
+传感器采集、触摸屏显示和告警逻辑尚未实现，上位机工具目录仅含占位文件。
+
+[开发计划总览](01_Project_Management/06_开发计划与测试规划/01_总览/)收录了版本开发计划和软硬件接口资源分配表。[硬件参考资料](02_Reference/)按类别整理了 STM32H757、开发板及外围器件和模块的技术资料，涵盖存储、以太网、液晶触摸屏、温湿度与水浸传感器、RS485 通信等。
 
 ## 许可证
 
