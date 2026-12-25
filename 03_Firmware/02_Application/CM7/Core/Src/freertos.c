@@ -116,14 +116,17 @@ void MX_FREERTOS_Init(void) {
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
-  /* Infinite loop */
-  for(;;)
-  {
 #if DEBUG_LOG_ENABLE
-    log_i("System Running...");
-#endif
-    vTaskDelay(pdMS_TO_TICKS(1000U));
-  }
+    log_i("CM7 Bootloader jumped to App A successfully.");
+#endif  /* DEBUG_LOG_ENABLE */
+
+    for (;;)
+    {
+        vTaskDelay(pdMS_TO_TICKS(5000U));
+#if DEBUG_LOG_ENABLE
+        log_i("System Running...");
+#endif  /* DEBUG_LOG_ENABLE */
+    }
   /* USER CODE END StartDefaultTask */
 }
 

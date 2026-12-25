@@ -38,6 +38,7 @@ BUILD_DIR = build
 C_SOURCES =  \
 ../../CM7/Core/Src/main.c \
 ../../CM7/BSP/MPU/bsp_mpu.c \
+../../CM7/BSP/Bootloader/boot_jump.c \
 ../../Common/Debug/debug.c \
 ../../Common/SystemView/system_view.c \
 ../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
@@ -138,6 +139,7 @@ AS_INCLUDES =
 C_INCLUDES =  \
 -I../../CM7/Core/Inc \
 -I../../CM7/BSP/MPU \
+-I../../CM7/BSP/Bootloader \
 -I../../Common/Debug \
 -I../../Common/SystemView \
 -I../../Middlewares_User/SystemView/Inc \

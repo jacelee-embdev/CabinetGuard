@@ -13,7 +13,7 @@
  * - stdio.h
  * - unistd.h
  * - stm32h7xx_hal.h
- * - SEGGER_RTT.h (RTT output only)
+ * - SEGGER_RTT.h (CM7 startup or RTT output)
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -43,9 +43,10 @@
 
 #include "stm32h7xx_hal.h"        /* MCU SDK / HAL                            */
 
-#if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
+#if defined(CORE_CM7) || \
+    (DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT))
 #include "SEGGER_RTT.h"           /* Middleware                               */
-#endif  /* RTT output */
+#endif  /* CM7 startup or RTT output */
 
 /********************************** Includes **********************************/
 
@@ -54,6 +55,12 @@
 #define DEBUG_LOCK_TIMEOUT_MS     (100U)  /* Wait for the other core.         */
 #define DEBUG_TX_TIMEOUT_MS         (5U)  /* Wait for one UART flag.          */
 #define DEBUG_STDOUT_BUFFER_BYTES (128U)  /* Line buffer per core.            */
+
+#if defined(CORE_CM7)
+#define DEBUG_RTT_ALIGNED_SIZE(bytes)                                         \
+    (((bytes) + SEGGER_RTT_BUFFER_ALIGNMENT - 1U) &                           \
+     ~(SEGGER_RTT_BUFFER_ALIGNMENT - 1U))
+#endif  /* CORE_CM7 */
 
 #if (DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_UART) && \
     (DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_RTT)
@@ -127,6 +134,89 @@ static int Debug_UartWrite(const uint8_t * const p_data, const size_t size)
 /******************************** UART Output *********************************/
 
 /********************************* RTT Output *********************************/
+
+#if defined(CORE_CM7)
+/**
+ * @brief Check the shared RTT control block without changing either ring.
+ * @retval 0  Channel 0 is ready for reuse.
+ * @retval -1 The identifier, configuration or ring state is invalid.
+ */
+static int Debug_IsRttInitialized(void)
+{
+    const volatile SEGGER_RTT_CB * const p_rtt = &_SEGGER_RTT;
+    const volatile SEGGER_RTT_BUFFER_UP * const p_up = &p_rtt->aUp[0];
+    const volatile SEGGER_RTT_BUFFER_DOWN * const p_down = &p_rtt->aDown[0];
+
+    /************ 1. Check the RTT identifier *************/
+    /* Store the ID backwards to avoid a false J-Link match in Flash. */
+    static const char s_reverse_id[] = "\0\0\0\0\0\0TTR REGGES";
+    const size_t id_size = sizeof(s_reverse_id) - 1U;
+    for (size_t i = 0U; i < id_size; i++)
+    {
+        if (s_reverse_id[id_size - 1U - i] != p_rtt->acID[i])
+        {
+            return -1;
+        }
+    }
+
+    /************ 2. Check the channel counts *************/
+    if ((SEGGER_RTT_MAX_NUM_UP_BUFFERS != p_rtt->MaxNumUpBuffers) ||
+        (SEGGER_RTT_MAX_NUM_DOWN_BUFFERS != p_rtt->MaxNumDownBuffers))
+    {
+        return -1;
+    }
+
+    /********** 3. Check the channel 0 addresses **********/
+    /* Both aligned rings follow the control block in either link order. */
+    const uintptr_t first = (uintptr_t)p_rtt +
+                            DEBUG_RTT_ALIGNED_SIZE(sizeof(*p_rtt));
+    const uintptr_t up = (uintptr_t)p_up->pBuffer;
+    const uintptr_t down = (uintptr_t)p_down->pBuffer;
+    const int down_first = (first == down) &&
+        ((first + DEBUG_RTT_ALIGNED_SIZE(BUFFER_SIZE_DOWN)) == up);
+    const int up_first = (first == up) &&
+        ((first + DEBUG_RTT_ALIGNED_SIZE(BUFFER_SIZE_UP)) == down);
+    if (!down_first && !up_first)
+    {
+        return -1;
+    }
+
+    /************ 4. Check the ring capacities ************/
+    if ((BUFFER_SIZE_UP != p_up->SizeOfBuffer) ||
+        (BUFFER_SIZE_DOWN != p_down->SizeOfBuffer))
+    {
+        return -1;
+    }
+
+    /******** 5. Check the read and write offsets *********/
+    if ((p_up->RdOff >= BUFFER_SIZE_UP) || (p_up->WrOff >= BUFFER_SIZE_UP) ||
+        (p_down->RdOff >= BUFFER_SIZE_DOWN) ||
+        (p_down->WrOff >= BUFFER_SIZE_DOWN))
+    {
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Prepare shared RTT before starting SystemView or debug output.
+ * @retval 0  The retained or newly initialized control block is valid.
+ * @retval -1 The control block is still invalid after initialization.
+ */
+int Debug_RttInit(void)
+{
+    /********* 1. Preserve a valid pair of rings **********/
+    if (0 == Debug_IsRttInitialized())
+    {
+        return 0;
+    }
+
+    /*********** 2. Initialize and verify once ************/
+    SEGGER_RTT_Init();
+    return Debug_IsRttInitialized();
+}
+#endif  /* CORE_CM7 */
 
 #if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
 /**
