@@ -29,11 +29,11 @@
 #include "elog.h"                 /* Middleware                               */
 #include "elog_init.h"
 #include "SEGGER_SYSVIEW.h"
-#include "SEGGER_RTT.h"
 
 #include "debug.h"                /* User modules                             */
 #include "system_view.h"
 #include "bsp_mpu.h"
+#include "boot_jump.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,7 +51,7 @@
 /*                             demonstration code based on hardware semaphore */
 /* This define is present in both CM7/CM4 projects                            */
 /* To comment when developping/debugging on a single core                     */
-#define DUAL_CORE_BOOT_SYNC_SEQUENCE
+// #define DUAL_CORE_BOOT_SYNC_SEQUENCE
 
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
 #ifndef HSEM_ID_0
@@ -156,7 +156,7 @@ Error_Handler();
 /* USER CODE END Boot_Mode_Sequence_2 */
 
   /* USER CODE BEGIN SysInit */
-
+  __HAL_RCC_HSEM_CLK_ENABLE();
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -174,8 +174,11 @@ Error_Handler();
 #endif  /* SYSTEM_VIEW_ENABLE */
 
 #if SHARED_RTT_ENABLE
-    /* Initialize once for both clients, even with UART or disabled logs. */
-    SEGGER_RTT_Init();
+    /* Preserve the shared RTT ring offsets across the CM7 handoff. */
+    if (0 != Debug_RttInit())
+    {
+        Error_Handler();
+    }
 #endif  /* SHARED_RTT_ENABLE */
 
 #if SYSTEM_VIEW_ENABLE
@@ -202,7 +205,20 @@ Error_Handler();
         Error_Handler();
     }
 #endif  /* DEBUG_LOG_ENABLE */
+
+#if DEBUG_LOG_ENABLE
+    log_i("Bootloader: Jumping to App A...");
+#endif  /* DEBUG_LOG_ENABLE */
+
+    const boot_status_t boot_status = Bootloader_JumpToApp();
+    if (BOOT_OK != boot_status)
+    {
+#if DEBUG_LOG_ENABLE
+        log_e("App A jump failed, status=%d.", (int)boot_status);
+#endif  /* DEBUG_LOG_ENABLE */
+    }
   /* USER CODE END 2 */
+    /* Transfer control to CM7 App A. */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */

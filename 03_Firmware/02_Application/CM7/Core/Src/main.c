@@ -30,7 +30,6 @@
 #include "elog.h"                 /* Middleware                               */
 #include "elog_init.h"
 #include "SEGGER_SYSVIEW.h"
-#include "SEGGER_RTT.h"
 
 #include "debug.h"                /* User modules                             */
 #include "system_view.h"
@@ -52,7 +51,7 @@
 /*                             demonstration code based on hardware semaphore */
 /* This define is present in both CM7/CM4 projects                            */
 /* To comment when developping/debugging on a single core                     */
-#define DUAL_CORE_BOOT_SYNC_SEQUENCE
+// #define DUAL_CORE_BOOT_SYNC_SEQUENCE
 
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
 #ifndef HSEM_ID_0
@@ -94,7 +93,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  __enable_irq();
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
@@ -158,7 +157,7 @@ Error_Handler();
 /* USER CODE END Boot_Mode_Sequence_2 */
 
   /* USER CODE BEGIN SysInit */
-
+    __HAL_RCC_HSEM_CLK_ENABLE();
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -174,8 +173,11 @@ Error_Handler();
 #endif  /* SYSTEM_VIEW_ENABLE */
 
 #if SHARED_RTT_ENABLE
-    /* Initialize once for both clients, even with UART or disabled logs. */
-    SEGGER_RTT_Init();
+    /* Preserve the shared RTT ring offsets across the CM7 handoff. */
+    if (0 != Debug_RttInit())
+    {
+        Error_Handler();
+    }
 #endif  /* SHARED_RTT_ENABLE */
 
 #if SYSTEM_VIEW_ENABLE

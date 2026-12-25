@@ -90,7 +90,11 @@
 /*!< Uncomment the following line if you need to relocate the vector table
      anywhere in FLASH BANK1 or AXI SRAM, else the vector table is kept at the automatic
      remap of boot address selected */
-/* #define USER_VECT_TAB_ADDRESS */
+#if defined(CORE_CM7) && defined(APP_SLOT_A)
+#define USER_VECT_TAB_ADDRESS
+#define BOOT_JUMP_FLAG_ADDR  (0x3800F020U)
+#define BOOT_JUMP_MAGIC      (0xB00710ADU)
+#endif
 
 #if defined(USER_VECT_TAB_ADDRESS)
 #if defined(CORE_CM4)
@@ -120,7 +124,7 @@
 #else
 #define VECT_TAB_BASE_ADDRESS   FLASH_BANK1_BASE  /*!< Vector Table base address field.
                                                        This value must be a multiple of 0x400. */
-#define VECT_TAB_OFFSET         0x00000000U       /*!< Vector Table base offset field.
+#define VECT_TAB_OFFSET         0x00020000U       /*!< Vector Table base offset field.
                                                        This value must be a multiple of 0x400. */
 #endif /* VECT_TAB_SRAM */
 #else
@@ -289,7 +293,20 @@ void SystemInit (void)
 
   /* Configure the Vector Table location -------------------------------------*/
 #if defined(USER_VECT_TAB_ADDRESS)
-  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal D1 AXI-RAM or in Internal FLASH */
+    SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET;
+
+#if defined(APP_SLOT_A)
+    /* Consume the bootloader handoff tag once. */
+    volatile uint32_t * const p_flag = (volatile uint32_t *)BOOT_JUMP_FLAG_ADDR;
+
+    if (BOOT_JUMP_MAGIC == *p_flag)
+    {
+        *p_flag = 0U;
+    }
+#endif  /* APP_SLOT_A */
+
+    __DSB();
+    __ISB();
 #endif /* USER_VECT_TAB_ADDRESS */
 
 #else

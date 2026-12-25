@@ -53,6 +53,16 @@
 extern "C" {
 #endif  /* __cplusplus */
 
+#if defined(CORE_CM7)
+/**
+ * @brief Reuse a valid RTT control block or initialize it once on CM7.
+ * @retval 0  The shared RTT terminal is ready.
+ * @retval -1 The control block failed validation after initialization.
+ * @note Call after MPU setup and before SystemView or either core uses RTT.
+ */
+int Debug_RttInit(void);
+#endif  /* CORE_CM7 */
+
 /**
  * @brief Prepare this core's output before its first call to printf.
  * @retval 0  Output initialized or disabled.
