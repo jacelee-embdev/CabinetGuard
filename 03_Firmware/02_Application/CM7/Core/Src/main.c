@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
+#include "i2c.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -34,6 +35,9 @@
 #include "debug.h"                /* User modules                             */
 #include "system_view.h"
 #include "bsp_mpu.h"
+#if defined(EEPROM_TEST) && EEPROM_TEST
+#include "test.h"
+#endif  /* EEPROM_TEST */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -164,6 +168,7 @@ Error_Handler();
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   MX_TIM2_Init();
+  MX_I2C4_Init();
   /* USER CODE BEGIN 2 */
 #if SYSTEM_VIEW_ENABLE
     if (HAL_OK != HAL_TIM_Base_Start(&htim2))
@@ -205,9 +210,9 @@ Error_Handler();
     }
 #endif  /* DEBUG_LOG_ENABLE */
 
-#if defined(FLASH_TEST) && FLASH_TEST
-    FlashTest_Run();
-#endif  /* FLASH_TEST */
+#if defined(EEPROM_TEST) && EEPROM_TEST
+    Test_Run();
+#endif  /* EEPROM_TEST */
   /* USER CODE END 2 */
 
   /* Init scheduler */

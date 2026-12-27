@@ -40,19 +40,19 @@
 
 在双核 Application 中分别运行 FreeRTOS，保留现有双核启动同步机制。后续 Bootloader 保持裸机运行。
 
-- [ ] 01. 规划两核任务栈、堆内存与中断优先级，协调 HAL 时基、FreeRTOS 系统节拍和 SystemView 计时
-- [ ] 02. 在 CM7 移植 FreeRTOS，将主循环中的周期工作迁入任务，验证调度
-- [ ] 03. 在 CM4 移植 FreeRTOS，验证双核启动同步与各自的任务调度
-- [ ] 04. 适配 SEGGER RTT 和 EasyLogger，验证双核多任务并发输出日志
-- [ ] 05. 接入 SystemView 的 FreeRTOS 追踪功能，检查两核任务切换和运行周期
-- [ ] 06. 核对 LED 引脚并验证周期闪烁，检查任务栈余量与双核连续运行情况
+- [x] 01. 规划两核任务栈、堆内存与中断优先级，协调 HAL 时基、FreeRTOS 系统节拍和 SystemView 计时
+- [x] 02. 在 CM7 移植 FreeRTOS，将主循环中的周期工作迁入任务，验证调度
+- [x] 03. 在 CM4 移植 FreeRTOS，验证双核启动同步与各自的任务调度
+- [x] 04. 适配 SEGGER RTT 和 EasyLogger，验证双核多任务并发输出日志
+- [x] 05. 接入 SystemView 的 FreeRTOS 追踪功能，检查两核任务切换和运行周期
+- [x] 06. 核对 LED 引脚并验证周期闪烁，检查任务栈余量与双核连续运行情况
 
 ### V0.8.0 · Bootloader 与固件升级
 
 先用本地烧录验证引导、切换与回滚，再接入网络升级。Bootloader 负责选择并引导固件，Application 负责接收升级包并确认新固件启动成功。
 
-- [ ] 01. 规划系统架构、双核 Flash A/B 分区与内存布局，预留核间共享区
-- [ ] 02. 拆分 Bootloader 与 Application 工程，配置链接地址和中断向量表
+- [x] 01. 规划系统架构、双核 Flash A/B 分区与内存布局，预留核间共享区
+- [x] 02. 拆分 Bootloader 与 Application 工程，配置链接地址和中断向量表
 - [ ] 03. 实现内部 Flash 擦除、读写与固件 CRC 校验
 - [ ] 04. 实现 EEPROM 驱动，划分升级状态区和应用参数区
 - [ ] 05. 实现 Bootloader 引导、双核启动与程序跳转

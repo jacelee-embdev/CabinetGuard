@@ -53,15 +53,6 @@ extern "C" {
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
-#if defined(FLASH_TEST) && FLASH_TEST
-/**
- * @brief Run the armed CM7 B regression before starting FreeRTOS.
- * @return None. Test results are reported through EasyLogger.
- * @note Back up Flash before enabling the debugger command in flash_test.c.
- */
-void FlashTest_Run(void);
-#endif  /* FLASH_TEST */
-
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
