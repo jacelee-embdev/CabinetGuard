@@ -37,16 +37,19 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 ../../CM7/Core/Src/main.c \
-../../CM7/BSP/MPU/bsp_mpu.c \
-../../CM7/BSP/Bootloader/boot_jump.c \
-../../Common/Debug/debug.c \
-../../Common/SystemView/system_view.c \
-../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
-../../Middlewares_User/SEGGER_RTT/SEGGER_RTT.c \
-../../Middlewares_User/EasyLogger/src/elog.c \
-../../Middlewares_User/EasyLogger/src/elog_utils.c \
-../../Middlewares_User/EasyLogger/port/elog_port.c \
-../../Middlewares_User/EasyLogger/init/elog_init.c \
+../../CM7/04_BSP/MPU/bsp_mpu.c \
+../../CM7/04_BSP/Flash/bsp_flash.c \
+../../CM7/01_APP/Bootloader/boot_jump.c \
+../../CM7/03_Middlewares_User/Port/Debug/debug.c \
+../../CM7/01_APP/FlashPartition/flash_partition.c \
+../../CM7/03_Middlewares_User/Port/SystemView/system_view.c \
+../../CM7/03_Middlewares_User/CRC/crc.c \
+../../CM7/03_Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
+../../CM7/03_Middlewares_User/SEGGER_RTT/SEGGER_RTT.c \
+../../CM7/03_Middlewares_User/EasyLogger/src/elog.c \
+../../CM7/03_Middlewares_User/EasyLogger/src/elog_utils.c \
+../../CM7/03_Middlewares_User/Port/EasyLogger/elog_port.c \
+../../CM7/03_Middlewares_User/Port/EasyLogger/elog_init.c \
 ../../CM7/Core/Src/gpio.c \
 ../../CM7/Core/Src/tim.c \
 ../../CM7/Core/Src/usart.c \
@@ -81,7 +84,7 @@ ASM_SOURCES =  \
 startup_stm32h757xx_CM7.s
 
 # ASMM sources
-ASMM_SOURCES = ../../Middlewares_User/SEGGER_RTT/SEGGER_RTT_ASM_ARMv7M.S
+ASMM_SOURCES = ../../CM7/03_Middlewares_User/SEGGER_RTT/SEGGER_RTT_ASM_ARMv7M.S
 
 
 
@@ -138,14 +141,18 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -I../../CM7/Core/Inc \
--I../../CM7/BSP/MPU \
--I../../CM7/BSP/Bootloader \
--I../../Common/Debug \
--I../../Common/SystemView \
--I../../Middlewares_User/SystemView/Inc \
--I../../Middlewares_User/SEGGER_RTT \
--I../../Middlewares_User/EasyLogger/inc \
--I../../Middlewares_User/EasyLogger/init \
+-I../../CM7/01_APP/Bootloader \
+-I../../CM7/01_APP/FlashPartition \
+-I../../CM7/02_System/Config \
+-I../../CM7/03_Middlewares_User/CRC \
+-I../../CM7/03_Middlewares_User/EasyLogger/inc \
+-I../../CM7/03_Middlewares_User/SEGGER_RTT \
+-I../../CM7/03_Middlewares_User/SystemView/Inc \
+-I../../CM7/03_Middlewares_User/Port/Debug \
+-I../../CM7/03_Middlewares_User/Port/EasyLogger \
+-I../../CM7/03_Middlewares_User/Port/SystemView \
+-I../../CM7/04_BSP/Flash \
+-I../../CM7/04_BSP/MPU \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy \
 -I../../Drivers/CMSIS/Device/ST/STM32H7xx/Include \
@@ -212,7 +219,7 @@ $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
 	$(BIN) $< $@	
 	
 $(BUILD_DIR):
-	mkdir $@		
+	mkdir "$@"
 
 #######################################
 # clean up

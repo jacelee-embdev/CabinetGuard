@@ -17,7 +17,7 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Serialize debug output from both cores through USART1 or RTT.
+ * @brief Serialize CM7 bootloader output through USART1 or RTT.
  *
  * Processing flow:
  *
@@ -43,10 +43,7 @@
 
 #include "stm32h7xx_hal.h"        /* MCU SDK / HAL                            */
 
-#if defined(CORE_CM7) || \
-    (DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT))
 #include "SEGGER_RTT.h"           /* Middleware                               */
-#endif  /* CM7 startup or RTT output */
 
 /********************************** Includes **********************************/
 
@@ -56,11 +53,9 @@
 #define DEBUG_TX_TIMEOUT_MS         (5U)  /* Wait for one UART flag.          */
 #define DEBUG_STDOUT_BUFFER_BYTES (128U)  /* Line buffer per core.            */
 
-#if defined(CORE_CM7)
 #define DEBUG_RTT_ALIGNED_SIZE(bytes)                                         \
     (((bytes) + SEGGER_RTT_BUFFER_ALIGNMENT - 1U) &                           \
      ~(SEGGER_RTT_BUFFER_ALIGNMENT - 1U))
-#endif  /* CORE_CM7 */
 
 #if (DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_UART) && \
     (DEBUG_OUTPUT_MODE != DEBUG_OUTPUT_RTT)
@@ -74,12 +69,16 @@
 #if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_UART)
 /**
  * @brief Poll a USART1 transmit flag with a wrap-safe tick timeout.
+ *
  * @param[in] flag : Transmit register empty or transmission complete flag.
+ *
+ * @return int : Operation status.
  * @retval 0  The requested flag is set.
  * @retval -1 Invalid flag, unavailable transmitter or timeout.
  */
 static int Debug_WaitForFlag(const uint32_t flag)
 {
+    /********* 1. Check the transmitter and flag **********/
     if (((USART_ISR_TXE_TXFNF != flag) && (USART_ISR_TC != flag)) ||
         !__HAL_RCC_USART1_IS_CLK_ENABLED() ||
         (0U == (USART1->ISR & USART_ISR_TEACK)))
@@ -87,6 +86,7 @@ static int Debug_WaitForFlag(const uint32_t flag)
         return -1;
     }
 
+    /******** 2. Bound the wait with the HAL tick *********/
     const uint32_t start = HAL_GetTick();
     while (0U == (USART1->ISR & flag))
     {
@@ -101,17 +101,21 @@ static int Debug_WaitForFlag(const uint32_t flag)
 
 /**
  * @brief Send a byte buffer while the caller holds HSEM1.
+ *
  * @param[in] p_data : Readable buffer with at least size bytes.
  * @param[in] size   : Byte count from 1 to INT_MAX.
+ *
  * @return Byte count after transmission completes, or -1 on failure.
  */
 static int Debug_UartWrite(const uint8_t * const p_data, const size_t size)
 {
+    /************* 1. Validate the byte range *************/
     if ((NULL == p_data) || (0U == size) || (size > INT_MAX))
     {
         return -1;
     }
 
+    /******* 2. Send bytes as USART1 becomes ready ********/
     for (size_t i = 0U; i < size; i++)
     {
         if (0 != Debug_WaitForFlag(USART_ISR_TXE_TXFNF))
@@ -121,7 +125,7 @@ static int Debug_UartWrite(const uint8_t * const p_data, const size_t size)
         USART1->TDR = p_data[i];
     }
 
-    /* Keep ownership until the last stop bit has left the transmitter.       */
+    /*********** 3. Wait for the last stop bit ************/
     if (0 != Debug_WaitForFlag(USART_ISR_TC))
     {
         return -1;
@@ -135,9 +139,10 @@ static int Debug_UartWrite(const uint8_t * const p_data, const size_t size)
 
 /********************************* RTT Output *********************************/
 
-#if defined(CORE_CM7)
 /**
  * @brief Check the shared RTT control block without changing either ring.
+ *
+ * @return int : Operation status.
  * @retval 0  Channel 0 is ready for reuse.
  * @retval -1 The identifier, configuration or ring state is invalid.
  */
@@ -201,6 +206,8 @@ static int Debug_IsRttInitialized(void)
 
 /**
  * @brief Prepare shared RTT before starting SystemView or debug output.
+ *
+ * @return int : Operation status.
  * @retval 0  The retained or newly initialized control block is valid.
  * @retval -1 The control block is still invalid after initialization.
  */
@@ -216,23 +223,27 @@ int Debug_RttInit(void)
     SEGGER_RTT_Init();
     return Debug_IsRttInitialized();
 }
-#endif  /* CORE_CM7 */
 
 #if DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)
 /**
  * @brief Write to RTT channel 0 while the caller holds HSEM1.
+ *
  * @param[in] p_data : Readable buffer with at least size bytes.
  * @param[in] size   : Byte count from 1 to INT_MAX.
+ *
  * @return Byte count on success, or -1 for invalid input or a skipped write.
+ *
  * @note Channel 0 skips the entire write if the ring buffer lacks space.
  */
 static int Debug_RttWrite(const uint8_t * const p_data, const size_t size)
 {
+    /************* 1. Validate the byte range *************/
     if ((NULL == p_data) || (0U == size) || (size > INT_MAX))
     {
         return -1;
     }
 
+    /********** 2. Verify the complete RTT write **********/
     const unsigned int written = SEGGER_RTT_Write(0U, p_data, (unsigned)size);
     if (written != size)
     {
@@ -250,12 +261,16 @@ static int Debug_RttWrite(const uint8_t * const p_data, const size_t size)
 #if DEBUG_LOG_ENABLE
 /**
  * @brief Acquire the inter-core output lock with a running HAL tick.
+ *
  * @param[in] timeout_ms : Positive wait limit in milliseconds.
+ *
+ * @return int : Operation status.
  * @retval 0  This core owns HSEM1.
  * @retval -1 Invalid timeout, unsafe calling context or lock timeout.
  */
 static int Debug_Lock(const uint32_t timeout_ms)
 {
+    /******* 1. Require an unmasked thread context ********/
     if ((0U == timeout_ms) || (0U != __get_IPSR()) ||
         (0U != __get_PRIMASK()) || (0U != __get_BASEPRI()) ||
         (0U != __get_FAULTMASK()) || !__HAL_RCC_HSEM_IS_CLK_ENABLED())
@@ -263,6 +278,7 @@ static int Debug_Lock(const uint32_t timeout_ms)
         return -1;
     }
 
+    /******** 2. Bound the wait with the HAL tick *********/
     const uint32_t start = HAL_GetTick();
     while (HAL_OK != HAL_HSEM_FastTake(DEBUG_HSEM_ID))
     {
@@ -278,9 +294,12 @@ static int Debug_Lock(const uint32_t timeout_ms)
 
 /**
  * @brief Release HSEM1 after all output accesses by this core.
+ *
+ * @return None.
  */
 static void Debug_Unlock(void)
 {
+    /********* 1. Publish writes before unlocking *********/
     __DMB();
     HAL_HSEM_Release(DEBUG_HSEM_ID, 0U);
 }
@@ -288,12 +307,15 @@ static void Debug_Unlock(void)
 
 /**
  * @brief Prepare the selected output and set up local stdout buffering.
+ *
+ * @return int : Operation status.
  * @retval 0  Ready or logging disabled.
  * @retval -1 Missing semaphore clock or failed stream setup.
  */
 int Debug_Init(void)
 {
 #if DEBUG_LOG_ENABLE
+    /*********** 1. Check the output lock clock ***********/
     static char s_buffer[DEBUG_STDOUT_BUFFER_BYTES];
 
     if (!__HAL_RCC_HSEM_IS_CLK_ENABLED())
@@ -301,10 +323,7 @@ int Debug_Init(void)
         return -1;
     }
 
-#if (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_UART) && defined(CORE_CM4)
-    __HAL_RCC_C2_USART1_CLK_ENABLE();
-#endif  /* CM4 UART clock */
-
+    /************** 2. Enable line buffering **************/
     const int result = setvbuf(stdout, s_buffer, _IOLBF, sizeof(s_buffer));
     if (0 != result)
     {
@@ -317,8 +336,10 @@ int Debug_Init(void)
 
 /**
  * @brief Serialize one buffer from Newlib or a logging adapter.
+ *
  * @param[in] p_data : Readable buffer, optional for a zero-length write.
  * @param[in] size   : Requested byte count, at most INT_MAX.
+ *
  * @return Byte count, zero for empty or disabled output, or -1 on failure.
  */
 int Debug_Write(const void * const p_data, const size_t size)
@@ -356,14 +377,18 @@ int Debug_Write(const void * const p_data, const size_t size)
 
 /**
  * @brief Override the weak CubeMX syscall for Newlib stdout and stderr.
+ *
  * @param[in] file   : Standard output or standard error descriptor.
  * @param[in] p_data : Newlib buffer, optional when len is zero.
  * @param[in] len    : Nonnegative number of bytes requested.
+ *
  * @return Bytes consumed, or -1 with errno set on failure.
+ *
  * @note Disabled logging consumes the request without using the output.
  */
 int _write(const int file, char * const p_data, const int len)
 {
+    /******* 1. Validate the descriptor and buffer ********/
     if ((STDOUT_FILENO != file) && (STDERR_FILENO != file))
     {
         errno = EBADF;
@@ -375,6 +400,7 @@ int _write(const int file, char * const p_data, const int len)
         return -1;
     }
 
+    /*********** 2. Map output errors to errno ************/
     const int result = Debug_Write(p_data, (size_t)len);
     if (result < 0)
     {
@@ -382,6 +408,7 @@ int _write(const int file, char * const p_data, const int len)
         return -1;
     }
 
+    /************ 3. Report the consumed bytes ************/
 #if DEBUG_LOG_ENABLE
     return result;
 #else

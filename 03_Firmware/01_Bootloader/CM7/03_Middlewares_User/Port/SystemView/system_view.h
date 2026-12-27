@@ -9,16 +9,16 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Configure bare-metal SystemView startup on CM7 and CM4.
+ * @brief Configure bare-metal SystemView startup on CM7.
  *
  * Processing flow:
  *
- * Initialize once per core. Call the SEGGER event APIs directly after
+ * Initialize once on CM7. Call the SEGGER event APIs directly after
  * setup. Interrupts that can fire earlier must check the local ready flag.
  *
  * @version v1.0 2026-12-23
  *
- * @note 1 tab == 4 spaces! Build both images with the same trace setting.
+ * @note 1 tab == 4 spaces! Use TIM2 as the timestamp source.
  *
  ******************************************************************************/
 
@@ -53,9 +53,13 @@ extern volatile uint8_t g_system_view_ready;
 
 /**
  * @brief Register this core's recorder with the shared RTT control block.
+ *
+ * @return int : Initialization result.
+ * @return int : Operation status.
  * @retval 0  Ready for host commands.
- * @retval -1 Startup timeout or unavailable timer or RTT channel.
- * @note CM7 calls with HSEM1 held. CM4 needs a running HAL tick.
+ * @retval -1 Timer stopped or RTT channel unavailable.
+ *
+ * @note Start TIM2 and initialize RTT before calling this function.
  */
 int SystemView_Init(void);
 #endif  /* SYSTEM_VIEW_ENABLE */

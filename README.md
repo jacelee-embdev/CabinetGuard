@@ -6,7 +6,7 @@
 
 CabinetGuard is an environmental monitor for a single equipment cabinet, built around the dual-core STM32H757XIH6 microcontroller. The goal is to monitor temperature, humidity, and water leaks continuously while offline. The touchscreen will distinguish environmental alarms from sensor faults. The device will record when each alarm starts and clears so maintenance staff can export the logs over Ethernet.
 
-> **Current progress** On-board testing confirmed that the Cortex-M7 (CM7) bootloader transfers control to App A after reset. App A takes over interrupt handling, starts FreeRTOS, and continues to log messages.
+> **Current progress** On-board tests verified local firmware writes on the Cortex-M7 (CM7). The bootloader starts App A, which writes the image to slot B in packets and verifies its CRC32. Network transfers, trial boots from slot B and rollback are still pending.
 
 ## Project layout
 
@@ -42,12 +42,12 @@ The [development overview](01_Project_Management/06_开发计划与测试规划/
 
 ## Current firmware
 
-The two firmware images occupy separate flash partitions, so both can reside on the same board. Testing so far covers only the CM7. The current startup sequence leaves the Cortex-M4 (CM4) asleep.
+The two firmware images occupy separate flash partitions, so both can reside on the same board. The Cortex-M7 (CM7) runs both images. The Cortex-M4 (CM4) remains asleep.
 
-| Project | Flash start address | Partition size | Role at startup |
+| Project | Flash start address | Partition size | Current role |
 | --- | --- | --- | --- |
 | [Bootloader](03_Firmware/01_Bootloader/README.md) | `0x08000000` | 128 KiB | Runs without an operating system. Checks the execution context, initial stack pointer, and reset entry point, then resets the peripherals it used and clears pending interrupts before jumping to App A. |
-| [Application](03_Firmware/02_Application/README.md) | `0x08020000` | 384 KiB | Relocates the vector table, re-enables interrupts, and starts FreeRTOS. The default task logs a successful startup. |
+| [Application](03_Firmware/02_Application/README.md) | `0x08020000` | 384 KiB | App A takes over interrupt handling, starts FreeRTOS and can write firmware to the inactive slot in packets. |
 
 ## License
 

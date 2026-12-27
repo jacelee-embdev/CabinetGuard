@@ -54,6 +54,7 @@
 
 #include "stm32h7xx.h"
 #include <math.h>
+#include "flash_partition.h"
 
 #if !defined  (HSE_VALUE)
 #define HSE_VALUE    ((uint32_t)25000000) /*!< Value of the External oscillator in Hz */
@@ -124,7 +125,7 @@
 #else
 #define VECT_TAB_BASE_ADDRESS   FLASH_BANK1_BASE  /*!< Vector Table base address field.
                                                        This value must be a multiple of 0x400. */
-#define VECT_TAB_OFFSET         0x00020000U       /*!< Vector Table base offset field.
+#define VECT_TAB_OFFSET         (FLASH_CM7_APP_A_BASE - FLASH_BANK1_BASE)       /*!< Vector Table base offset field.
                                                        This value must be a multiple of 0x400. */
 #endif /* VECT_TAB_SRAM */
 #else

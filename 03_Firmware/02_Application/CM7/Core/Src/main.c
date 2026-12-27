@@ -204,6 +204,10 @@ Error_Handler();
         Error_Handler();
     }
 #endif  /* DEBUG_LOG_ENABLE */
+
+#if defined(FLASH_TEST) && FLASH_TEST
+    FlashTest_Run();
+#endif  /* FLASH_TEST */
   /* USER CODE END 2 */
 
   /* Init scheduler */
