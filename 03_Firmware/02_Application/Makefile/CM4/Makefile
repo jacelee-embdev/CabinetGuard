@@ -38,6 +38,7 @@ BUILD_DIR = build
 C_SOURCES =  \
 ../../CM4/Core/Src/main.c \
 ../../Common/Debug/debug.c \
+../../Common/FlashPartition/flash_partition.c \
 ../../Common/SystemView/system_view.c \
 ../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
 ../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW_FreeRTOS.c \
@@ -145,6 +146,7 @@ AS_INCLUDES =
 C_INCLUDES =  \
 -I../../CM4/Core/Inc \
 -I../../Common/Debug \
+-I../../Common/FlashPartition \
 -I../../Common/SystemView \
 -I../../Middlewares_User/SystemView/Inc \
 -I../../Middlewares_User/SEGGER_RTT \

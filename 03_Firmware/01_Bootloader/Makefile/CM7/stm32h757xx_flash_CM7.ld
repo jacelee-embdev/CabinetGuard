@@ -212,8 +212,22 @@ SECTIONS
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
 
+  /* Bound the entire linked CM7 image, not just the occupied bytes. */
+  __flash_region_start = ORIGIN(FLASH);
+  __flash_region_end = ORIGIN(FLASH) + LENGTH(FLASH);
+
+  /* The CM7 Flash command path must execute entirely from DTCM. */
+  .RamFunc : ALIGN(4)
+  {
+    _sramfunc = .;
+    KEEP(*(.RamFunc .RamFunc.*))
+    . = ALIGN(4);
+    _eramfunc = .;
+  } >RAM AT> FLASH
+  _sramfunc_init = LOADADDR(.RamFunc);
+
   /* User_heap_stack section, used to check that there is enough RAM left */
-  ._user_heap_stack (NOLOAD) :
+  ._user_heap_stack (NOLOAD) : AT(ADDR(._user_heap_stack))
   {
     . = ALIGN(8);
     PROVIDE ( end = . );

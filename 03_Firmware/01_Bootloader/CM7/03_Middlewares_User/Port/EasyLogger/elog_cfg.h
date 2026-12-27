@@ -30,7 +30,7 @@
 #define _ELOG_CFG_H_
 /*---------------------------------------------------------------------------*/
 /* Use the same output switch as the shared debug module. */
-#include "debug.h"
+#include "debug_config.h"
 #if DEBUG_LOG_ENABLE
 #define ELOG_OUTPUT_ENABLE
 #endif  /* DEBUG_LOG_ENABLE */

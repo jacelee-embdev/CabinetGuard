@@ -9,6 +9,7 @@
  * - stdint.h
  * - stm32h7xx_hal.h
  * - boot_config.h
+ * - flash_partition.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -35,26 +36,23 @@
 #include "stm32h7xx_hal.h"        /* MCU SDK / HAL                            */
 
 #include "boot_config.h"          /* User modules                             */
+#include "flash_partition.h"
 
 /********************************** Includes **********************************/
-
-/********************************** Defines ***********************************/
-
-#define BOOT_THUMB_BIT       (1U)     /* Bit zero selects Thumb state.        */
-#define BOOT_CORE_VECTORS    (16U)    /* Initial MSP and core exceptions.     */
-
-/********************************** Defines ***********************************/
 
 /**************************** Function Definitions ****************************/
 
 /**
- * @brief Require privileged Thread mode using the main stack.
- * @retval BOOT_OK            The caller can hand control to App A.
- * @retval BOOT_ERROR_CONTEXT The caller fails a mode or stack check.
+ * @brief Check that the current CM7 context permits a direct handoff.
+ *
+ * @return boot_status_t : Execution context.
+ * @retval BOOT_OK            The caller runs in privileged Thread mode on MSP.
+ * @retval BOOT_ERROR_CONTEXT The caller is in Handler mode, unprivileged or on
+ *                            PSP.
  */
 static boot_status_t Bootloader_CheckContext(void)
 {
-    /**************** 1. Check Thread mode ****************/
+    /*************** 1. Require Thread mode ***************/
     if (0U != __get_IPSR())
     {
         return BOOT_ERROR_CONTEXT;
@@ -67,7 +65,7 @@ static boot_status_t Bootloader_CheckContext(void)
         return BOOT_ERROR_CONTEXT;
     }
 
-    /*************** 3. Check MSP selection ***************/
+    /************* 3. Require the main stack **************/
     if (0U != (control & CONTROL_SPSEL_Msk))
     {
         return BOOT_ERROR_CONTEXT;
@@ -77,34 +75,30 @@ static boot_status_t Bootloader_CheckContext(void)
 }
 
 /**
- * @brief Check the stack top and the Thumb entry against the App A layout.
- * @param[in] msp   : Initial MSP from the first vector word.
- * @param[in] reset : Reset vector with the Thumb bit intact.
- * @return boot_status_t : BOOT_OK or the first vector error.
+ * @brief Validate the App A vector pair using the shared partition rules.
+ *
+ * @param[in] msp   : Initial stack pointer from vector word zero.
+ * @param[in] reset : Raw reset vector including the Thumb bit.
+ *
+ * @return boot_status_t : Bootloader validation result.
+ * @retval BOOT_OK          The vector pair is structurally valid.
+ * @retval BOOT_ERROR_MSP   The initial MSP differs from the CM7 stack top.
+ * @retval BOOT_ERROR_RESET The reset vector fails the App A layout check.
+ *
+ * @note The caller supplies the same two words used for the final branch.
  */
 boot_status_t Bootloader_CheckVectors(uint32_t msp, uint32_t reset)
 {
-    /************** 1. Check the initial MSP **************/
-    if (BOOT_APP_A_MSP != msp)
+    /*********** 1. Validate against CM7 slot A ***********/
+    const flash_partition_status_t status =
+        FlashPartition_CheckVectors(FLASH_CORE_CM7, FLASH_SLOT_A, msp, reset);
+
+    /*********** 2. Translate partition errors ************/
+    if (FLASH_PARTITION_ERROR_MSP == status)
     {
         return BOOT_ERROR_MSP;
     }
-
-    /*************** 2. Check the Thumb bit ***************/
-    if (0U == (reset & BOOT_THUMB_BIT))
-    {
-        return BOOT_ERROR_RESET;
-    }
-
-    /********** 3. Check the reset entry address **********/
-    /* WAKEUP_PIN is the last IRQ in the STM32H757 CM7 startup table. */
-    const uint32_t count = BOOT_CORE_VECTORS + WAKEUP_PIN_IRQn + 1U;
-
-    const uint32_t code_start = BOOT_APP_A_BASE + count * sizeof(uint32_t);
-    const uint32_t slot_limit =     BOOT_APP_A_BASE + BOOT_APP_A_SIZE_BYTES;
-    const uint32_t entry      =                     reset & ~BOOT_THUMB_BIT;
-
-    if ((entry < code_start) || (entry >= slot_limit))
+    if (FLASH_PARTITION_OK != status)
     {
         return BOOT_ERROR_RESET;
     }
@@ -113,15 +107,24 @@ boot_status_t Bootloader_CheckVectors(uint32_t msp, uint32_t reset)
 }
 
 /**
- * @brief Stop boot peripherals and clear enabled and pending CM7 interrupts.
- * @note Call with PRIMASK set. Leave clock setup to App A SystemInit.
+ * @brief Quiesce CM7 peripherals and interrupts before entering App A.
+ *
+ * @par Processing steps
+ * 1. Stop SysTick and reset TIM2 and USART1 if their clocks are enabled.
+ * 2. Disable external interrupts and clear pending requests.
+ * 3. Disable any active caches and release the bootloader MPU settings.
+ *
+ * @return None.
+ *
+ * @note Enter with PRIMASK set. App A configures its own clocks, MPU and
+ *       caches.
  */
 static void Bootloader_PrepareJump(void)
 {
+    /************** 1. Stop boot peripherals **************/
     /* ICTR reports the number of 32-IRQ groups minus one. */
     const uint32_t banks = (SCnSCB->ICTR & SCnSCB_ICTR_INTLINESNUM_Msk) + 1U;
 
-    /************** 1. Stop boot peripherals **************/
     /* Stop SysTick and its interrupt, then clear the reload and count. */
     SysTick->CTRL = 0U;
     SysTick->LOAD = 0U;
@@ -141,7 +144,7 @@ static void Bootloader_PrepareJump(void)
         __HAL_RCC_USART1_RELEASE_RESET();
     }
 
-    /**************** 2. Clear interrupts *****************/
+    /**** 2. Clear interrupt enables and pending bits *****/
     /*
      * Writing ones disables each external IRQ (ICER) and clears its
      * pending state (ICPR).
@@ -160,7 +163,7 @@ static void Bootloader_PrepareJump(void)
     /* Fetch the next instructions with the updated interrupt state. */
     __ISB();
 
-    /************** 3. Restore memory access **************/
+    /*********** 3. Disable caches and the MPU ************/
     if (0U != (SCB->CCR & SCB_CCR_DC_Msk))
     {
         /* Write back dirty data and invalidate the cache lines. */
@@ -177,24 +180,39 @@ static void Bootloader_PrepareJump(void)
 }
 
 /**
- * @brief Load and validate a single snapshot of the App A vector words.
- * @return boot_status_t : Context or vector error. Success never returns.
- * @note App A must clear the SRAM4 tag and unmask interrupts at startup.
+ * @brief Transfer execution to the validated CM7 App A reset handler.
+ *
+ * @par Processing steps
+ * 1. Check privilege, stack selection and the App A vector pair.
+ * 2. Mask interrupts and stop the peripherals used during boot.
+ * 3. Publish the handoff tag and install the application vector table.
+ * 4. Load MSP and branch to the saved Thumb entry in one assembly block.
+ *
+ * @return boot_status_t : Failure before handoff. A successful branch never
+ *         returns.
+ * @retval BOOT_ERROR_CONTEXT The caller is in Handler mode, unprivileged or on
+ *                            PSP.
+ * @retval BOOT_ERROR_MSP     The initial MSP differs from the CM7 stack top.
+ * @retval BOOT_ERROR_RESET   The reset vector fails the App A layout check.
+ *
+ * @note App A must consume the SRAM4 tag and unmask interrupts. No C code may
+ *       use the old stack once MSP changes.
  */
 boot_status_t Bootloader_JumpToApp(void)
 {
+    /******* 1. Locate the vectors and handoff word *******/
     const volatile uint32_t * const p_vectors =
         (const volatile uint32_t *)BOOT_APP_A_BASE;
     volatile uint32_t * const p_flag = (volatile uint32_t *)BOOT_JUMP_FLAG_ADDR;
 
-    /************* 1. Check execution context *************/
+    /*********** 2. Check the execution context ***********/
     boot_status_t status = Bootloader_CheckContext();
     if (BOOT_OK != status)
     {
         return status;
     }
 
-    /************* 2. Check the App A vectors *************/
+    /******** 3. Validate a single vector snapshot ********/
     const uint32_t msp   = p_vectors[0U];
     const uint32_t reset = p_vectors[1U];
 
@@ -204,7 +222,7 @@ boot_status_t Bootloader_JumpToApp(void)
         return status;
     }
 
-    /************** 3. Prepare for the jump ***************/
+    /********* 4. Quiesce CM7 and reset its masks *********/
     /*
      * Set PRIMASK to block configurable exceptions during handoff.
      * App A must clear PRIMASK before relying on interrupts.
@@ -225,7 +243,7 @@ boot_status_t Bootloader_JumpToApp(void)
     /* Apply the new CONTROL settings before continuing. */
     __ISB();
 
-    /************** 4. Hand control to App A **************/
+    /******** 5. Publish the tag and install VTOR *********/
     /* Mark the bootloader handoff in SRAM4 for App A to detect and clear. */
     *p_flag   = BOOT_JUMP_MAGIC;
 
@@ -237,6 +255,7 @@ boot_status_t Bootloader_JumpToApp(void)
     /* Synchronize instruction execution with the new vector table. */
     __ISB();
 
+    /************ 6. Switch stacks and branch *************/
     /*
      * %0 holds the initial MSP. %1 holds Reset_Handler with bit 0 set.
      * MSR loads the new stack top. BX branches to the Thumb entry.

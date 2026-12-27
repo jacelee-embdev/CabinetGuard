@@ -5,7 +5,7 @@
  * @file boot_config.h
  *
  * @par dependencies
- * - No external headers required.
+ * - flash_layout.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -25,11 +25,17 @@
 #ifndef __BOOT_CONFIG_H__
 #define __BOOT_CONFIG_H__
 
+/********************************** Includes **********************************/
+
+#include "flash_layout.h"         /* System configuration                    */
+
+/********************************** Includes **********************************/
+
 /********************************** Defines ***********************************/
 
-#define BOOT_APP_A_BASE       (0x08020000U)    /* Bank 1, sector 1.           */
-#define BOOT_APP_A_SIZE_BYTES (384U * 1024U)   /* Sectors 1 through 3.        */
-#define BOOT_APP_A_MSP        (0x20020000U)    /* App A linker stack top.     */
+#define BOOT_APP_A_BASE       FLASH_CM7_APP_A_BASE        /* App A vectors.   */
+#define BOOT_APP_A_SIZE_BYTES FLASH_PARTITION_SLOT_BYTES  /* Slot capacity.   */
+#define BOOT_APP_A_MSP        FLASH_CM7_INITIAL_MSP       /* Initial CM7 MSP. */
 
 #define BOOT_JUMP_FLAG_ADDR   (0x3800F020U)    /* Reserved SRAM4 word.        */
 #define BOOT_JUMP_MAGIC       (0xB00710ADU)    /* Bootloader handoff tag.     */

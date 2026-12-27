@@ -6,7 +6,7 @@
 
 机柜卫士是一款面向单个机柜的环境监控终端，主控为 STM32H757XIH6 双核微控制器。项目目标是在离线状态下持续监测柜内温湿度和水浸状态，在触摸屏上区分环境异常与探头故障，并记录告警发生和解除的时间，供维护人员通过以太网导出日志。
 
-> **当前进展**　已上板验证 Cortex-M7（CM7）从 Bootloader 跳转到 App A。复位后，App A 能接管中断、启动 FreeRTOS 并持续输出日志。
+> **当前进展**　CM7 本地固件写入已通过上板验证。Bootloader 引导 App A，App A 将固件分包写入 B 槽并校验 CRC32。网络传输、B 槽试启动与回滚尚未接入。
 
 ## 工程目录
 
@@ -42,12 +42,12 @@ CabinetGuard/
 
 ## 当前固件
 
-两个工程使用独立的 Flash 分区，可同时烧录到同一块开发板上。本阶段只验证 CM7，暂不唤醒 Cortex-M4（CM4）。
+两个工程使用独立的 Flash 分区，可同时烧录到同一块开发板上。本阶段由 Cortex-M7（CM7）运行，暂不唤醒 Cortex-M4（CM4）。
 
-| 工程 | Flash 起始地址 | 分区大小 | 启动职责 |
+| 工程 | Flash 起始地址 | 分区大小 | 当前职责 |
 | --- | --- | --- | --- |
 | [Bootloader](03_Firmware/01_Bootloader/README_zh.md) | `0x08000000` | 128 KiB | 裸机运行，检查执行环境、初始栈顶和复位入口，清理外设与中断状态后跳转到 App A |
-| [Application](03_Firmware/02_Application/README_zh.md) | `0x08020000` | 384 KiB | 重定位向量表，恢复中断并启动 FreeRTOS，由默认任务报告启动成功 |
+| [Application](03_Firmware/02_Application/README_zh.md) | `0x08020000` | 384 KiB | App A 接管中断并启动 FreeRTOS，支持向非活动槽分包写入固件 |
 
 ## 许可证
 

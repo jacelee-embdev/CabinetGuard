@@ -38,8 +38,12 @@ BUILD_DIR = build
 C_SOURCES =  \
 ../../CM7/Core/Src/main.c \
 ../../CM7/BSP/MPU/bsp_mpu.c \
+../../CM7/BSP/Flash/bsp_flash.c \
+../../CM7/OTA/firmware_writer.c \
 ../../Common/Debug/debug.c \
+../../Common/FlashPartition/flash_partition.c \
 ../../Common/SystemView/system_view.c \
+../../Middlewares_User/CRC/crc.c \
 ../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
 ../../Middlewares_User/SystemView/Src/SEGGER_SYSVIEW_FreeRTOS.c \
 ../../Middlewares_User/SEGGER_RTT/SEGGER_RTT.c \
@@ -152,8 +156,12 @@ AS_INCLUDES =
 C_INCLUDES =  \
 -I../../CM7/Core/Inc \
 -I../../CM7/BSP/MPU \
+-I../../CM7/BSP/Flash \
+-I../../CM7/OTA \
 -I../../Common/Debug \
+-I../../Common/FlashPartition \
 -I../../Common/SystemView \
+-I../../Middlewares_User/CRC \
 -I../../Middlewares_User/SystemView/Inc \
 -I../../Middlewares_User/SEGGER_RTT \
 -I../../Middlewares_User/EasyLogger/inc \
@@ -166,6 +174,14 @@ C_INCLUDES =  \
 -I../../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
 -I../../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F
 
+
+# Destructive CM7 slot B regression. A debugger must arm each run.
+FLASH_TEST ?= 0
+ifeq ($(FLASH_TEST),1)
+BUILD_DIR = build/flash_test
+C_DEFS += -DFLASH_TEST=1
+C_SOURCES += ../../CM7/TEST/flash_test.c
+endif
 
 # compile gcc flags
 ASFLAGS = $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
@@ -226,8 +242,14 @@ $(BUILD_DIR)/%.hex: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
 $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
 	$(BIN) $< $@	
 	
+ifeq ($(FLASH_TEST),1)
+$(BUILD_DIR): | build
+build:
+	mkdir "$@"
+endif
+
 $(BUILD_DIR):
-	mkdir $@		
+	mkdir "$@"
 
 #######################################
 # clean up

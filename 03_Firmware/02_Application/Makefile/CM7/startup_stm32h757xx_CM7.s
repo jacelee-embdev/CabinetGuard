@@ -81,6 +81,21 @@ LoopCopyDataInit:
   adds r4, r0, r3
   cmp r4, r1
   bcc CopyDataInit
+
+/* Copy Flash commands to DTCM before any constructors or driver calls. */
+  ldr r0, =_sramfunc
+  ldr r1, =_eramfunc
+  ldr r2, =_sramfunc_init
+.Lcopy_ramfunc:
+  cmp r0, r1
+  bcs .Lramfunc_ready
+  ldr r3, [r2], #4
+  str r3, [r0], #4
+  b .Lcopy_ramfunc
+.Lramfunc_ready:
+  dsb
+  isb
+
 /* Zero fill the bss segment. */
   ldr r2, =_sbss
   ldr r4, =_ebss
