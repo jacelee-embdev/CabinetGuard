@@ -6,7 +6,7 @@
 
 机柜卫士是一款面向单个机柜的环境监控终端，主控为 STM32H757XIH6 双核微控制器。项目目标是在离线状态下持续监测柜内温湿度和水浸状态，在触摸屏上区分环境异常与探头故障，并记录告警发生和解除的时间，供维护人员通过以太网导出日志。
 
-> **当前进展**　CM7 本地固件写入已通过上板验证。Bootloader 引导 App A，App A 将固件分包写入 B 槽并校验 CRC32。网络传输、B 槽试启动与回滚尚未接入。
+> **当前进展**　已完成内部 Flash 驱动、双核 A/B 分区管理、CRC 校验及外部 EEPROM 驱动开发。CM7 本地固件写入、Application EEPROM 读写及多任务互斥访问均已通过上板验证。下一阶段将实现固件启动记录管理、双副本机制、试启动及异常回滚。
 
 ## 工程目录
 
@@ -46,8 +46,8 @@ CabinetGuard/
 
 | 工程 | Flash 起始地址 | 分区大小 | 当前职责 |
 | --- | --- | --- | --- |
-| [Bootloader](03_Firmware/01_Bootloader/README_zh.md) | `0x08000000` | 128 KiB | 裸机运行，检查执行环境、初始栈顶和复位入口，清理外设与中断状态后跳转到 App A |
-| [Application](03_Firmware/02_Application/README_zh.md) | `0x08020000` | 384 KiB | App A 接管中断并启动 FreeRTOS，支持向非活动槽分包写入固件 |
+| [Bootloader](03_Firmware/01_Bootloader/README_zh.md) | `0x08000000` | 128 KiB | 裸机运行，校验并引导 App A，具备内部 Flash 和外部 EEPROM 访问能力 |
+| [Application](03_Firmware/02_Application/README_zh.md) | `0x08020000` | 384 KiB | App A 接管中断并启动 FreeRTOS，支持非活动槽固件分包写入及 EEPROM 多任务互斥访问 |
 
 ## 许可证
 

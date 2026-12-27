@@ -6,7 +6,7 @@
 
 CabinetGuard is an environmental monitor for a single equipment cabinet, built around the dual-core STM32H757XIH6 microcontroller. The goal is to monitor temperature, humidity, and water leaks continuously while offline. The touchscreen will distinguish environmental alarms from sensor faults. The device will record when each alarm starts and clears so maintenance staff can export the logs over Ethernet.
 
-> **Current progress** On-board tests verified local firmware writes on the Cortex-M7 (CM7). The bootloader starts App A, which writes the image to slot B in packets and verifies its CRC32. Network transfers, trial boots from slot B and rollback are still pending.
+> **Current progress** The firmware now includes drivers for internal flash and external EEPROM, A/B partition management for both cores, and CRC verification. On-board tests verified local firmware writes on the CM7, EEPROM reads and writes in the application, and mutual exclusion between tasks accessing the EEPROM. The next phase will add support for maintaining two copies of the firmware boot record, running trial boots, and rolling back after a failed boot.
 
 ## Project layout
 
@@ -46,8 +46,8 @@ The two firmware images occupy separate flash partitions, so both can reside on 
 
 | Project | Flash start address | Partition size | Current role |
 | --- | --- | --- | --- |
-| [Bootloader](03_Firmware/01_Bootloader/README.md) | `0x08000000` | 128 KiB | Runs without an operating system. Checks the execution context, initial stack pointer, and reset entry point, then resets the peripherals it used and clears pending interrupts before jumping to App A. |
-| [Application](03_Firmware/02_Application/README.md) | `0x08020000` | 384 KiB | App A takes over interrupt handling, starts FreeRTOS and can write firmware to the inactive slot in packets. |
+| [Bootloader](03_Firmware/01_Bootloader/README.md) | `0x08000000` | 128 KiB | Runs on bare metal, validates and starts App A, and can access internal flash and external EEPROM. |
+| [Application](03_Firmware/02_Application/README.md) | `0x08020000` | 384 KiB | App A takes over interrupt handling, starts FreeRTOS, writes firmware to the inactive slot in packets, and uses a mutex to coordinate EEPROM access across tasks. |
 
 ## License
 

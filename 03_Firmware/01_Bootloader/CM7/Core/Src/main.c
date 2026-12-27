@@ -18,8 +18,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "usart.h"
+#include "i2c.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -162,9 +163,8 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART1_UART_Init();
-#if SYSTEM_VIEW_ENABLE
-    MX_TIM2_Init();
-#endif  /* SYSTEM_VIEW_ENABLE */
+  MX_TIM2_Init();
+  MX_I2C4_Init();
   /* USER CODE BEGIN 2 */
 #if SYSTEM_VIEW_ENABLE
     if (HAL_OK != HAL_TIM_Base_Start(&htim2))
@@ -218,7 +218,6 @@ Error_Handler();
 #endif  /* DEBUG_LOG_ENABLE */
     }
   /* USER CODE END 2 */
-    /* Transfer control to CM7 App A. */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */

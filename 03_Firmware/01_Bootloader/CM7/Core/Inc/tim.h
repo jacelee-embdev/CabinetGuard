@@ -1,53 +1,52 @@
-/*******************************************************************************
- * Copyright (C) 2026 JesMicro.
- * SPDX-License-Identifier: MIT
- *
- * @file tim.h
- *
- * @par dependencies
- * - main.h
- *
- * @author Jace | Development Dept. | JesMicro
- *
- * @brief Declare the CM7 timer used by both SystemView recorders.
- *
- * Processing flow:
- *
- * Configure TIM2 once on CM7 and start it before releasing HSEM1.
- *
- * @version v1.0 2026-12-23
- *
- * @note 1 tab == 4 spaces! CM4 reads the counter without reconfiguring it.
- *
- ******************************************************************************/
-
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file    tim.h
+  * @brief   This file contains all the function prototypes for
+  *          the tim.c file
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2026 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+/* Define to prevent recursive inclusion -------------------------------------*/
 #ifndef __TIM_H__
 #define __TIM_H__
 
-/********************************** Includes **********************************/
-
-#include "main.h"                 /* MCU SDK / HAL                            */
-
-/********************************** Includes **********************************/
-
-/********************************* Declaring **********************************/
-
 #ifdef __cplusplus
 extern "C" {
-#endif  /* __cplusplus */
+#endif
+
+/* Includes ------------------------------------------------------------------*/
+#include "main.h"
+
+/* USER CODE BEGIN Includes */
+
+/* USER CODE END Includes */
 
 extern TIM_HandleTypeDef htim2;
 
-/**
- * @brief Configure TIM2 for free-running 32-bit timestamps.
- * @note Call after SystemClock_Config. A HAL failure enters Error_Handler.
- */
+/* USER CODE BEGIN Private defines */
+
+/* USER CODE END Private defines */
+
 void MX_TIM2_Init(void);
+
+/* USER CODE BEGIN Prototypes */
+
+/* USER CODE END Prototypes */
 
 #ifdef __cplusplus
 }
-#endif  /* __cplusplus */
+#endif
 
-/********************************* Declaring **********************************/
+#endif /* __TIM_H__ */
 
-#endif  /* __TIM_H__ */
