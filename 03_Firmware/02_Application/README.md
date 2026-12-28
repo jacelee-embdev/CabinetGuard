@@ -2,167 +2,132 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 
-# STM32H757XIH6 Application · Interrupt Handoff and FreeRTOS Startup in CM7 App A
+# STM32H757XIH6 Application · CM7 A/B Firmware and Boot Confirmation
 
-The [bootloader](../01_Bootloader/README.md) starts [CabinetGuard](../../README.md) CM7 App A at `0x08020000`.
+The [CabinetGuard](../../README.md) application runs on FreeRTOS. It verifies the target image, requests a trial boot, monitors task health, and confirms the new image after a successful trial.
 
 ## Key Changes and Implementation Steps
 
-Since V0.8.3 (`009-bootloader-ota`), the application has added I2C4 support through the STM32CubeMX-generated [i2c.c](CM7/Core/Src/i2c.c) and [i2c.h](CM7/Core/Inc/i2c.h) files, along with a BL24C16F EEPROM driver that serializes access across FreeRTOS tasks.
+Building on V0.8.4 (`009-bootloader-ota`), V0.8.5 adds separate builds for App A and App B from a single source tree. The application and [bootloader](../01_Bootloader/README.md) use the EEPROM boot record to track upgrade progress.
 
-### 1. EEPROM Driver · [bsp_eeprom.h](CM7/BSP/EEPROM/bsp_eeprom.h)
+### 1. Project Architecture and Core Files
 
-The driver uses the STM32 HAL to access the 2 KB BL24C16F. It supports device probing, reads across blocks, writes across pages, ACK polling, bus recovery and retries.
+#### 1.1 Modules shared by both cores
 
-#### 1.1 Key Data Type
-
-`eeprom_status_t` reports the result of an EEPROM operation.
-
-```c
-typedef enum eeprom_status
-{
-    BSP_EEPROM_OK               =  0,  /* Success or ready state.             */
-    BSP_EEPROM_NOT_READY        = -1,  /* I2C4 or EEPROM not initialized.     */
-    BSP_EEPROM_ARGUMENT         = -2,  /* Invalid buffer or zero length.      */
-    BSP_EEPROM_RANGE            = -3,  /* Byte range outside the device.      */
-    BSP_EEPROM_PROBE_FAILED     = -4,  /* Initial probe failed.               */
-    BSP_EEPROM_RECOVERY_FAILED  = -5,  /* Bus recovery failed.                */
-    BSP_EEPROM_BUSY             = -6,  /* I2C4 busy on retry.                 */
-    BSP_EEPROM_TIMEOUT          = -7,  /* Transfer or ACK poll timed out.     */
-    BSP_EEPROM_READ_FAILED      = -8,  /* Read failed on retry.               */
-    BSP_EEPROM_WRITE_FAILED     = -9,  /* Write failed on retry.              */
-    BSP_EEPROM_CONTEXT          = -10, /* Unsafe calling context.             */
-    BSP_EEPROM_MUTEX_CREATE     = -11, /* Failed to create the mutex.         */
-    BSP_EEPROM_MUTEX_TAKE       = -12, /* Failed to take the mutex.           */
-    BSP_EEPROM_MUTEX_GIVE       = -13, /* Failed to release the mutex.        */
-} eeprom_status_t;
+```text
+Common/
+├── 01_APP/                         Shared application layer
+│   ├── 01_EEPROMPartitionMgr/
+│   │   └── eeprom_partition_mgr.c/.h
+│   │                               Manage boot records, request trials, and confirm boots
+│   └── 02_FlashPartitionMgr/
+│       └── flash_partition_mgr.c/.h
+│                                   Identify the running slot and look up the target slot
+│
+├── 02_System/                      Shared system configuration
+│   └── Config/
+│       ├── eeprom_layout.h         EEPROM region layout
+│       └── flash_layout.h          Flash slot addresses and sizes
+│
+├── 03_Middlewares_User/            Shared middleware
+│   ├── 00_Port/                    Debug output, logging, and tracing support
+│   └── CRC/
+│       └── crc.c/.h                CRC16 and CRC32 checks
+│
+└── 04_BSP/                         Shared board support layer (reserved)
 ```
 
-#### 1.2 Public API
+#### 1.2 CM7-specific modules
 
-```c
-/**
- * Initialize the EEPROM driver.
- *
- * 1. Call EEPROM_Lock() to obtain exclusive access.
- * 2. Clear the ready state and check the I2C4 handle.
- * 3. Probe the device with HAL_I2C_IsDeviceReady() up to three times.
- * 4. Mark the device ready when it acknowledges its address.
- * 5. Call EEPROM_Unlock() to release access.
- */
-eeprom_status_t EEPROM_Init(void);
-
-/**
- * Check whether the driver is ready.
- *
- * 1. Call EEPROM_Lock() to obtain exclusive access.
- * 2. Read the cached state without initiating an I2C transaction.
- * 3. Call EEPROM_Unlock() to release access and return the result.
- */
-eeprom_status_t EEPROM_IsReady(void);
-
-/**
- * Recover the I2C4 bus and probe the EEPROM again.
- *
- * 1. Call EEPROM_Lock() to obtain exclusive access.
- * 2. Clear the cached ready state and check the I2C4 handle.
- * 3. Deinitialize I2C4 with HAL_I2C_DeInit().
- * 4. Reinitialize I2C4 with MX_I2C4_Init().
- * 5. Probe with EEPROM_Probe(). Allow up to two recovery attempts.
- * 6. Call EEPROM_Unlock() to release access.
- */
-eeprom_status_t EEPROM_Recover(void);
-
-/**
- * Read consecutive bytes from the specified EEPROM address.
- *
- * 1. Call EEPROM_Lock() to obtain exclusive access.
- * 2. Check readiness, the buffer, the starting address and the length.
- * 3. Calculate the device address and the offset within the block.
- * 4. Split the request at 256-byte block boundaries.
- * 5. Read each fragment with HAL_I2C_Mem_Read().
- * 6. On a bus error, recover I2C4. If recovery succeeds, retry the entire
- *    read once from the starting address.
- * 7. Call EEPROM_Unlock() to release access.
- */
-eeprom_status_t EEPROM_Read(
-                                    const uint16_t                      address,
-                                    uint8_t * const                      p_data,
-                                    const size_t                         length
-                                                                              );
-
-/**
- * Write consecutive bytes starting at the specified EEPROM address.
- *
- * 1. Call EEPROM_Lock() to obtain exclusive access.
- * 2. Check readiness, the buffer, the starting address and the length.
- * 3. Calculate the device address and the offset within the block.
- * 4. Split the request at 16-byte page boundaries.
- * 5. Write each fragment with HAL_I2C_Mem_Write().
- * 6. Poll for an ACK after each write until the internal write cycle ends.
- * 7. On a bus error, recover I2C4. If recovery succeeds, retry the entire
- *    write once from the starting address.
- * 8. Call EEPROM_Unlock() to release access.
- */
-eeprom_status_t EEPROM_Write(
-                                    const uint16_t                      address,
-                                    const uint8_t * const                p_data,
-                                    const size_t                         length
-                                                                              );
+```text
+CM7/
+├── 01_APP/                         Application layer
+│   ├── 01_OS_Init/
+│   │   └── os_init.c/.h            Create and initialize application tasks
+│   ├── 02_Watchdog_Task/
+│   │   └── watchdog_task.c/.h      Monitor heartbeats, refresh IWDG1, and confirm boots
+│   ├── 03_Test_Task/
+│   │   └── test_task.c/.h          Parse RTT commands and test local upgrades
+│   └── 04_Firmware_Writer/
+│       └── firmware_writer.c/.h    Write the inactive slot for future OTA upgrades
+│
+├── 02_System/                      System configuration (reserved)
+├── 03_Middlewares_User/            Middleware (reserved)
+│
+├── 04_BSP/                         Board support layer
+│   ├── EEPROM/
+│   │   └── bsp_eeprom.c/.h         Serialize EEPROM access across tasks
+│   ├── Flash/
+│   │   └── bsp_flash.c/.h          Erase, read, and program internal flash
+│   ├── MPU/
+│   │   └── bsp_mpu.c/.h            Configure memory access attributes
+│   └── Watchdog/
+│       └── bsp_watchdog.c/.h       Track heartbeats, identify reset causes, and refresh IWDG1
+│
+└── Core/                           Code generated by STM32CubeMX
 ```
 
-#### 1.3 FreeRTOS Mutual Exclusion
+### 2. Implementation Steps
 
-The bootloader and application use identical driver sources. The application enables `EEPROM_RTOS_ENABLE` in the [CM7 Makefile](Makefile/CM7/Makefile). Call `EEPROM_Init()` once during startup. The first access after the scheduler starts creates a statically allocated mutex.
+#### 2.1 Build both slot images from one source tree
 
-While the scheduler runs, [bsp_eeprom.c](CM7/BSP/EEPROM/bsp_eeprom.c) holds the mutex for the entire read or write, including all fragments, write completion polling, bus recovery and retries.
+The Makefile selects a linker script based on `APP_SLOT`. At startup, `SystemInit()` relocates the interrupt vector table to the selected slot.
 
-```c
-/**
- * Create a statically allocated mutex.
- *
- * 1. Check the handle in a critical section. If it exists, exit and succeed.
- * 2. If another task is creating it, exit and wait one tick before retrying.
- * 3. Mark creation in progress and exit the critical section.
- * 4. Call xSemaphoreCreateMutexStatic() to create the mutex.
- * 5. Store the handle and clear the creation flag in a critical section.
- */
-static eeprom_status_t EEPROM_CreateMutex(void);
+| Linker script | Start address |
+| --- | --- |
+| `stm32h757xx_flash_CM7_slot_APP_A.ld` | `0x08020000` |
+| `stm32h757xx_flash_CM7_slot_APP_B.ld` | `0x080A0000` |
 
-/**
- * Obtain exclusive access.
- *
- * 1. Reject calls from an ISR or with interrupts masked.
- * 2. Query the scheduler state with xTaskGetSchedulerState().
- * 3. Allow direct access before scheduling and reject it during suspension.
- * 4. When scheduling is active, call EEPROM_CreateMutex() to set up the mutex.
- * 5. Take the mutex with xSemaphoreTake().
- */
-static eeprom_status_t EEPROM_Lock(void);
+#### 2.2 Request a local firmware upgrade
 
-/**
- * Release exclusive access.
- *
- * 1. If the handle exists, release the mutex with xSemaphoreGive().
- * 2. Report a release failure or return the original operation result.
- */
-static eeprom_status_t EEPROM_Unlock(const eeprom_status_t result);
-```
+The application checks the vector table and CRC32 of the image already programmed into the target slot. If both checks pass, it records the pending upgrade in EEPROM and resets the system.
+
+#### 2.3 Monitor task health with the independent watchdog
+
+The watchdog task monitors the default task's heartbeat. Once the startup grace period ends, a missing or overdue heartbeat causes the watchdog task to stop refreshing IWDG1.
+
+| Parameter | Value |
+| --- | ---: |
+| IWDG1 refresh interval | 2 s |
+| Default task heartbeat interval | 5 s |
+| Heartbeat timeout | 8 s |
+| Startup grace period | 45 s |
+| Boot confirmation delay | 50 s |
+
+#### 2.4 Confirm a successful trial boot
+
+After 50 seconds of stable operation, the application checks that the running slot matches the pending slot. If they match, it marks the running slot as confirmed in EEPROM and clears the trial state.
+
+#### 2.5 Test local upgrades over RTT
+
+| Command | Function |
+| --- | --- |
+| `status` | Show the running, active, and pending slots and the trial counter |
+| `upgrade` | Verify the target image and request a trial boot |
+| `fail` | Simulate an unresponsive application during a trial boot |
 
 ## Build and On-Board Verification
 
-Run `make -C Makefile/CM7` from this directory, then select [Flash CM7, Debug CM7](.vscode/launch.json) in VS Code. F5 flashes the existing binary without rebuilding it.
+Run these commands from the Application project root to build both images.
 
-The EEPROM driver passed the following checks on the board.
+```bash
+make -C Makefile/CM7 APP_SLOT=A
+make -C Makefile/CM7 APP_SLOT=B
+```
 
-| Check | Result |
+Generate the RTT upgrade command from the target BIN file. This example targets slot B.
+
+```bash
+make -C Makefile/CM7 APP_SLOT=B upgrade-command
+```
+
+| Test | Result |
 | --- | --- |
-| Device probe and first-byte read/write before scheduler startup | Passed |
-| Read/write verification across all 2 KB with a pattern and its inverse | Passed |
-| Transfers across page and block boundaries and access to the last byte | Passed |
-| Argument, address range and calling context checks | Passed |
-| I2C4 bus recovery and data retention | Passed |
-| Concurrent reads and writes by two FreeRTOS tasks | Passed |
+| App A → App B | ✅ Passed |
+| App B → App A | ✅ Passed |
+| Reject a CRC32 mismatch | ✅ Passed |
+| Confirm the new image after a trial boot | ✅ Passed |
+| IWDG reset and automatic rollback | ⏳ Pending |
 
 ## License
 

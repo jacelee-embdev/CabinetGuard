@@ -6,7 +6,7 @@
 
 机柜卫士是一款面向单个机柜的环境监控终端，主控为 STM32H757XIH6 双核微控制器。项目目标是在离线状态下持续监测柜内温湿度和水浸状态，在触摸屏上区分环境异常与探头故障，并记录告警发生和解除的时间，供维护人员通过以太网导出日志。
 
-> **当前进展**　已完成内部 Flash 驱动、双核 A/B 分区管理、CRC 校验及外部 EEPROM 驱动开发。CM7 本地固件写入、Application EEPROM 读写及多任务互斥访问均已通过上板验证。下一阶段将实现固件启动记录管理、双副本机制、试启动及异常回滚。
+> **当前进展 · V0.8.5**　CM7 已通过 App A 与 App B 双向切换、CRC32 错误拦截和启动确认的上板测试。IWDG 异常复位与自动回滚已实现，待上板验证。
 
 ## 工程目录
 
@@ -34,7 +34,7 @@ CabinetGuard/
 │   └── 10_RS485/                       # RS485 通信模块
 ├── 03_Firmware/                        # 嵌入式固件
 │   ├── 01_Bootloader/                  # CM7 裸机引导程序
-│   └── 02_Application/                 # CM7 App A（FreeRTOS）
+│   └── 02_Application/                 # CM7 App A/B（FreeRTOS）
 └── 04_Tools/                           # 上位机及辅助工具
 ```
 
@@ -42,12 +42,34 @@ CabinetGuard/
 
 ## 当前固件
 
-两个工程使用独立的 Flash 分区，可同时烧录到同一块开发板上。本阶段由 Cortex-M7（CM7）运行，暂不唤醒 Cortex-M4（CM4）。
+本阶段仅运行 CM7。[Bootloader](03_Firmware/01_Bootloader/README_zh.md) 从 EEPROM 读取启动记录并选择分区。[Application](03_Firmware/02_Application/README_zh.md) 校验固件、申请试启动并确认新分区。
 
-| 工程 | Flash 起始地址 | 分区大小 | 当前职责 |
-| --- | --- | --- | --- |
-| [Bootloader](03_Firmware/01_Bootloader/README_zh.md) | `0x08000000` | 128 KiB | 裸机运行，校验并引导 App A，具备内部 Flash 和外部 EEPROM 访问能力 |
-| [Application](03_Firmware/02_Application/README_zh.md) | `0x08020000` | 384 KiB | App A 接管中断并启动 FreeRTOS，支持非活动槽固件分包写入及 EEPROM 多任务互斥访问 |
+| 固件 | Flash 起始地址 | 分区大小 |
+| --- | --- | ---: |
+| Bootloader | `0x08000000` | 128 KiB |
+| App A | `0x08020000` | 384 KiB |
+| App B | `0x080A0000` | 384 KiB |
+
+## CM7 本地升级实测 · App A → App B
+
+### RTT 实测日志
+
+![CM7 从 App A 切换到 App B 的 RTT 日志](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/CM7_AB_RTT_V0.8.5.png)
+
+### 日志解读
+
+**Bootloader → App A 接收命令 → 系统复位 → Bootloader → App B 试启动 → 确认 B 区**
+
+1. **首次启动 Bootloader。** CM7 从 `0x08000000` 启动并读取 EEPROM。`Active slot : APP A`、`Pending slot : NONE`、`Boot trial : 0` 表明 A 区已确认，没有待试固件。
+2. **跳转到 A 区。** `Jumping to APP A` 后，应用打印 `Running Slot : APP A` 和向量表地址 `0x08020000`。
+3. **App A 接收升级命令。** RTT 测试任务收到 `upgrade B 53076 0xFB2A3A89 805`，校验预先烧录的 B 区固件。
+4. **保存请求并复位。** `Pending CM7 APP B, version=805. Resetting.` 表明校验通过，App A 已将试启动请求写入 EEPROM，随后触发系统复位。
+5. **重新进入 Bootloader。** 再次读取 EEPROM 后，`Active slot` 仍为 A，`Pending slot` 为 B，`Boot trial` 从 3 减至 2。
+6. **跳转到 B 区试启动。** `Jumping to APP B` 后，应用打印 `Running Slot : APP B` 和向量表地址 `0x080A0000`。此时 B 已运行，尚未确认。
+7. **确认 B 区。** 第 46.022 秒出现 `Watchdog: Healthy`，心跳正常。第 50.074 秒出现 `Confirmed CM7 APP B.`，B 成为已确认分区。
+8. **核对结果。** `status` 返回 `running=B active=B pending=NONE trial=0`，试启动状态已清除。
+
+> **复测提示**　先烧录 Bootloader 和 A/B 两份固件。重新构建后按目标 BIN 生成升级命令。
 
 ## 许可证
 
