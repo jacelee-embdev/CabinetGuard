@@ -28,6 +28,8 @@
 #define LOG_TAG "CM7"
 #include "elog.h"
 #include "debug.h"
+#include "bsp_watchdog.h"
+#include "os_init.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -97,7 +99,11 @@ void MX_FREERTOS_Init(void) {
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+    if (NULL == defaultTaskHandle)
+    {
+        Error_Handler();
+    }
+    OS_Init();
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -117,12 +123,18 @@ void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
 #if DEBUG_LOG_ENABLE
+#if defined(APP_SLOT_A)
     log_i("CM7 Bootloader jumped to App A successfully.");
+#elif defined(APP_SLOT_B)
+    log_i("CM7 Bootloader jumped to App B successfully.");
+#endif
 #endif  /* DEBUG_LOG_ENABLE */
 
+    Watchdog_Kick();
     for (;;)
     {
         vTaskDelay(pdMS_TO_TICKS(5000U));
+        Watchdog_Kick();
 #if DEBUG_LOG_ENABLE
         log_i("System Running...");
 #endif  /* DEBUG_LOG_ENABLE */

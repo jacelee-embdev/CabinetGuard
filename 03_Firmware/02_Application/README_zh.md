@@ -2,165 +2,132 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 
-# STM32H757XIH6 Application · CM7 App A 接管中断并启动 FreeRTOS
+# STM32H757XIH6 Application · CM7 双分区固件与启动确认
 
-[机柜卫士](../../README_zh.md)的 CM7 App A 由 [Bootloader](../01_Bootloader/README_zh.md) 引导，起始地址为 `0x08020000`。
+[机柜卫士](../../README_zh.md)的应用程序基于 FreeRTOS 运行，负责目标固件校验、升级申请、运行健康监测及新固件启动确认。
 
 ## 本次关键变更与实现步骤
 
-相较 V0.8.3（`009-bootloader-ota`），通过 STM32CubeMX 配置 I2C4 并生成 [i2c.c](CM7/Core/Src/i2c.c) 和 [i2c.h](CM7/Core/Inc/i2c.h)，新增支持 FreeRTOS 多任务互斥访问的 BL24C16F EEPROM 驱动。
+相较 V0.8.4（`009-bootloader-ota`），V0.8.5 支持用一套源码独立构建 A/B 两份固件，并建立 Application 与 [Bootloader](../01_Bootloader/README_zh.md) 之间的升级状态管理机制。
 
-### 1. EEPROM 驱动 · [bsp_eeprom.h](CM7/BSP/EEPROM/bsp_eeprom.h)
+### 1. 工程架构与核心文件
 
-基于 STM32 HAL 库实现 BL24C16F EEPROM 驱动，存储容量为 2 KB，支持设备探测、跨块读取、跨页写入、写完成轮询、总线恢复及异常重试。
+#### 1.1 双核公共模块
 
-#### 1.1 关键数据类型
-
-`eeprom_status_t` 表示 EEPROM 操作结果。
-
-```c
-typedef enum eeprom_status
-{
-    BSP_EEPROM_OK               =  0,  /* 操作成功或设备就绪     */
-    BSP_EEPROM_NOT_READY        = -1,  /* I2C4 或 EEPROM 未就绪  */
-    BSP_EEPROM_ARGUMENT         = -2,  /* 参数错误               */
-    BSP_EEPROM_RANGE            = -3,  /* 访问地址或长度越界     */
-    BSP_EEPROM_PROBE_FAILED     = -4,  /* 设备探测失败           */
-    BSP_EEPROM_RECOVERY_FAILED  = -5,  /* 总线恢复失败           */
-    BSP_EEPROM_BUSY             = -6,  /* I2C4 总线忙            */
-    BSP_EEPROM_TIMEOUT          = -7,  /* 通信或写完成轮询超时   */
-    BSP_EEPROM_READ_FAILED      = -8,  /* 数据读取失败           */
-    BSP_EEPROM_WRITE_FAILED     = -9,  /* 数据写入失败           */
-    BSP_EEPROM_CONTEXT          = -10, /* 运行环境异常           */
-    BSP_EEPROM_MUTEX_CREATE     = -11, /* 互斥锁创建失败         */
-    BSP_EEPROM_MUTEX_TAKE       = -12, /* 互斥锁获取失败         */
-    BSP_EEPROM_MUTEX_GIVE       = -13, /* 互斥锁释放失败         */
-} eeprom_status_t;
+```text
+Common/
+├── 01_APP/                         公共业务层
+│   ├── 01_EEPROMPartitionMgr/
+│   │   └── eeprom_partition_mgr.c/.h
+│   │                               启动记录读写、升级申请及启动确认
+│   └── 02_FlashPartitionMgr/
+│       └── flash_partition_mgr.c/.h
+│                                   运行分区识别及目标分区查询
+│
+├── 02_System/                      公共系统配置层
+│   └── Config/
+│       ├── eeprom_layout.h         EEPROM 存储区域划分
+│       └── flash_layout.h          Flash 分区地址及容量配置
+│
+├── 03_Middlewares_User/            公共中间件层
+│   ├── 00_Port/                    调试、日志及系统追踪适配
+│   └── CRC/
+│       └── crc.c/.h                CRC16、CRC32 数据校验
+│
+└── 04_BSP/                         公共板级支持层（预留）
 ```
 
-#### 1.2 公开接口
+#### 1.2 CM7 独立模块
 
-```c
-/**
- * 初始化 EEPROM 驱动。
- *
- * 1. 调用 EEPROM_Lock() 获取访问权限。
- * 2. 清除就绪状态，检查 I2C4 句柄。
- * 3. 调用 HAL_I2C_IsDeviceReady() 探测设备，最多尝试 3 次。
- * 4. 收到应答后标记设备就绪。
- * 5. 调用 EEPROM_Unlock() 释放访问权限。
- */
-eeprom_status_t EEPROM_Init(void);
-
-/**
- * 查询驱动就绪状态。
- *
- * 1. 调用 EEPROM_Lock() 获取访问权限。
- * 2. 读取缓存状态，不发起 I2C 通信。
- * 3. 调用 EEPROM_Unlock() 释放访问权限，返回查询结果。
- */
-eeprom_status_t EEPROM_IsReady(void);
-
-/**
- * 恢复 I2C4 总线并重新探测 EEPROM。
- *
- * 1. 调用 EEPROM_Lock() 获取设备访问权限。
- * 2. 清除设备就绪状态，检查 I2C4 句柄。
- * 3. 调用 HAL_I2C_DeInit() 反初始化 I2C4 外设。
- * 4. 调用 MX_I2C4_Init() 重新初始化 I2C4。
- * 5. 调用 EEPROM_Probe() 重新探测设备，整个恢复过程最多尝试 2 次。
- * 6. 调用 EEPROM_Unlock() 释放访问权限。
- */
-eeprom_status_t EEPROM_Recover(void);
-
-/**
- * 从 EEPROM 指定地址连续读取数据。
- *
- * 1. 调用 EEPROM_Lock() 获取设备访问权限。
- * 2. 检查设备就绪状态、数据指针、起始地址及读取长度。
- * 3. 根据起始地址计算设备地址和块内地址。
- * 4. 按 256 字节块边界拆分读取请求。
- * 5. 调用 HAL_I2C_Mem_Read() 逐块读取数据。
- * 6. 通信异常时恢复总线，恢复成功后从起始地址重新读取一次。
- * 7. 调用 EEPROM_Unlock() 释放访问权限。
- */
-eeprom_status_t EEPROM_Read(
-                                    const uint16_t                      address,
-                                    uint8_t * const                      p_data,
-                                    const size_t                         length
-                                                                              );
-
-/**
- * 向 EEPROM 指定地址连续写入数据。
- *
- * 1. 调用 EEPROM_Lock() 获取设备访问权限。
- * 2. 检查设备就绪状态、数据指针、起始地址及写入长度。
- * 3. 根据起始地址计算设备地址和块内地址。
- * 4. 按 16 字节页边界拆分写入请求。
- * 5. 调用 HAL_I2C_Mem_Write() 逐页写入数据。
- * 6. 每页写入后轮询设备应答，等待内部写周期结束。
- * 7. 通信异常时恢复总线，恢复成功后从起始地址重新写入一次。
- * 8. 调用 EEPROM_Unlock() 释放访问权限。
- */
-eeprom_status_t EEPROM_Write(
-                                    const uint16_t                      address,
-                                    const uint8_t * const                p_data,
-                                    const size_t                         length
-                                                                              );
+```text
+CM7/
+├── 01_APP/                         应用业务层
+│   ├── 01_OS_Init/
+│   │   └── os_init.c/.h            业务任务创建及初始化
+│   ├── 02_Watchdog_Task/
+│   │   └── watchdog_task.c/.h      健康监测、周期喂狗及启动确认
+│   ├── 03_Test_Task/
+│   │   └── test_task.c/.h          RTT 命令解析及本地升级测试
+│   └── 04_Firmware_Writer/
+│       └── firmware_writer.c/.h    非活动分区固件写入，供后续 OTA 使用
+│
+├── 02_System/                      系统配置层（预留）
+├── 03_Middlewares_User/            中间件层（预留）
+│
+├── 04_BSP/                         板级支持层
+│   ├── EEPROM/
+│   │   └── bsp_eeprom.c/.h         EEPROM 读写及多任务互斥访问
+│   ├── Flash/
+│   │   └── bsp_flash.c/.h          内部 Flash 擦除、读写
+│   ├── MPU/
+│   │   └── bsp_mpu.c/.h            内存访问属性配置
+│   └── Watchdog/
+│       └── bsp_watchdog.c/.h       任务心跳、复位原因及看门狗操作
+│
+└── Core/                           STM32CubeMX 生成代码
 ```
 
-#### 1.3 FreeRTOS 互斥访问机制
+### 2. 具体实现步骤
 
-Bootloader 和 Application 使用相同的驱动源码。Application 在 [CM7 Makefile](Makefile/CM7/Makefile) 中启用 `EEPROM_RTOS_ENABLE`。启动时只需调用一次 `EEPROM_Init()`，调度器启动后的首次访问会创建静态互斥锁。
+#### 2.1 实现单套源码双分区构建
 
-调度器运行时，[bsp_eeprom.c](CM7/BSP/EEPROM/bsp_eeprom.c) 在单次读写期间持续持锁，覆盖分段传输、写完成轮询、总线恢复和重试。
+通过 Makefile 的 `APP_SLOT` 参数选择链接脚本，`SystemInit()` 根据目标分区重定位中断向量表。
 
-```c
-/**
- * 创建静态互斥锁。
- *
- * 1. 在临界区检查锁句柄，已有锁则退出临界区并返回成功。
- * 2. 若其他任务正在创建，退出临界区并延时 1 Tick 后重试。
- * 3. 标记创建状态，退出临界区。
- * 4. 调用 xSemaphoreCreateMutexStatic() 创建互斥锁。
- * 5. 在临界区保存句柄，清除创建标记。
- */
-static eeprom_status_t EEPROM_CreateMutex(void);
+| 链接脚本 | 起始地址 |
+| --- | --- |
+| `stm32h757xx_flash_CM7_slot_APP_A.ld` | `0x08020000` |
+| `stm32h757xx_flash_CM7_slot_APP_B.ld` | `0x080A0000` |
 
-/**
- * 获取访问权限。
- *
- * 1. 拒绝中断上下文或中断受屏蔽时的访问。
- * 2. 调用 xTaskGetSchedulerState() 查询调度器状态。
- * 3. 调度器未启动时允许直接访问，挂起时拒绝访问。
- * 4. 调度器运行时调用 EEPROM_CreateMutex() 确保锁已创建。
- * 5. 调用 xSemaphoreTake() 获取互斥锁。
- */
-static eeprom_status_t EEPROM_Lock(void);
+#### 2.2 实现本地固件升级
 
-/**
- * 释放访问权限。
- *
- * 1. 检查锁句柄，若已创建则调用 xSemaphoreGive() 释放。
- * 2. 释放失败时报告错误，否则返回原操作结果。
- */
-static eeprom_status_t EEPROM_Unlock(const eeprom_status_t result);
-```
+校验预先烧录的目标固件向量表及 CRC32，校验通过后将升级信息写入 EEPROM，并执行系统复位。
+
+#### 2.3 实现看门狗及运行健康监测
+
+独立看门狗任务监督默认任务心跳，启动宽限期结束后，心跳异常时停止喂狗。
+
+| 参数 | 配置 |
+| --- | ---: |
+| IWDG1 喂狗周期 | 2 秒 |
+| 默认任务心跳周期 | 5 秒 |
+| 心跳超时阈值 | 8 秒 |
+| 启动宽限时间 | 45 秒 |
+| 固件确认时间 | 50 秒 |
+
+#### 2.4 实现新固件启动确认
+
+新固件稳定运行满 50 秒后，核对运行分区与待启动分区，更新 EEPROM 启动记录并清除试启动状态。
+
+#### 2.5 实现 RTT 本地升级测试接口
+
+| 命令 | 功能 |
+| --- | --- |
+| `status` | 查询运行分区及升级状态 |
+| `upgrade` | 校验目标固件并申请升级 |
+| `fail` | 模拟试启动期间程序失去响应 |
 
 ## 构建与上板验证
 
-先运行 `make -C Makefile/CM7`，再使用 VS Code 的 [Flash CM7, Debug CM7](.vscode/launch.json) 配置烧录。F5 不会重新编译。
+在 Application 工程根目录分别构建两份固件。
 
-EEPROM 驱动已完成以下上板验证。
+```bash
+make -C Makefile/CM7 APP_SLOT=A
+make -C Makefile/CM7 APP_SLOT=B
+```
+
+根据目标 BIN 文件自动生成 RTT 升级命令。以下示例以 B 区为目标。
+
+```bash
+make -C Makefile/CM7 APP_SLOT=B upgrade-command
+```
 
 | 验证项目 | 验证结果 |
 | --- | --- |
-| 调度器启动前设备探测及首字节读写 | 通过 |
-| 全片 2 KB 读写及反码校验 | 通过 |
-| 跨页、跨块及末字节读写 | 通过 |
-| 参数、地址越界及运行环境检查 | 通过 |
-| I2C4 总线恢复及数据保持 | 通过 |
-| FreeRTOS 双线程并发读写 | 通过 |
+| App A → App B | ✅ 通过 |
+| App B → App A | ✅ 通过 |
+| CRC32 错误拦截 | ✅ 通过 |
+| 新固件启动确认 | ✅ 通过 |
+| IWDG 异常复位与自动回滚 | ⏳ 待验证 |
 
 ## 许可证
 

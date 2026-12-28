@@ -20,24 +20,23 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "i2c.h"
+#include "iwdg.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#define LOG_TAG "CM7"             /* Identify this core before elog.h.       */
+#include <stdio.h>
 
-#include "elog.h"                 /* Middleware                               */
-#include "elog_init.h"
 #include "SEGGER_SYSVIEW.h"
 
 #include "debug.h"                /* User modules                             */
 #include "system_view.h"
 #include "bsp_mpu.h"
-#if defined(EEPROM_TEST) && EEPROM_TEST
-#include "test.h"
-#endif  /* EEPROM_TEST */
+#include "flash_partition_mgr.h"
+#include "bsp_eeprom.h"
+#include "eeprom_partition_mgr.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -47,6 +46,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define APP_VERSION    "v0.8.5"
 
 #define SHARED_RTT_ENABLE (SYSTEM_VIEW_ENABLE ||                               \
     (DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)))
@@ -169,6 +169,7 @@ Error_Handler();
   MX_USART1_UART_Init();
   MX_TIM2_Init();
   MX_I2C4_Init();
+  MX_IWDG1_Init();
   /* USER CODE BEGIN 2 */
 #if SYSTEM_VIEW_ENABLE
     if (HAL_OK != HAL_TIM_Base_Start(&htim2))
@@ -204,15 +205,36 @@ Error_Handler();
     }
 
 #if DEBUG_LOG_ENABLE
-    if (0 != Elog_Init())
-    {
-        Error_Handler();
-    }
+    const flash_slot_t slot = FlashPartition_RunningSlot();
+
+    printf("========== CM7 Application ==========\r\n"
+           "Firmware Version : %s\r\n"
+           "Running Slot     : %s\r\n"
+           "Vector Address   : 0x%08lX\r\n"
+           "=====================================\r\n",
+           APP_VERSION,
+           (slot == FLASH_SLOT_A) ? "APP A" :
+           (slot == FLASH_SLOT_B) ? "APP B" : "UNKNOWN",
+           (unsigned long)SCB->VTOR);
 #endif  /* DEBUG_LOG_ENABLE */
 
-#if defined(EEPROM_TEST) && EEPROM_TEST
-    Test_Run();
-#endif  /* EEPROM_TEST */
+    /* Probe EEPROM before FreeRTOS creates any mutexes and masks interrupts. */
+    const eeprom_status_t eeprom_status = EEPROM_Init();
+    if (BSP_EEPROM_OK != eeprom_status)
+    {
+#if DEBUG_LOG_ENABLE
+        printf("EEPROM init failed, status=%d.\r\n", (int)eeprom_status);
+#endif  /* DEBUG_LOG_ENABLE */
+        Error_Handler();
+    }
+
+    if (EEPROM_BOOT_RECORD_OK != EEPROMBootRecord_Init())
+    {
+#if DEBUG_LOG_ENABLE
+        printf("Boot record init failed.\r\n");
+#endif  /* DEBUG_LOG_ENABLE */
+        Error_Handler();
+    }
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -235,7 +257,7 @@ Error_Handler();
     SEGGER_SYSVIEW_MarkStart(SYSTEM_VIEW_MARKER_LOOP);
 #endif  /* SYSTEM_VIEW_ENABLE */
 #if DEBUG_LOG_ENABLE
-    log_i("System Running...");
+    printf("CM7 scheduler returned unexpectedly.\r\n");
 #endif  /* DEBUG_LOG_ENABLE */
 #if SYSTEM_VIEW_ENABLE
     SEGGER_SYSVIEW_MarkStop(SYSTEM_VIEW_MARKER_LOOP);
@@ -267,9 +289,10 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSI;
   RCC_OscInitStruct.HSIState = RCC_HSI_DIV1;
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  RCC_OscInitStruct.LSIState = RCC_LSI_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
   RCC_OscInitStruct.PLL.PLLM = 4;

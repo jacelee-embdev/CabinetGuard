@@ -5,37 +5,27 @@
  * @file boot_config.h
  *
  * @par dependencies
- * - flash_layout.h
+ * - None.
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Define the CM7 App A memory map and SRAM4 handoff word.
+ * @brief Define the SRAM4 handoff word shared by CM7 App A and App B.
  *
  * Processing flow:
  *
- * Use the first two words of App A as the initial MSP and reset vector.
- * Write the handoff tag before branching. App A reads and clears it.
+ * The bootloader writes the tag before jumping to the selected slot.
+ * Both CM7 images check and clear the same tag during startup.
  *
- * @version v0.8.2 2026-12-25
+ * @version v0.8.5 2026-12-28
  *
- * @note 1 tab == 4 spaces! Keep these addresses in sync with both CM7 images.
+ * @note 1 tab == 4 spaces! Keep the address and tag in sync with both images.
  *
  ******************************************************************************/
 
 #ifndef __BOOT_CONFIG_H__
 #define __BOOT_CONFIG_H__
 
-/********************************** Includes **********************************/
-
-#include "flash_layout.h"         /* System configuration                    */
-
-/********************************** Includes **********************************/
-
 /********************************** Defines ***********************************/
-
-#define BOOT_APP_A_BASE       FLASH_CM7_APP_A_BASE        /* App A vectors.   */
-#define BOOT_APP_A_SIZE_BYTES FLASH_PARTITION_SLOT_BYTES  /* Slot capacity.   */
-#define BOOT_APP_A_MSP        FLASH_CM7_INITIAL_MSP       /* Initial CM7 MSP. */
 
 #define BOOT_JUMP_FLAG_ADDR   (0x3800F020U)    /* Reserved SRAM4 word.        */
 #define BOOT_JUMP_MAGIC       (0xB00710ADU)    /* Bootloader handoff tag.     */

@@ -54,7 +54,7 @@
 
 #include "stm32h7xx.h"
 #include <math.h>
-#include "flash_partition.h"
+#include "flash_layout.h"
 
 #if !defined  (HSE_VALUE)
 #define HSE_VALUE    ((uint32_t)25000000) /*!< Value of the External oscillator in Hz */
@@ -91,7 +91,7 @@
 /*!< Uncomment the following line if you need to relocate the vector table
      anywhere in FLASH BANK1 or AXI SRAM, else the vector table is kept at the automatic
      remap of boot address selected */
-#if defined(CORE_CM7) && defined(APP_SLOT_A)
+#if defined(CORE_CM7) && (defined(APP_SLOT_A) || defined(APP_SLOT_B))
 #define USER_VECT_TAB_ADDRESS
 #define BOOT_JUMP_FLAG_ADDR  (0x3800F020U)
 #define BOOT_JUMP_MAGIC      (0xB00710ADU)
@@ -125,8 +125,11 @@
 #else
 #define VECT_TAB_BASE_ADDRESS   FLASH_BANK1_BASE  /*!< Vector Table base address field.
                                                        This value must be a multiple of 0x400. */
-#define VECT_TAB_OFFSET         (FLASH_CM7_APP_A_BASE - FLASH_BANK1_BASE)       /*!< Vector Table base offset field.
-                                                       This value must be a multiple of 0x400. */
+#if defined(APP_SLOT_A)
+#define VECT_TAB_OFFSET    (FLASH_CM7_APP_A_BASE - FLASH_BANK1_BASE)
+#elif defined(APP_SLOT_B)
+#define VECT_TAB_OFFSET    (FLASH_CM7_APP_B_BASE - FLASH_BANK1_BASE)
+#endif
 #endif /* VECT_TAB_SRAM */
 #else
 #error Please #define CORE_CM4 or CORE_CM7
@@ -296,7 +299,7 @@ void SystemInit (void)
 #if defined(USER_VECT_TAB_ADDRESS)
     SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET;
 
-#if defined(APP_SLOT_A)
+#if defined(APP_SLOT_A) || defined(APP_SLOT_B)
     /* Consume the bootloader handoff tag once. */
     volatile uint32_t * const p_flag = (volatile uint32_t *)BOOT_JUMP_FLAG_ADDR;
 
@@ -304,7 +307,7 @@ void SystemInit (void)
     {
         *p_flag = 0U;
     }
-#endif  /* APP_SLOT_A */
+#endif  /* APP_SLOT_A || APP_SLOT_B */
 
     __DSB();
     __ISB();

@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "i2c.h"
+#include "iwdg.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -34,7 +35,9 @@
 #include "debug.h"                /* User modules                             */
 #include "system_view.h"
 #include "bsp_mpu.h"
-#include "boot_jump.h"
+#include "bootloader.h"
+#include "bsp_eeprom.h"
+#include "eeprom_partition_mgr.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -165,6 +168,7 @@ Error_Handler();
   MX_USART1_UART_Init();
   MX_TIM2_Init();
   MX_I2C4_Init();
+  MX_IWDG1_Init();
   /* USER CODE BEGIN 2 */
 #if SYSTEM_VIEW_ENABLE
     if (HAL_OK != HAL_TIM_Base_Start(&htim2))
@@ -206,17 +210,26 @@ Error_Handler();
     }
 #endif  /* DEBUG_LOG_ENABLE */
 
-#if DEBUG_LOG_ENABLE
-    log_i("Bootloader: Jumping to App A...");
-#endif  /* DEBUG_LOG_ENABLE */
-
-    const boot_status_t boot_status = Bootloader_JumpToApp();
-    if (BOOT_OK != boot_status)
+    /************* 1. Open the EEPROM boot record *************/
+    const eeprom_status_t eeprom_status = EEPROM_Init();
+    if (BSP_EEPROM_OK != eeprom_status)
     {
 #if DEBUG_LOG_ENABLE
-        log_e("App A jump failed, status=%d.", (int)boot_status);
+        log_e("EEPROM init failed, status=%d.", (int)eeprom_status);
 #endif  /* DEBUG_LOG_ENABLE */
+        Error_Handler();
     }
+
+    if (EEPROM_BOOT_RECORD_OK != EEPROMBootRecord_Init())
+    {
+#if DEBUG_LOG_ENABLE
+        log_e("Boot record init failed.");
+#endif  /* DEBUG_LOG_ENABLE */
+        Error_Handler();
+    }
+
+    /************ 2. Select and start the CM7 app *************/
+    Bootloader_Run();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -262,9 +275,10 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSI;
   RCC_OscInitStruct.HSIState = RCC_HSI_DIV1;
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  RCC_OscInitStruct.LSIState = RCC_LSI_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
   RCC_OscInitStruct.PLL.PLLM = 4;

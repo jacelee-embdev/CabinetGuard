@@ -37,14 +37,9 @@ ENTRY(Reset_Handler)
 /* Specify the memory areas */
 MEMORY
 {
-FLASH (rx)      : ORIGIN = 0x08020000, LENGTH = 384K
+FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 1024K
 RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 128K
 ITCMRAM (xrw)      : ORIGIN = 0x00000000, LENGTH = 64K
-/* SRAM4 region 1: shared RTT, separate trace buffers, then 8 KiB spare. */
-RTT_RAM (rw)       : ORIGIN = 0x38000000, LENGTH = 8K
-SYSVIEW_CM7 (rw)   : ORIGIN = 0x38002000, LENGTH = 8K
-SYSVIEW_CM4 (rw)   : ORIGIN = 0x38004000, LENGTH = 8K
-TRACE_SPARE (rw)   : ORIGIN = 0x38006000, LENGTH = 8K
 }
 /* Highest address of the user mode stack */
 _estack = 0x20020000;    /* end of RAM */
@@ -212,22 +207,8 @@ SECTIONS
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
 
-  /* Bound the entire linked CM7 image, not just the occupied bytes. */
-  __flash_region_start = ORIGIN(FLASH);
-  __flash_region_end = ORIGIN(FLASH) + LENGTH(FLASH);
-
-  /* The CM7 Flash command path must execute entirely from DTCM. */
-  .RamFunc : ALIGN(4)
-  {
-    _sramfunc = .;
-    KEEP(*(.RamFunc .RamFunc.*))
-    . = ALIGN(4);
-    _eramfunc = .;
-  } >RAM AT> FLASH
-  _sramfunc_init = LOADADDR(.RamFunc);
-
   /* User_heap_stack section, used to check that there is enough RAM left */
-  ._user_heap_stack (NOLOAD) : AT(ADDR(._user_heap_stack))
+  ._user_heap_stack (NOLOAD) :
   {
     . = ALIGN(8);
     PROVIDE ( end = . );
@@ -238,24 +219,6 @@ SECTIONS
   } >RAM
 
   
-
-  /* Keep the shared control block outside both cores' startup clear ranges. */
-  .rtt_shared (NOLOAD) :
-  {
-    . = ALIGN(32);
-    *(.rtt_cb)
-    . = ALIGN(32);
-    *(.rtt_buffer)
-    . = ALIGN(32);
-  } >RTT_RAM
-
-  /* Only this image owns the channel in its assigned 8 KiB slot. */
-  .sysview (NOLOAD) :
-  {
-    . = ALIGN(32);
-    *(.sysview_buffer)
-    . = ALIGN(32);
-  } >SYSVIEW_CM7
 
   /* Remove information from the standard libraries */
   /DISCARD/ :
