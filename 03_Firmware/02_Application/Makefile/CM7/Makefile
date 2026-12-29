@@ -14,6 +14,11 @@
 # target
 ######################################
 APP_SLOT ?= A
+ifneq ($(APP_SLOT),A)
+ifneq ($(APP_SLOT),B)
+$(error APP_SLOT must be A or B)
+endif
+endif
 TARGET = STM32H757XIH6_CM7_APP_$(APP_SLOT)
 
 
@@ -53,8 +58,11 @@ C_SOURCES =  \
 ../../CM7/01_APP/01_OS_Init/os_init.c \
 ../../CM7/01_APP/02_Watchdog_Task/watchdog_task.c \
 ../../CM7/01_APP/04_Firmware_Writer/firmware_writer.c \
+../../CM7/01_APP/05_CM4_Boot_Mgr/cm4_boot_mgr.c \
 ../../Common/03_Middlewares_User/00_Port/Debug/debug.c \
 ../../Common/01_APP/02_FlashPartitionMgr/flash_partition_mgr.c \
+../../Common/01_APP/03_CM4BootIPC/cm4_boot_ipc.c \
+../../Common/01_APP/04_CM4HeartbeatIPC/cm4_heartbeat_ipc.c \
 ../../Common/01_APP/01_EEPROMPartitionMgr/eeprom_partition_mgr.c \
 ../../Common/03_Middlewares_User/00_Port/SystemView/system_view.c \
 ../../Common/03_Middlewares_User/CRC/crc.c \
@@ -180,8 +188,12 @@ C_INCLUDES =  \
 -I../../CM7/01_APP/01_OS_Init \
 -I../../CM7/01_APP/02_Watchdog_Task \
 -I../../CM7/01_APP/04_Firmware_Writer \
+-I../../CM7/01_APP/05_CM4_Boot_Mgr \
+-I../../../01_Bootloader/CM4/01_BootStub \
 -I../../Common/03_Middlewares_User/00_Port/Debug \
 -I../../Common/01_APP/02_FlashPartitionMgr \
+-I../../Common/01_APP/03_CM4BootIPC \
+-I../../Common/01_APP/04_CM4HeartbeatIPC \
 -I../../Common/01_APP/01_EEPROMPartitionMgr \
 -I../../Common/02_System/Config \
 -I../../Common/03_Middlewares_User/00_Port/SystemView \

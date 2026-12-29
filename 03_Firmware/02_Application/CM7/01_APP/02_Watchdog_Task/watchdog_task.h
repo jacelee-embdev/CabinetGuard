@@ -13,9 +13,10 @@
  *
  * Processing flow:
  *
- * Refresh IWDG1 during startup, then require healthy task heartbeats.
+ * Monitor CM4 immediately after its boot reply. Apply the startup grace
+ * period only to the CM7 default task.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.7 2026-12-29
  *
  * @note 1 tab == 4 spaces! Create exactly one instance from OS_Init.
  *
@@ -31,7 +32,7 @@ extern "C" {
 #endif  /* __cplusplus */
 
 /**
- * @brief Supervise CM7 heartbeats and confirm a healthy trial image.
+ * @brief Supervise both cores and confirm a healthy CM7 trial.
  *
  * @param[in] p_argument : Unused task argument. Pass NULL.
  *

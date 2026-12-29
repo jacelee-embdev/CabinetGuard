@@ -9,11 +9,11 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Declare the CM7 MPU configuration for the shared RTT region.
+ * @brief Declare the CM7 MPU configuration for RTT and CM4 boot IPC.
  *
  * Processing flow:
  *
- * Apply the board region after the generated MPU setup and before RTT startup.
+ * Apply the shared regions after the generated MPU setup.
  *
  * @version v1.0 2026-12-23
  *
@@ -35,6 +35,12 @@ extern "C" {
  * @note Call once after MPU_Config and before enabling D-Cache or waking CM4.
  */
 void MPU_ConfigRttRegion(void);
+
+/**
+ * @brief Configure CM7 MPU region 2 for CM4 boot requests and replies.
+ * @note Call after MPU_Config even when RTT is disabled.
+ */
+void MPU_ConfigBootIpcRegion(void);
 
 #ifdef __cplusplus
 }

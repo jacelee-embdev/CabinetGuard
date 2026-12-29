@@ -5,19 +5,19 @@
  * @file bsp_watchdog.h
  *
  * @par dependencies
- * - None.
+ * - stdint.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief CM7 default task heartbeat and IWDG1 supervision.
+ * @brief Dual-core heartbeat monitoring and IWDG1 supervision.
  *
  * Processing flow:
  *
  * Initialize IWDG1 and the RTOS kernel before starting the monitor.
- * The default task reports progress. Only the watchdog task refreshes
- * the hardware counter.
+ * Check the CM7 task heartbeat and the CM4 progress counter separately.
+ * Only the CM7 watchdog task refreshes the hardware counter.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.7 2026-12-29
  *
  * @note 1 tab == 4 spaces! Normal operation requires the default task.
  *
@@ -25,6 +25,12 @@
 
 #ifndef __BSP_WATCHDOG_H__
 #define __BSP_WATCHDOG_H__
+
+/********************************** Includes **********************************/
+
+#include <stdint.h>               /* C standard library                       */
+
+/********************************** Includes **********************************/
 
 /********************************** Defines ***********************************/
 
@@ -37,7 +43,7 @@ typedef enum watchdog_status
 typedef enum watchdog_health
 {
     BSP_WDG_STALLED = 0,  /* Do not refresh or confirm a trial.               */
-    BSP_WDG_HEALTHY,      /* The default task is healthy.                     */
+    BSP_WDG_HEALTHY,      /* The sample is within limits.                     */
 } watchdog_health_t;  /* Current supervision result */
 
 /********************************** Defines ***********************************/
@@ -67,6 +73,18 @@ void Watchdog_LogResetCause(void);
  * @note Call from task context after the startup grace period.
  */
 watchdog_health_t Watchdog_CheckHealth(void);
+
+/**
+ * @brief Track changes in the CM4 counter using only the CM7 tick.
+ *
+ * @param[in] counter : Latest sample of the shared heartbeat word.
+ *
+ * @retval BSP_WDG_HEALTHY First sample or progress within the time limit.
+ * @retval BSP_WDG_STALLED No change for more than eight seconds.
+ *
+ * @note Only the watchdog task calls this after CM4 boot confirmation.
+ */
+watchdog_health_t Watchdog_CheckCM4Heartbeat(uint32_t counter);
 
 /**
  * @brief Reload the CM7 independent watchdog counter.

@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build CM7",
+      "label": "Build CM7 App A",
       "type": "process",
       "command": "D:/User_Tools/GNU_Make/make-4.4.1-without-guile-w32-bin/bin/make.exe",
       "options": {
@@ -11,12 +11,34 @@
       "args": [
         "-j6",
         "GCC_PATH=D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+        "APP_SLOT=A",
         "all"
       ],
       "problemMatcher": ["$gcc"]
     },
     {
-      "label": "Build CM4",
+      "label": "Build CM7 App B",
+      "type": "process",
+      "command": "D:/User_Tools/GNU_Make/make-4.4.1-without-guile-w32-bin/bin/make.exe",
+      "options": {
+        "cwd": "${workspaceFolder}/Makefile/CM7"
+      },
+      "args": [
+        "-j6",
+        "GCC_PATH=D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+        "APP_SLOT=B",
+        "all"
+      ],
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build CM7",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Build CM7 App A", "Build CM7 App B"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build CM4 App A",
       "type": "process",
       "command": "D:/User_Tools/GNU_Make/make-4.4.1-without-guile-w32-bin/bin/make.exe",
       "options": {
@@ -25,9 +47,31 @@
       "args": [
         "-j6",
         "GCC_PATH=D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+        "APP_SLOT=A",
         "all"
       ],
       "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build CM4 App B",
+      "type": "process",
+      "command": "D:/User_Tools/GNU_Make/make-4.4.1-without-guile-w32-bin/bin/make.exe",
+      "options": {
+        "cwd": "${workspaceFolder}/Makefile/CM4"
+      },
+      "args": [
+        "-j6",
+        "GCC_PATH=D:/User_Tools/ARM_GCC/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin",
+        "APP_SLOT=B",
+        "all"
+      ],
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build CM4",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Build CM4 App A", "Build CM4 App B"],
+      "problemMatcher": []
     },
     {
       "label": "Build All",

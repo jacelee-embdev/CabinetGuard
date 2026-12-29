@@ -28,6 +28,8 @@
 #define LOG_TAG "CM4"
 #include "elog.h"
 #include "debug.h"
+#include "cm4_boot_ipc.h"
+#include "os_init.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -97,7 +99,11 @@ void MX_FREERTOS_Init(void) {
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+    if (NULL == defaultTaskHandle)
+    {
+        Error_Handler();
+    }
+    OS_Init();
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -116,6 +122,20 @@ void MX_FREERTOS_Init(void) {
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
+    (void)argument;
+
+    if (CM4_BOOT_IPC_OK != CM4BootIPC_ReportAlive())
+    {
+#if DEBUG_LOG_ENABLE
+        log_e("CM4 boot confirmation failed.");
+#endif  /* DEBUG_LOG_ENABLE */
+        Error_Handler();
+    }
+
+#if DEBUG_LOG_ENABLE
+    log_i("CM4 application started successfully.");
+#endif  /* DEBUG_LOG_ENABLE */
+
   /* Infinite loop */
   for(;;)
   {

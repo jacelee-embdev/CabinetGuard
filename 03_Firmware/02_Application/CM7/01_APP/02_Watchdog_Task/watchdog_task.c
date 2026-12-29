@@ -9,18 +9,19 @@
  * - FreeRTOS.h, task.h
  * - main.h, debug.h, elog.h, elog_init.h
  * - bsp_watchdog.h, eeprom_partition_mgr.h, flash_partition_mgr.h
+ * - cm4_boot_mgr.h, cm4_heartbeat_ipc.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Run CM7 IWDG1 supervision and confirm a healthy local A/B boot.
+ * @brief Supervise CM7 health and manage dual-core A/B startup with IWDG1.
  *
  * Processing flow:
  *
- * Allow startup, then refresh only while the default task reports progress.
- * Check the running slot before committing a pending CM7 trial. A normal
- * boot does not rewrite the EEPROM record.
+ * Poll CM4 startup before feeding IWDG1. Stop feeding on a failed CM4 trial
+ * when the boot manager requests a reset. Monitor CM4 after its boot reply
+ * even during the CM7 grace period. A stale CM4 counter stops all feeds.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.7 2026-12-29
  *
  * @note 1 tab == 4 spaces! One task owns boot confirmation and IWDG1 refresh.
  *
@@ -46,6 +47,8 @@
 #include "bsp_watchdog.h"         /* User modules                             */
 #include "eeprom_partition_mgr.h"
 #include "flash_partition_mgr.h"
+#include "cm4_boot_mgr.h"
+#include "cm4_heartbeat_ipc.h"
 
 /********************************** Includes **********************************/
 
@@ -55,6 +58,9 @@
 #define WDG_BOOT_GRACE_MS   (45000U)  /* Allow default task startup.          */
 #define WDG_CONFIRM_MS      (50000U)  /* Minimum stable run time.             */
 #define WDG_RECHECK_MS      (10000U)  /* Wait after a missed heartbeat.       */
+
+_Static_assert(0U == (WDG_RECHECK_MS % WDG_FEED_MS),
+               "Recheck delay must span whole watchdog periods");
 
 _Static_assert(WDG_CONFIRM_MS > WDG_BOOT_GRACE_MS,
                "Confirmation requires supervision after startup");
@@ -118,7 +124,69 @@ static void Watchdog_ConfirmBoot(void)
 }
 
 /**
- * @brief Supervise CM7 heartbeats and confirm a healthy trial image.
+ * @brief Latch a fatal fault until the independent watchdog resets the MCU.
+ *
+ * @return None. Resuming this task cannot restart feeding.
+ */
+static void Watchdog_StopFeeding(void)
+{
+    for (;;)
+    {
+        vTaskSuspend(NULL);
+    }
+}
+
+/**
+ * @brief Supervise CM4 from the first successful boot reply until reset.
+ *
+ * @return None.
+ *
+ * @note Preserve the boot manager policy for failures before confirmation.
+ */
+static void Watchdog_CheckCM4(void)
+{
+    static cm4_boot_mgr_status_t state = CM4_BOOT_MGR_IDLE;
+
+    if ((CM4_BOOT_MGR_IDLE == state) || (CM4_BOOT_MGR_WAIT_ALIVE == state))
+    {
+        state = CM4BootMgr_Poll();
+        if (state < CM4_BOOT_MGR_IDLE)
+        {
+            const int reset = CM4BootMgr_NeedsReset();
+#if DEBUG_LOG_ENABLE
+            log_e("CM4 startup failed, status=%d, reset=%d.", (int)state,
+                  reset);
+#endif  /* DEBUG_LOG_ENABLE */
+            if (0 != reset)
+            {
+                Watchdog_StopFeeding();
+            }
+            return;
+        }
+
+#if DEBUG_LOG_ENABLE
+        if ((CM4_BOOT_MGR_RUNNING == state) ||
+            (CM4_BOOT_MGR_CONFIRMED == state))
+        {
+            const flash_slot_t slot = CM4BootMgr_TargetSlot();
+            log_i("CM4 APP %s %s.", (FLASH_SLOT_A == slot) ? "A" : "B",
+                  (CM4_BOOT_MGR_CONFIRMED == state) ? "confirmed" : "running");
+        }
+#endif  /* DEBUG_LOG_ENABLE */
+    }
+
+    if ((CM4_BOOT_MGR_RUNNING == state) || (CM4_BOOT_MGR_CONFIRMED == state))
+    {
+        const uint32_t counter = CM4HeartbeatIPC_Read();
+        if (BSP_WDG_HEALTHY != Watchdog_CheckCM4Heartbeat(counter))
+        {
+            Watchdog_StopFeeding();
+        }
+    }
+}
+
+/**
+ * @brief Supervise both cores and confirm a healthy CM7 trial.
  *
  * @param[in] p_argument : Unused task argument. Pass NULL.
  *
@@ -150,6 +218,8 @@ void Watchdog_TaskEntry(void * const p_argument)
 
     for (;;)
     {
+        Watchdog_CheckCM4();
+
         /******** 1. End startup grace once, even at wrap *********/
         const TickType_t now = xTaskGetTickCount();
         if ((0U != in_grace) &&
@@ -164,7 +234,14 @@ void Watchdog_TaskEntry(void * const p_argument)
 #if DEBUG_LOG_ENABLE
             healthy_logged = 0U;
 #endif  /* DEBUG_LOG_ENABLE */
-            vTaskDelay(pdMS_TO_TICKS(WDG_RECHECK_MS));
+            /* Continue sampling CM4 while withholding feeds for CM7. */
+            for (uint32_t ms = WDG_FEED_MS; ms < WDG_RECHECK_MS;
+                 ms += WDG_FEED_MS)
+            {
+                vTaskDelay(pdMS_TO_TICKS(WDG_FEED_MS));
+                Watchdog_CheckCM4();
+            }
+            vTaskDelay(pdMS_TO_TICKS(WDG_FEED_MS));
             stable_since = xTaskGetTickCount();
             continue;
         }

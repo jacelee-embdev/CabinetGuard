@@ -7,11 +7,11 @@
  * @par dependencies
  * - test_task.h, stddef.h, stdint.h, string.h
  * - FreeRTOS.h, task.h, SEGGER_RTT.h, debug.h, elog.h, crc.h
- * - main.h, flash_partition_mgr.h, eeprom_partition_mgr.h
+ * - main.h, flash_partition_mgr.h, eeprom_partition_mgr.h, cm4_boot_mgr.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Request local CM7 A/B trials from RTT without rewriting Flash.
+ * @brief Request local CM7 or CM4 A/B trials from RTT without rewriting Flash.
  *
  * Processing flow:
  *
@@ -19,7 +19,7 @@
  * supplied binary length and CRC before saving a pending request. Only
  * reset after the record store has verified its EEPROM write.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.6 2026-12-29
  *
  * @note 1 tab == 4 spaces! Use with a local debug probe only. The version is
  *       a decimal uint32_t label. CRC covers the unpadded .bin file.
@@ -51,6 +51,7 @@
 #include "main.h"                 /* CubeMX error handler and CMSIS           */
 #include "flash_partition_mgr.h"  /* User modules                             */
 #include "eeprom_partition_mgr.h"
+#include "cm4_boot_mgr.h"
 
 /********************************** Includes **********************************/
 
@@ -64,7 +65,8 @@
 
 typedef struct test_image
 {
-    flash_slot_t       slot;  /* Destination CM7 slot.                        */
+    flash_core_t       core;  /* Processor selected by the command.           */
+    flash_slot_t       slot;  /* Destination slot on the selected core.       */
     uint32_t     size_bytes;  /* Actual binary length.                        */
     uint32_t          crc32;  /* Expected CRC-32/ISO-HDLC.                    */
     uint32_t        version;  /* Version for the EEPROM record.               */
@@ -141,7 +143,7 @@ static int Test_ParseNumber(
 }
 
 /**
- * @brief Validate the inactive CM7 vectors and the declared image span.
+ * @brief Validate the selected core's vectors and the declared image span.
  *
  * @param[in] p_image : Parsed binary metadata.
  *
@@ -155,9 +157,9 @@ static int Test_VerifyImage(const test_image_t * const p_image)
         return 0;
     }
 
-    /*********** 1. Bound all reads to the CM7 slot ***********/
+    /******** 1. Bound all reads to the selected slot *********/
     const flash_partition_t * const p_info =
-        FlashPartition_GetInfo(FLASH_CORE_CM7, p_image->slot);
+        FlashPartition_GetInfo(p_image->core, p_image->slot);
     if ((NULL == p_info) || (p_image->size_bytes < 2U * sizeof(uint32_t)) ||
         (p_image->size_bytes > p_info->size_bytes))
     {
@@ -170,7 +172,7 @@ static int Test_VerifyImage(const test_image_t * const p_image)
         (const uint32_t *)(uintptr_t)p_info->base;
     const uint32_t reset = p_vectors[1];
     if ((FLASH_PARTITION_OK != FlashPartition_CheckVectors(
-             FLASH_CORE_CM7, p_image->slot, p_vectors[0], reset)) ||
+             p_image->core, p_image->slot, p_vectors[0], reset)) ||
         ((reset - p_info->base) >= p_image->size_bytes))
     {
         TEST_LOG("Invalid vectors or reset entry outside the binary.");
@@ -195,7 +197,7 @@ static int Test_VerifyImage(const test_image_t * const p_image)
 }
 
 /**
- * @brief Arm a single trial from the confirmed CM7 application.
+ * @brief Arm one CM7 or CM4 trial from the confirmed CM7 application.
  *
  * @param[in] p_image : Metadata of the locally programmed target.
  *
@@ -203,11 +205,25 @@ static int Test_VerifyImage(const test_image_t * const p_image)
  */
 static void Test_Upgrade(const test_image_t * const p_image)
 {
-    const flash_slot_t running = FlashPartition_RunningSlot();
-    if ((NULL == p_image) || (FLASH_SLOT_INVALID == running) ||
-        (FlashPartition_InactiveSlot(running) != p_image->slot))
+    if ((NULL == p_image) ||
+        ((FLASH_CORE_CM7 != p_image->core) &&
+         (FLASH_CORE_CM4 != p_image->core)))
     {
-        TEST_LOG("Select the inactive CM7 slot.");
+        return;
+    }
+
+    /* The local vector table identifies CM7 only. */
+    const flash_slot_t running = FlashPartition_RunningSlot();
+    const int cm4 = (FLASH_CORE_CM4 == p_image->core);
+    const flash_slot_t current = cm4 ? CM4BootMgr_TargetSlot() : running;
+    if ((FLASH_SLOT_INVALID == running) || (FLASH_SLOT_INVALID == current))
+    {
+        TEST_LOG("Upgrade blocked: unknown boot slot.");
+        return;
+    }
+    if (FlashPartition_InactiveSlot(current) != p_image->slot)
+    {
+        TEST_LOG("Select the inactive %s slot.", cm4 ? "CM4" : "CM7");
         return;
     }
     if (!Test_VerifyImage(p_image))
@@ -232,23 +248,32 @@ static void Test_Upgrade(const test_image_t * const p_image)
         return;
     }
 
-    /* SetPending writes the other copy and checks its readback. */
-    if (EEPROM_BOOT_RECORD_OK != EEPROMBootRecord_SetPending(
-            &record, p_image->slot, p_image->size_bytes,
-            p_image->crc32, p_image->version))
+    if (cm4 && (current != record.cm4_active_slot))
+    {
+        TEST_LOG("Upgrade blocked: CM4 target differs from active slot.");
+        return;
+    }
+
+    /* Both setters verify the new EEPROM copy before returning success. */
+    const eeprom_boot_record_status_t saved = cm4 ?
+        EEPROMBootRecord_SetCM4Pending(&record, p_image->slot,
+            p_image->size_bytes, p_image->crc32, p_image->version) :
+        EEPROMBootRecord_SetPending(&record, p_image->slot,
+            p_image->size_bytes, p_image->crc32, p_image->version);
+    if (EEPROM_BOOT_RECORD_OK != saved)
     {
         TEST_LOG("Boot record write or verification failed. No reset.");
         return;
     }
 
-    TEST_LOG("Pending CM7 APP %s, version=%lu. Resetting.",
+    TEST_LOG("Pending %s APP %s, version=%lu. Resetting.", cm4 ? "CM4" : "CM7",
              (FLASH_SLOT_A == p_image->slot) ? "A" : "B",
              (unsigned long)p_image->version);
     NVIC_SystemReset();
 }
 
 /**
- * @brief Show boot state or simulate one stalled trial using IWDG1.
+ * @brief Show both cores' boot state or simulate a CM7 trial failure.
  *
  * @param[in] fail : Nonzero requests a stall in the running trial only.
  *
@@ -272,6 +297,10 @@ static void Test_BootState(const int fail)
         (0U != (record.flags & EEPROM_BOOT_RECORD_FLAG_PENDING));
     if (!fail)
     {
+#if DEBUG_LOG_ENABLE
+        const flash_slot_t target = CM4BootMgr_TargetSlot();
+        const int cm4_pending =
+            (0U != (record.cm4_flags & EEPROM_BOOT_RECORD_FLAG_CM4_PENDING));
         TEST_LOG("CM7 running=%s active=%s pending=%s trial=%u",
                  (FLASH_SLOT_A == running) ? "A" :
                  (FLASH_SLOT_B == running) ? "B" : "UNKNOWN",
@@ -279,6 +308,14 @@ static void Test_BootState(const int fail)
                  !pending ? "NONE" :
                  (FLASH_SLOT_A == record.pending_slot) ? "A" : "B",
                  (unsigned int)record.boot_trial);
+        TEST_LOG("CM4 target=%s active=%s pending=%s trial=%u",
+                 (FLASH_SLOT_A == target) ? "A" :
+                 (FLASH_SLOT_B == target) ? "B" : "UNKNOWN",
+                 (FLASH_SLOT_A == record.cm4_active_slot) ? "A" : "B",
+                 !cm4_pending ? "NONE" :
+                 (FLASH_SLOT_A == record.cm4_pending_slot) ? "A" : "B",
+                 (unsigned int)record.cm4_boot_trial);
+#endif  /* DEBUG_LOG_ENABLE */
         return;
     }
 
@@ -348,30 +385,34 @@ static void Test_Dispatch(char * const p_line)
     }
 
     test_image_t image = {0};
-    if ((TEST_FIELD_COUNT != count) || (0 != strcmp(p_fields[0], "upgrade")) ||
+    const int cm4 = (0 == strcmp(p_fields[0], "upgrade_cm4"));
+    if ((TEST_FIELD_COUNT != count) ||
+        (!cm4 && (0 != strcmp(p_fields[0], "upgrade"))) ||
         ((0 != strcmp(p_fields[1], "A")) && (0 != strcmp(p_fields[1], "B"))) ||
         !Test_ParseNumber(p_fields[2], 10U, &image.size_bytes) ||
         !Test_ParseNumber(p_fields[3], 16U, &image.crc32) ||
         !Test_ParseNumber(p_fields[4], 10U, &image.version))
     {
-        TEST_LOG("Use: status | upgrade A|B <bytes> 0x<crc> <version> | fail");
+        TEST_LOG("Use: status | fail | (upgrade | upgrade_cm4) "
+                 "A|B <bytes> 0x<crc> <version>");
         return;
     }
 
+    image.core = cm4 ? FLASH_CORE_CM4 : FLASH_CORE_CM7;
     image.slot = ('A' == p_fields[1][0]) ? FLASH_SLOT_A : FLASH_SLOT_B;
     Test_Upgrade(&image);
 }
 
 /**
- * @brief Consume local CM7 test commands from RTT terminal zero.
+ * @brief Consume local dual-core test commands from RTT terminal zero.
  *
  * @param[in] p_argument : Unused FreeRTOS argument. Pass NULL.
  *
  * @return None. The task runs until reset.
  *
- * @note Terminate each command with CR or LF. Type "status" to inspect
- *       the running slot, "upgrade B <bytes> 0x<crc32> <version>" to test
- *       the other slot, or "fail" during a trial to stop feeding IWDG1.
+ * @note End each command with CR or LF. Use "status" for both cores,
+ *       "upgrade" for CM7 or "upgrade_cm4" for CM4 followed by the slot,
+ *       length, CRC and version. "fail" applies only to a running CM7 trial.
  */
 void Test_TaskEntry(void * const p_argument)
 {
@@ -389,7 +430,7 @@ void Test_TaskEntry(void * const p_argument)
     {
         TEST_LOG("Discarded retained RTT input.");
     }
-    TEST_LOG("CM7 test ready: status | upgrade | fail");
+    TEST_LOG("CM7 test ready: status | upgrade | upgrade_cm4 | fail");
 
     for (;;)
     {

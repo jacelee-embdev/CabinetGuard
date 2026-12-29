@@ -13,7 +13,14 @@
 ######################################
 # target
 ######################################
-TARGET = STM32H757XIH6_CM4
+APP_SLOT ?= A
+ifneq ($(APP_SLOT),A)
+ifneq ($(APP_SLOT),B)
+$(error APP_SLOT must be A or B)
+endif
+endif
+
+TARGET = STM32H757XIH6_CM4_APP_$(APP_SLOT)
 
 
 ######################################
@@ -29,7 +36,7 @@ OPT = -Og
 # paths
 #######################################
 # Build path
-BUILD_DIR = build
+BUILD_DIR = build_$(APP_SLOT)
 
 ######################################
 # source
@@ -37,8 +44,12 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 ../../CM4/Core/Src/main.c \
+../../CM4/01_APP/01_OS_Init/os_init.c \
+../../CM4/01_APP/02_Heartbeat_Task/heartbeat_task.c \
 ../../Common/03_Middlewares_User/00_Port/Debug/debug.c \
 ../../Common/01_APP/02_FlashPartitionMgr/flash_partition_mgr.c \
+../../Common/01_APP/03_CM4BootIPC/cm4_boot_ipc.c \
+../../Common/01_APP/04_CM4HeartbeatIPC/cm4_heartbeat_ipc.c \
 ../../Common/03_Middlewares_User/00_Port/SystemView/system_view.c \
 ../../Common/03_Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
 ../../Common/03_Middlewares_User/SystemView/Src/SEGGER_SYSVIEW_FreeRTOS.c \
@@ -134,6 +145,7 @@ AS_DEFS =
 # C defines
 C_DEFS =  \
 -DCORE_CM4 \
+-DAPP_SLOT_$(APP_SLOT) \
 -DUSE_HAL_DRIVER \
 -DSTM32H757xx \
 -DUSE_PWR_LDO_SUPPLY
@@ -145,8 +157,12 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -I../../CM4/Core/Inc \
+-I../../CM4/01_APP/01_OS_Init \
+-I../../CM4/01_APP/02_Heartbeat_Task \
 -I../../Common/03_Middlewares_User/00_Port/Debug \
 -I../../Common/01_APP/02_FlashPartitionMgr \
+-I../../Common/01_APP/03_CM4BootIPC \
+-I../../Common/01_APP/04_CM4HeartbeatIPC \
 -I../../Common/02_System/Config \
 -I../../Common/03_Middlewares_User/00_Port/SystemView \
 -I../../Common/03_Middlewares_User/SystemView/Inc \
@@ -180,7 +196,7 @@ CFLAGS += -MMD -MP -MF"$(@:%.o=%.d)"
 # LDFLAGS
 #######################################
 # link script
-LDSCRIPT = stm32h757xx_flash_CM4.ld
+LDSCRIPT = stm32h757xx_flash_CM4_slot_APP_$(APP_SLOT).ld
 
 # libraries
 LIBS = -lc -lm -lnosys 
@@ -189,7 +205,6 @@ LDFLAGS = $(MCU) -specs=nano.specs -T$(LDSCRIPT) $(LIBDIR) $(LIBS) -Wl,-Map=$(BU
 
 # default action: build all
 all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).hex $(BUILD_DIR)/$(TARGET).bin
-
 
 #######################################
 # build the application
