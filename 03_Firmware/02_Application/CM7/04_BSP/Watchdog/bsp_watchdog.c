@@ -13,14 +13,14 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Monitor the CM7 default task using the CubeMX IWDG1 handle.
+ * @brief Monitor CM7 and CM4 progress using the CubeMX IWDG1 handle.
  *
  * Processing flow:
  *
- * Record the default task heartbeat and check its age on request.
+ * Track the CM7 default task and the CM4 counter on the CM7 time base.
  * The watchdog task controls the refresh schedule and trial confirmation.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.7 2026-12-29
  *
  * @note 1 tab == 4 spaces! The kernel tick is one millisecond.
  *
@@ -52,6 +52,8 @@
 _Static_assert(1000U == configTICK_RATE_HZ, "Watchdog requires a 1 ms tick");
 
 #define WDG_DEFAULT_TIMEOUT_MS (8000U)  /* Default task heartbeat limit.     */
+
+#define WDG_CM4_TIMEOUT_MS (8000U)  /* Maximum gap between CM4 updates.      */
 
 typedef struct watchdog_heartbeat
 {
@@ -184,6 +186,42 @@ watchdog_health_t Watchdog_CheckHealth(void)
         return BSP_WDG_STALLED;
     }
 
+    return BSP_WDG_HEALTHY;
+}
+
+/**
+ * @brief Track changes in the CM4 counter using only the CM7 tick.
+ *
+ * @param[in] counter : Latest sample of the shared heartbeat word.
+ *
+ * @retval BSP_WDG_HEALTHY First sample or progress within the time limit.
+ * @retval BSP_WDG_STALLED No change for more than eight seconds.
+ *
+ * @note Only the watchdog task calls this after CM4 boot confirmation.
+ */
+watchdog_health_t Watchdog_CheckCM4Heartbeat(const uint32_t counter)
+{
+    static uint32_t last_counter = 0U;
+    static watchdog_heartbeat_t progress = {0};
+    const uint32_t now = xTaskGetTickCount();
+
+    /* A zero first sample starts the deadline even if CM4 never publishes. */
+    if ((0U == progress.started) || (counter != last_counter))
+    {
+        last_counter          = counter;
+        progress.last_kick_ms = now;
+        progress.started      = 1U;
+    }
+
+    const uint32_t age_ms = now - progress.last_kick_ms;
+    if (age_ms > WDG_CM4_TIMEOUT_MS)
+    {
+#if DEBUG_LOG_ENABLE
+        log_e("CM4 heartbeat timeout: age=%lu ms, count=%lu. Stopping IWDG1 "
+              "refresh.", (unsigned long)age_ms, (unsigned long)counter);
+#endif  /* DEBUG_LOG_ENABLE */
+        return BSP_WDG_STALLED;
+    }
     return BSP_WDG_HEALTHY;
 }
 

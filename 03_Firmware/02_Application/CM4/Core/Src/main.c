@@ -22,6 +22,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
+
 #define LOG_TAG "CM4"             /* Identify this core before elog.h.       */
 
 #include "elog.h"                 /* Middleware                               */
@@ -30,6 +32,7 @@
 
 #include "debug.h"                /* User modules                             */
 #include "system_view.h"
+#include "flash_partition_mgr.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -39,12 +42,13 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define APP_VERSION            "v0.8.6"
 
 /* DUAL_CORE_BOOT_SYNC_SEQUENCE: Define for dual core boot synchronization    */
 /*                             demonstration code based on hardware semaphore */
 /* This define is present in both CM7/CM4 projects                            */
 /* To comment when developping/debugging on a single core                     */
-#define DUAL_CORE_BOOT_SYNC_SEQUENCE
+// #define DUAL_CORE_BOOT_SYNC_SEQUENCE
 
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
 #ifndef HSEM_ID_0
@@ -88,9 +92,10 @@ int main(void)
   /* USER CODE END 1 */
 
 /* USER CODE BEGIN Boot_Mode_Sequence_1 */
+    /* Debug and SystemView still use HSEM1 after CM7 starts this core. */
+    __HAL_RCC_HSEM_CLK_ENABLE();
+
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
-  /*HW semaphore Clock enable*/
-  __HAL_RCC_HSEM_CLK_ENABLE();
   /* Activate HSEM notification for Cortex-M4*/
   HAL_HSEM_ActivateNotification(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_0));
   /*
@@ -99,10 +104,15 @@ int main(void)
   */
   HAL_PWREx_ClearPendingEvent();
   HAL_PWREx_EnterSTOPMode(PWR_MAINREGULATOR_ON, PWR_STOPENTRY_WFE, PWR_D2_DOMAIN);
-  /* Clear HSEM flag */
-  __HAL_HSEM_CLEAR_FLAG(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_0));
+    /* Clear the one-shot HSEM0 wakeup before restoring interrupts. */
+    HAL_HSEM_DeactivateNotification(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_0));
+    __HAL_HSEM_CLEAR_FLAG(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_0));
+    HAL_NVIC_ClearPendingIRQ(HSEM2_IRQn);
 
 #endif /* DUAL_CORE_BOOT_SYNC_SEQUENCE */
+
+    /* The CM4 boot stub masks interrupts before jumping to the app. */
+    __enable_irq();
 /* USER CODE END Boot_Mode_Sequence_1 */
   /* MCU Configuration--------------------------------------------------------*/
 
@@ -131,6 +141,18 @@ int main(void)
     }
 
 #if DEBUG_LOG_ENABLE
+    const flash_slot_t slot = FlashPartition_RunningSlot();
+
+    printf("========== CM4 Application ==========\r\n"
+           "Firmware Version : %s\r\n"
+           "Running Slot     : %s\r\n"
+           "Vector Address   : 0x%08lX\r\n"
+           "=====================================\r\n",
+           APP_VERSION,
+           (slot == FLASH_SLOT_A) ? "APP A" :
+           (slot == FLASH_SLOT_B) ? "APP B" : "UNKNOWN",
+           (unsigned long)SCB->VTOR);
+
     if (0 != Elog_Init())
     {
         Error_Handler();

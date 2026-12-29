@@ -37,6 +37,7 @@
 #include "flash_partition_mgr.h"
 #include "bsp_eeprom.h"
 #include "eeprom_partition_mgr.h"
+#include "cm4_boot_mgr.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +47,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define APP_VERSION    "v0.8.5"
+#define APP_VERSION            "v0.8.6"
+#define CM4_BOOT_TIMEOUT_MS    (10000U)
 
 #define SHARED_RTT_ENABLE (SYSTEM_VIEW_ENABLE ||                               \
     (DEBUG_LOG_ENABLE && (DEBUG_OUTPUT_MODE == DEBUG_OUTPUT_RTT)))
@@ -112,6 +114,7 @@ int main(void)
 #if SHARED_RTT_ENABLE
     MPU_ConfigRttRegion();
 #endif  /* SHARED_RTT_ENABLE */
+    MPU_ConfigBootIpcRegion();
 
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
   /* Wait until CPU2 boots and enters in stop mode or timeout*/
@@ -234,6 +237,16 @@ Error_Handler();
         printf("Boot record init failed.\r\n");
 #endif  /* DEBUG_LOG_ENABLE */
         Error_Handler();
+    }
+
+    const cm4_boot_mgr_status_t cm4_status =
+        CM4BootMgr_Start(CM4_BOOT_TIMEOUT_MS);
+
+    if (CM4_BOOT_MGR_WAIT_ALIVE != cm4_status)
+    {
+#if DEBUG_LOG_ENABLE
+        printf("CM4 startup failed, status=%d.\r\n", (int)cm4_status);
+#endif  /* DEBUG_LOG_ENABLE */
     }
   /* USER CODE END 2 */
 

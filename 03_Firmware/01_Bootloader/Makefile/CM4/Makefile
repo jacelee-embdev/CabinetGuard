@@ -37,6 +37,8 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 ../../CM4/Core/Src/main.c \
+../../CM4/01_BootStub/boot_stub.c \
+../../CM7/01_APP/03_FlashPartitionMgr/flash_partition_mgr.c \
 ../../CM4/Core/Src/stm32h7xx_it.c \
 ../../CM4/Core/Src/stm32h7xx_hal_msp.c \
 ../../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_cortex.c \
@@ -123,6 +125,9 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -I../../CM4/Core/Inc \
+-I../../CM4/01_BootStub \
+-I../../CM7/01_APP/03_FlashPartitionMgr \
+-I../../CM7/02_System/Config \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc \
 -I../../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy \
 -I../../Drivers/CMSIS/Device/ST/STM32H7xx/Include \

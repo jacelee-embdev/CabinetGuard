@@ -88,11 +88,12 @@
 /************************* Miscellaneous Configuration ************************/
 /* Note: Following vector table addresses must be defined in line with linker
          configuration. */
-/*!< Uncomment the following line if you need to relocate the vector table
-     anywhere in FLASH BANK1 or AXI SRAM, else the vector table is kept at the automatic
-     remap of boot address selected */
-#if defined(CORE_CM7) && (defined(APP_SLOT_A) || defined(APP_SLOT_B))
+/* Both cores relocate their vector table to the linked application slot. */
+#if defined(APP_SLOT_A) || defined(APP_SLOT_B)
 #define USER_VECT_TAB_ADDRESS
+#endif
+
+#if defined(CORE_CM7)
 #define BOOT_JUMP_FLAG_ADDR  (0x3800F020U)
 #define BOOT_JUMP_MAGIC      (0xB00710ADU)
 #endif
@@ -110,8 +111,11 @@
 #else
 #define VECT_TAB_BASE_ADDRESS   FLASH_BANK2_BASE  /*!< Vector Table base address field.
                                                        This value must be a multiple of 0x400. */
-#define VECT_TAB_OFFSET         0x00000000U       /*!< Vector Table base offset field.
-                                                       This value must be a multiple of 0x400. */
+#if defined(APP_SLOT_A)
+#define VECT_TAB_OFFSET    (FLASH_CM4_APP_A_BASE - FLASH_BANK2_BASE)
+#elif defined(APP_SLOT_B)
+#define VECT_TAB_OFFSET    (FLASH_CM4_APP_B_BASE - FLASH_BANK2_BASE)
+#endif
 #endif /* VECT_TAB_SRAM */
 #elif defined(CORE_CM7)
 /*!< Uncomment the following line if you need to relocate your vector Table
@@ -275,7 +279,10 @@ void SystemInit (void)
 #if defined(CORE_CM4)
   /* Configure the Vector Table location add offset address for cortex-M4 ------------------*/
 #if defined(USER_VECT_TAB_ADDRESS)
-  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal D2 AXI-RAM or in Internal FLASH */
+    SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET;
+
+    __DSB();
+    __ISB();
 #endif /* USER_VECT_TAB_ADDRESS */
 
 #elif defined(CORE_CM7)

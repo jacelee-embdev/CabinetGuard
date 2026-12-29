@@ -331,7 +331,16 @@ boot_status_t Bootloader_JumpToApp(flash_slot_t slot)
  */
 void Bootloader_Run(void)
 {
-    /************* 1. Load the latest boot record *************/
+    /************** 1. Check CM4 boot policy **************/
+#if DEBUG_LOG_ENABLE
+    if ((0U != (FLASH->OPTSR_CUR & FLASH_OPTSR_BCM4)) ||
+        (0U != (RCC->GCR & RCC_GCR_BOOT_C2)))
+    {
+        log_w("CM4 boot is already enabled.");
+    }
+#endif  /* DEBUG_LOG_ENABLE */
+
+    /*********** 2. Load the latest boot record ***********/
     eeprom_boot_record_t record = {0};
     const eeprom_boot_record_status_t load_status =
         EEPROMBootRecord_Load(&record);
@@ -347,7 +356,7 @@ void Bootloader_Run(void)
         return;
     }
 
-    /************* 2. Select the CM7 boot target **************/
+    /*********** 3. Select the CM7 boot target ************/
     /* PrepareBoot accounts for a trial once, before the jump. */
     const flash_slot_t slot = EEPROMBootRecord_PrepareBoot(&record);
 
@@ -368,7 +377,7 @@ void Bootloader_Run(void)
     log_i("Boot trial   : %u", (unsigned int)record.boot_trial);
 #endif  /* DEBUG_LOG_ENABLE */
 
-    /************ 3. Hand off or await IWDG1 reset ************/
+    /********** 4. Hand off or await IWDG1 reset **********/
     if ((FLASH_SLOT_A != slot) && (FLASH_SLOT_B != slot))
     {
 #if DEBUG_LOG_ENABLE
