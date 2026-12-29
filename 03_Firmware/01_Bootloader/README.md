@@ -4,132 +4,46 @@
 
 # STM32H757XIH6 Bootloader · CM7 Slot Selection and CM4 BootStub
 
-After a reset, the [CabinetGuard](../../README.md) bootloader selects and starts the CM7 application. The [CM7 application](../02_Application/README.md) then selects the CM4 slot, starts the CM4 BootStub and waits for the CM4 application to acknowledge startup.
+After a reset, the [CabinetGuard](../../README.md) bootloader selects and starts the CM7 application. The [CM7 application](../02_Application/README.md) then selects the CM4 slot, releases CM4, and waits for a startup acknowledgment.
 
 ## Key Changes and Implementation Steps
 
-This revision adds a fixed CM4 boot entry point to the design from V0.8.5 (`009-bootloader-ota`). The BootStub jumps to App A or App B at the address supplied by the CM7 application.
+The dual-core boot sequence is unchanged from v0.8.6. This project adds no new files or APIs. The CM7 application handles W5500 initialization, TCP transfers, and reconnection.
 
-### 1. Project Layout and Core Files
+### Project Structure
 
-#### 1.1 Shared Startup Code
+| Directory | Key files and responsibilities |
+| --- | --- |
+| `Common/Src/` | System initialization and vector table configuration for both cores |
+| `CM7/01_APP/` | `bootloader.c/.h` selects the CM7 application and jumps to it. `eeprom_partition_mgr.c/.h` maintains two copies of the boot record and tracks trial boot attempts. Both cores use `flash_partition_mgr.c/.h` to look up partitions and validate vectors. |
+| `CM7/02_System/Config/` | `boot_config.h`, `eeprom_layout.h`, and `flash_layout.h` define boot handoff flags and memory layouts. |
+| `CM7/03_Middlewares_User/` | CRC, EasyLogger, SEGGER RTT, and SystemView |
+| `CM7/04_BSP/` | EEPROM, internal Flash, MPU, and cache configuration |
+| `CM4/01_BootStub/` | `boot_stub.c/.h` validates the request from the CM7 application and jumps to the selected CM4 slot. |
+| `CM7/Core/`, `CM4/Core/`, `Drivers/` | Entry points, peripheral initialization, interrupt handlers, and HAL for both cores |
+| `Makefile/`, `.vscode/` | Startup files, linker scripts, and build and debug settings for both cores |
 
-```text
-Common/
-└── Src/
-    └── system_stm32h7xx_dualcore_boot_cm4_cm7.c      System initialization for both cores
-```
+## Boot Addresses and Flash Partitions
 
-#### 1.2 CM7 Bootloader
+The [CM4 linker script](Makefile/CM4/stm32h757xx_flash_CM4.ld) confines the BootStub to the first sector of Bank 2. The [CM4 Makefile](Makefile/CM4/Makefile) builds the BootStub together with the Flash partition manager.
 
-```text
-CM7/
-├── 01_APP/
-│   ├── 01_Bootloader/bootloader.c/.h                 CM7 slot selection, cleanup and handoff
-│   ├── 02_EEPROMPartitionMgr/
-│   │   └── eeprom_partition_mgr.c/.h                 Redundant boot records and trial counter
-│   └── 03_FlashPartitionMgr/
-│       └── flash_partition_mgr.c/.h                  Slot lookup and vector checks for both cores
-├── 02_System/Config/
-│   ├── boot_config.h                                 Boot handoff marker
-│   ├── eeprom_layout.h                               EEPROM region addresses and sizes
-│   └── flash_layout.h                                Flash layout for both cores
-├── 03_Middlewares_User/
-│   ├── 00_Port/
-│   │   ├── Debug/
-│   │   │   ├── debug.c/.h                            Debug output and RTT initialization
-│   │   │   └── debug_config.h                        Debug settings
-│   │   ├── ElogInit/elog_init.c/.h                   Logger initialization
-│   │   └── SystemView/system_view.c/.h               SystemView integration
-│   ├── CRC/crc.c/.h                                  CRC16 and CRC32
-│   ├── EasyLogger/                                   Logging library
-│   ├── SEGGER_RTT/                                   RTT debug channel
-│   └── SystemView/                                   Tracing library
-├── 04_BSP/
-│   ├── EEPROM/bsp_eeprom.c/.h                        EEPROM reads and writes
-│   ├── Flash/bsp_flash.c/.h                          Internal flash erase and programming
-│   └── MPU/bsp_mpu.c/.h                              Memory attributes and cache policy
-└── Core/
-    ├── Inc/
-    │   ├── main.h                                    Entry point declarations
-    │   └── stm32h7xx_hal_conf.h                      HAL configuration
-    └── Src/
-        ├── main.c                                    Bare-metal initialization and boot entry
-        ├── i2c.c, iwdg.c                             I2C4 and IWDG1
-        ├── gpio.c, tim.c, usart.c                    GPIO, timer and UART setup
-        ├── stm32h7xx_it.c                            Interrupt handlers
-        ├── stm32h7xx_hal_msp.c                       Low-level HAL initialization
-        └── syscalls.c, sysmem.c                      System calls and heap management
-```
-
-#### 1.3 CM4 BootStub
-
-```text
-CM4/
-├── 01_BootStub/boot_stub.c/.h                        Check request and vectors, jump or report an error
-└── Core/
-    ├── Inc/
-    │   ├── main.h                                    Entry point declarations
-    │   └── stm32h7xx_hal_conf.h                      HAL configuration
-    └── Src/
-        ├── main.c                                    BootStub entry point
-        ├── stm32h7xx_it.c                            Interrupt handlers
-        ├── stm32h7xx_hal_msp.c                       Low-level HAL initialization
-        └── syscalls.c, sysmem.c                      System calls and heap management
-```
-
-#### 1.4 Project Configuration, Dependencies and Build Files
-
-```text
-01_Bootloader/
-├── STM32H757XIH6.ioc                                 Dual-core CubeMX configuration
-├── Drivers/                                          CMSIS and HAL
-├── Makefile/
-│   ├── Makefile                                      Build both cores
-│   ├── CM7/
-│   │   ├── Makefile                                  CM7 build rules
-│   │   ├── startup_stm32h757xx_CM7.s                 Reset handler and vector table
-│   │   └── stm32h757xx_flash_CM7.ld                  Bootloader linker script
-│   └── CM4/
-│       ├── Makefile                                  CM4 build rules
-│       ├── startup_stm32h757xx_CM4.s                 Reset handler and vector table
-│       └── stm32h757xx_flash_CM4.ld                  BootStub linker script
-└── .vscode/
-    ├── tasks.json                                    Build tasks
-    └── launch.json                                   Flash and debug settings
-```
-
-### 2. Implementation Steps
-
-#### 2.1 Reserve a fixed entry point for CM4
-
-The [CM4 linker script](Makefile/CM4/stm32h757xx_flash_CM4.ld) confines the BootStub to the first sector of Bank 2. The [CM4 Makefile](Makefile/CM4/Makefile) builds the BootStub with the flash partition manager.
-
-| Region | CM7 base address | CM4 base address | Size per core |
+| Partition | CM7 base address | CM4 base address | Size per core |
 | --- | --- | --- | ---: |
 | Bootloader / BootStub | `0x08000000` | `0x08100000` | 128 KB |
 | App A | `0x08020000` | `0x08120000` | 384 KB |
 | App B | `0x080A0000` | `0x081A0000` | 384 KB |
 
-#### 2.2 Let the CM7 application control when CM4 starts
+In STM32CubeProgrammer, open **Option Bytes**, select `BCM7`, and clear `BCM4`. With `BOOT0=0`, the boot addresses for the two cores point to the Bootloader and BootStub entries in the table.
 
-In STM32CubeProgrammer, open **Option Bytes**, select `BCM7` and clear `BCM4`. For `BOOT0=0`, check that the two boot addresses match the Bootloader and BootStub entries in the table above.
+**CM7 slot selection.** [Bootloader_Run()](CM7/01_APP/01_Bootloader/bootloader.c) reads the EEPROM and checks the trial boot record and the target image's vectors. It logs a warning if CM4 is already enabled. During normal startup, the CM7 application writes the request to SRAM4 before releasing CM4.
 
-[Bootloader_Run()](CM7/01_APP/01_Bootloader/bootloader.c) logs a warning if CM4 boot is already enabled. The CM7 application writes the boot request to SRAM4 before releasing CM4. This lets CM4 skip the STOP wait for an HSEM0 wakeup.
-
-#### 2.3 Validate the request and jump to the application
-
-[CM4 main.c](CM4/Core/Src/main.c) calls [BootStub_Run()](CM4/01_BootStub/boot_stub.c) before HAL initialization.
-
-1. Read and clear the request marker. Check that the target address matches the base of CM4 slot A or B.
-2. Validate the initial stack pointer and reset vector, set VTOR, load MSP and branch to the application.
-3. If validation fails, write the error code to SRAM4 and wait for a reset. The BootStub leaves EEPROM unchanged. The CM7 application manages retries and rollback.
+**CM4 handoff.** [CM4 main.c](CM4/Core/Src/main.c) calls [BootStub_Run()](CM4/01_BootStub/boot_stub.c) before HAL initialization. The BootStub reads and clears the request flag, then validates the slot base address, initial stack pointer, and reset vector. If all checks pass, it sets VTOR, loads MSP, and jumps to the application. Otherwise, it writes an error code to SRAM4 and waits for a reset. The CM7 application manages CM4 retries and rollback.
 
 ## Debugging
 
-Both projects share the RTT control block at `0x38000000`. The BootStub runs without logging. To diagnose startup failures, inspect the request marker at `0x3800F010`, the target address at `0x3800F014` and the BootStub status at `0x3800F024`.
+The Bootloader and Application projects share the RTT control block at `0x38000000`. The BootStub does not initialize logging. To diagnose startup issues, inspect the request flag at `0x3800F010`, the target address at `0x3800F014`, and the execution status at `0x3800F024`.
 
-## Build and On-Board Verification
+## Build and Hardware Verification
 
 Run these commands from the Bootloader project root.
 
@@ -138,13 +52,13 @@ make -C Makefile/CM4
 make -C Makefile/CM7
 ```
 
-Each core's `build/` directory contains its ELF file. In VS Code, select [Flash CM4 + CM7, Debug CM7](.vscode/launch.json) and press F5 to flash both images. This configuration does not build them automatically.
+Each core's ELF file is in its respective `build/` directory. In VS Code, select [Flash CM4 + CM7, Debug CM7](.vscode/launch.json) and press F5 to flash both images. This configuration does not build them automatically.
 
-| Integration test | Result |
+| Integration test on v0.8.6 | Result |
 | --- | --- |
-| CM7 Bootloader and CM4 BootStub each start their respective A and B images | ✅ Passed |
-| After two consecutive unconfirmed trials, the next boot returns to the confirmed slot | ✅ Passed |
-| After power loss during a trial, startup retries if attempts remain | ✅ Passed |
+| The CM7 Bootloader and CM4 BootStub each start the application in their selected A/B slot. | ✅ Passed |
+| After two consecutive unconfirmed trial boots, the next boot restores the confirmed slot. | ✅ Passed |
+| After a power interruption during a trial boot, the system retries if attempts remain. | ✅ Passed |
 
 ## License
 

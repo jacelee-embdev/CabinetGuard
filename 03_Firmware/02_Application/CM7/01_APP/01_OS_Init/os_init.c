@@ -7,7 +7,7 @@
  * @par dependencies
  * - os_init.h, stddef.h
  * - FreeRTOS.h, task.h, cmsis_os2.h
- * - main.h, watchdog_task.h, test_task.h (test builds only)
+ * - main.h, watchdog_task.h, network_task.h, test_task.h (test only)
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -15,11 +15,11 @@
  *
  * Processing flow:
  *
- * Create the watchdog once after CubeMX has created the default task.
+ * Create the watchdog and network tasks after the CubeMX default task.
  * Add the optional RTT task in local test builds. Abort startup if a
  * configured task cannot be created.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.7 2026-12-29
  *
  * @note 1 tab == 4 spaces! Stack depth is measured in StackType_t elements.
  *
@@ -37,6 +37,7 @@
 
 #include "main.h"                 /* CubeMX error handler                     */
 #include "watchdog_task.h"        /* Business tasks                           */
+#include "network_task.h"
 #if TEST_TASK_ENABLE
 #include "test_task.h"
 #endif  /* TEST_TASK_ENABLE */
@@ -48,6 +49,11 @@
 #define OS_WDG_STACK_WORDS (512U)  /* Includes the EEPROM confirmation path.  */
 #define OS_WDG_PRIORITY    ((UBaseType_t)osPriorityRealtime)
 
+#define OS_NET_STACK_WORDS (768U)  /* SPI, ioLibrary and network logging.    */
+#define OS_NET_PRIORITY    ((UBaseType_t)osPriorityNormal)
+
+_Static_assert(OS_NET_PRIORITY < OS_WDG_PRIORITY,
+               "The network task must not preempt the watchdog");
 _Static_assert(OS_WDG_PRIORITY < configMAX_PRIORITIES,
                "Watchdog priority exceeds the FreeRTOS configuration");
 
@@ -64,6 +70,7 @@ _Static_assert(OS_TEST_PRIORITY < OS_WDG_PRIORITY,
 /**************************** Variable Definitions ****************************/
 
 static TaskHandle_t sg_p_watchdog = NULL;
+static TaskHandle_t sg_p_network  = NULL;
 #if TEST_TASK_ENABLE
 static TaskHandle_t sg_p_test = NULL;
 #endif  /* TEST_TASK_ENABLE */
@@ -94,6 +101,24 @@ void OS_Init(void)
                                           OS_WDG_PRIORITY,
                                           &sg_p_watchdog);
     if (pdPASS != result)
+    {
+        Error_Handler();
+    }
+
+#if TEST_TASK_ENABLE
+    if (!Network_InitQueue())
+    {
+        Error_Handler();
+    }
+#endif  /* TEST_TASK_ENABLE */
+
+    const BaseType_t net_result = xTaskCreate(Network_TaskEntry,
+                                              "network",
+                                              OS_NET_STACK_WORDS,
+                                              NULL,
+                                              OS_NET_PRIORITY,
+                                              &sg_p_network);
+    if (pdPASS != net_result)
     {
         Error_Handler();
     }

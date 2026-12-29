@@ -50,6 +50,11 @@ BUILD_DIR = build_$(APP_SLOT)
 ######################################
 # C sources
 C_SOURCES =  \
+../../CM7/03_Middlewares_User/WIZnet/w5500.c \
+../../CM7/03_Middlewares_User/WIZnet/wizchip_conf.c \
+../../CM7/03_Middlewares_User/WIZnet/socket.c \
+../../CM7/04_BSP/W5500/bsp_w5500.c \
+../../CM7/04_BSP/W5500/bsp_w5500_tcp.c \
 ../../CM7/Core/Src/main.c \
 ../../CM7/04_BSP/MPU/bsp_mpu.c \
 ../../CM7/04_BSP/Flash/bsp_flash.c \
@@ -59,6 +64,7 @@ C_SOURCES =  \
 ../../CM7/01_APP/02_Watchdog_Task/watchdog_task.c \
 ../../CM7/01_APP/04_Firmware_Writer/firmware_writer.c \
 ../../CM7/01_APP/05_CM4_Boot_Mgr/cm4_boot_mgr.c \
+../../CM7/01_APP/06_Network_Task/network_task.c \
 ../../Common/03_Middlewares_User/00_Port/Debug/debug.c \
 ../../Common/01_APP/02_FlashPartitionMgr/flash_partition_mgr.c \
 ../../Common/01_APP/03_CM4BootIPC/cm4_boot_ipc.c \
@@ -115,7 +121,10 @@ C_SOURCES =  \
 ../../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c \
 ../../CM7/Core/Src/i2c.c \
 ../../CM7/Core/Src/iwdg.c \
-../../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_iwdg.c
+../../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_iwdg.c \
+../../CM7/Core/Src/spi.c \
+../../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_spi.c \
+../../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_spi_ex.c
 
 # ASM sources
 ASM_SOURCES =  \
@@ -167,6 +176,8 @@ AS_DEFS =
 
 # C defines
 C_DEFS =  \
+-D_WIZCHIP_=W5500 \
+-DWIZCHIP_WAIT_LIMIT=1024UL \
 -DCORE_CM7 \
 -DAPP_SLOT_$(APP_SLOT) \
 -DEEPROM_RTOS_ENABLE=1 \
@@ -180,6 +191,9 @@ AS_INCLUDES =
 
 # C includes
 C_INCLUDES =  \
+-I../../CM7/03_Middlewares_User/WIZnet \
+-I../../CM7/04_BSP/W5500 \
+-I../../CM7/02_System/Config \
 -I../../CM7/Core/Inc \
 -I../../CM7/04_BSP/MPU \
 -I../../CM7/04_BSP/Flash \
@@ -189,6 +203,7 @@ C_INCLUDES =  \
 -I../../CM7/01_APP/02_Watchdog_Task \
 -I../../CM7/01_APP/04_Firmware_Writer \
 -I../../CM7/01_APP/05_CM4_Boot_Mgr \
+-I../../CM7/01_APP/06_Network_Task \
 -I../../../01_Bootloader/CM4/01_BootStub \
 -I../../Common/03_Middlewares_User/00_Port/Debug \
 -I../../Common/01_APP/02_FlashPartitionMgr \

@@ -9,14 +9,13 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Declare the optional CM7 local upgrade test task.
+ * @brief Declare the optional CM7 W5500 test task.
  *
  * Processing flow:
  *
- * Create one instance from OS_Init in test builds. Both application
- * slots must already contain locally programmed firmware.
+ * Forward commands from RTT terminal zero to the network task queue.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.7 2026-12-29
  *
  * @note 1 tab == 4 spaces! Exclude this task from production builds.
  *
@@ -38,9 +37,7 @@ extern "C" {
  *
  * @return None. The task runs until reset.
  *
- * @note Terminate each command with CR or LF. Type "status" to inspect
- *       the running slot, "upgrade B <bytes> 0x<crc32> <version>" to test
- *       the other slot, or "fail" during a trial to stop feeding IWDG1.
+ * @note End "w5500", "net", "tcp", "tcp open" or "tcp close" with CR or LF.
  */
 void Test_TaskEntry(void *p_argument);
 
