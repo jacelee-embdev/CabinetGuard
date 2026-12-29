@@ -4,104 +4,26 @@
 
 # STM32H757XIH6 Bootloader · CM7 分区引导与 CM4 BootStub
 
-[机柜卫士](../../README_zh.md)复位后，CM7 Bootloader 先选择并引导 CM7 应用。随后由 [CM7 Application](../02_Application/README_zh.md) 选择 CM4 分区，启动 CM4 BootStub 并等待应用应答。
+[机柜卫士](../../README_zh.md)复位后，CM7 Bootloader 选择并引导 CM7 应用。[CM7 Application](../02_Application/README_zh.md) 选择 CM4 分区，释放 CM4 并等待启动应答。
 
 ## 本次关键变更与实现步骤
 
-相较 V0.8.5（`009-bootloader-ota`），本次为 CM4 增加固定引导入口，支持按 CM7 应用指定的地址跳转到 App A 或 App B。
+本次沿用 v0.8.6 的双核引导方案。本工程没有新增文件或 API。W5500 初始化、TCP 收发与重连均由 CM7 应用负责。
 
-### 1. 工程架构与核心文件
+### 工程结构
 
-#### 1.1 公共启动代码
+| 目录 | 核心文件与职责 |
+| --- | --- |
+| `Common/Src/` | 双核系统初始化与向量表配置 |
+| `CM7/01_APP/` | `bootloader.c/.h` 选择并跳转至 CM7 应用。`eeprom_partition_mgr.c/.h` 维护启动记录双副本和试启动计数，`flash_partition_mgr.c/.h` 供两核查询分区、检查向量 |
+| `CM7/02_System/Config/` | `boot_config.h`、`eeprom_layout.h`、`flash_layout.h` 定义交接标记和存储布局 |
+| `CM7/03_Middlewares_User/` | CRC、EasyLogger、SEGGER RTT 与 SystemView |
+| `CM7/04_BSP/` | EEPROM、内部 Flash、MPU 与缓存配置 |
+| `CM4/01_BootStub/` | `boot_stub.c/.h` 校验 CM7 应用发来的请求，跳转到指定 CM4 分区 |
+| `CM7/Core/`、`CM4/Core/`、`Drivers/` | 两核入口、外设初始化、中断和 HAL |
+| `Makefile/`、`.vscode/` | 两核启动文件、链接脚本、构建与调试配置 |
 
-```text
-Common/
-└── Src/
-    └── system_stm32h7xx_dualcore_boot_cm4_cm7.c      双核系统初始化
-```
-
-#### 1.2 CM7 引导模块
-
-```text
-CM7/
-├── 01_APP/
-│   ├── 01_Bootloader/bootloader.c/.h                 CM7 选区、清理与跳转
-│   ├── 02_EEPROMPartitionMgr/
-│   │   └── eeprom_partition_mgr.c/.h                 启动记录双副本与试启动计数
-│   └── 03_FlashPartitionMgr/
-│       └── flash_partition_mgr.c/.h                  双核共用的分区查询与向量检查
-├── 02_System/Config/
-│   ├── boot_config.h                                 引导交接标记
-│   ├── eeprom_layout.h                               EEPROM 地址与容量
-│   └── flash_layout.h                                双核 Flash 分区
-├── 03_Middlewares_User/
-│   ├── 00_Port/
-│   │   ├── Debug/
-│   │   │   ├── debug.c/.h                            调试输出与 RTT 初始化
-│   │   │   └── debug_config.h                        调试配置
-│   │   ├── ElogInit/elog_init.c/.h                   日志初始化
-│   │   └── SystemView/system_view.c/.h               系统追踪适配
-│   ├── CRC/crc.c/.h                                  CRC16 与 CRC32
-│   ├── EasyLogger/                                   日志库
-│   ├── SEGGER_RTT/                                   调试通道
-│   └── SystemView/                                   追踪库
-├── 04_BSP/
-│   ├── EEPROM/bsp_eeprom.c/.h                        EEPROM 读写
-│   ├── Flash/bsp_flash.c/.h                          内部 Flash 擦写
-│   └── MPU/bsp_mpu.c/.h                              内存属性与缓存策略
-└── Core/
-    ├── Inc/
-    │   ├── main.h                                    入口声明
-    │   └── stm32h7xx_hal_conf.h                      HAL 配置
-    └── Src/
-        ├── main.c                                    裸机初始化与引导入口
-        ├── i2c.c、iwdg.c                             I2C4 与 IWDG1
-        ├── gpio.c、tim.c、usart.c                    引脚、定时器与串口
-        ├── stm32h7xx_it.c                            中断处理
-        ├── stm32h7xx_hal_msp.c                       HAL 底层初始化
-        └── syscalls.c、sysmem.c                      系统调用与堆管理
-```
-
-#### 1.3 CM4 引导模块
-
-```text
-CM4/
-├── 01_BootStub/boot_stub.c/.h                        校验请求与向量，跳转或报错
-└── Core/
-    ├── Inc/
-    │   ├── main.h                                    入口声明
-    │   └── stm32h7xx_hal_conf.h                      HAL 配置
-    └── Src/
-        ├── main.c                                    进入 BootStub
-        ├── stm32h7xx_it.c                            中断处理
-        ├── stm32h7xx_hal_msp.c                       HAL 底层初始化
-        └── syscalls.c、sysmem.c                      系统调用与堆管理
-```
-
-#### 1.4 工程配置、依赖与构建
-
-```text
-01_Bootloader/
-├── STM32H757XIH6.ioc                                 CubeMX 双核配置
-├── Drivers/                                          CMSIS 与 HAL
-├── Makefile/
-│   ├── Makefile                                      双核构建入口
-│   ├── CM7/
-│   │   ├── Makefile                                  CM7 构建规则
-│   │   ├── startup_stm32h757xx_CM7.s                 复位入口与向量表
-│   │   └── stm32h757xx_flash_CM7.ld                  Bootloader 链接
-│   └── CM4/
-│       ├── Makefile                                  CM4 构建规则
-│       ├── startup_stm32h757xx_CM4.s                 复位入口与向量表
-│       └── stm32h757xx_flash_CM4.ld                  BootStub 链接
-└── .vscode/
-    ├── tasks.json                                    构建任务
-    └── launch.json                                   烧录与调试配置
-```
-
-### 2. 具体实现步骤
-
-#### 2.1 固定 CM4 引导入口
+## 启动入口与分区
 
 [CM4 链接脚本](Makefile/CM4/stm32h757xx_flash_CM4.ld) 将 BootStub 限制在 Bank 2 的首个扇区。[CM4 Makefile](Makefile/CM4/Makefile) 同时编译 BootStub 和 Flash 分区管理模块。
 
@@ -111,19 +33,11 @@ CM4/
 | App A | `0x08020000` | `0x08120000` | 384 KB |
 | App B | `0x080A0000` | `0x081A0000` | 384 KB |
 
-#### 2.2 由 CM7 应用控制 CM4 启动时机
-
 在 STM32CubeProgrammer 的 Option Bytes 中勾选 `BCM7`，取消勾选 `BCM4`。当 `BOOT0=0` 时，两核启动地址分别指向上表的引导入口。
 
-[Bootloader_Run()](CM7/01_APP/01_Bootloader/bootloader.c) 检测到 CM4 已使能时输出警告。CM7 应用写好 SRAM4 启动请求后才释放 CM4，CM4 无需再进入 STOP 等待 HSEM0 唤醒。
+**CM7 选区。** [Bootloader_Run()](CM7/01_APP/01_Bootloader/bootloader.c) 读取 EEPROM，检查试启动记录和目标向量。若 CM4 已使能，日志会给出警告。正常情况下，CM7 应用写好 SRAM4 请求后才释放 CM4。
 
-#### 2.3 校验请求并跳转
-
-[CM4 main.c](CM4/Core/Src/main.c) 在 HAL 初始化前调用 [BootStub_Run()](CM4/01_BootStub/boot_stub.c)。
-
-1. 读取并清除请求标记，检查目标地址是否为 CM4 的 A 或 B 区起点。
-2. 校验初始栈指针和复位入口，设置 VTOR、装载 MSP，跳转至应用。
-3. 若检查失败，将错误码写入 SRAM4 并等待复位。BootStub 不修改 EEPROM，重试和回滚由 CM7 应用管理。
+**CM4 跳转。** [CM4 main.c](CM4/Core/Src/main.c) 在 HAL 初始化前调用 [BootStub_Run()](CM4/01_BootStub/boot_stub.c)。BootStub 读取并清除请求标记，检查分区起点、初始栈指针和复位入口。校验通过后设置 VTOR、装载 MSP 并跳转。失败时将错误码写入 SRAM4 并等待复位。CM4 重试和回滚由 CM7 应用管理。
 
 ## 调试提示
 
@@ -140,7 +54,7 @@ make -C Makefile/CM7
 
 两份 ELF 分别位于各核的 `build/`。在 VS Code 选择 [Flash CM4 + CM7, Debug CM7](.vscode/launch.json) 后按 F5 烧录。该配置不会自动构建。
 
-| 联合验证项目 | 结果 |
+| v0.8.6 联合验证项目 | 结果 |
 | --- | --- |
 | CM7 引导及 CM4 BootStub 跳转至各自 A/B 区 | ✅ 通过 |
 | 连续两次试启动未确认，下次启动回滚到已确认分区 | ✅ 通过 |

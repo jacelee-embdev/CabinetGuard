@@ -4,174 +4,87 @@
 
 # STM32H757XIH6 Application · Dual-Core A/B Updates and Boot Confirmation
 
-The CM7 and CM4 cores in [CabinetGuard](../../README.md) each run FreeRTOS. Each core has its own A/B slot selection. Switching either core to a new slot resets the entire board. CM7 maintains the EEPROM boot records and manages IWDG1.
+The CM7 and CM4 cores in [CabinetGuard](../../README.md) each run FreeRTOS. CM7 manages startup for both cores and handles Ethernet communication. CM4 uses shared RAM to acknowledge startup and report its heartbeat.
 
 ## Key Changes and Implementation Steps
 
-V0.8.5 (`009-bootloader-ota`) supported local updates for CM7. This revision extends local updates to CM4 and adds a startup acknowledgment and a periodic heartbeat between the two cores.
+The CM7 application builds on v0.8.6 by adding a W5500 driver and a TCP client. The board initiates a connection to the PC and echoes the data it receives. Over-the-air (OTA) firmware updates are not yet implemented.
 
-### 1. Project Layout and Core Files
+### Project Structure
 
-#### 1.1 Shared Modules
+| Directory | Responsibilities |
+| --- | --- |
+| `Common/` | Flash and EEPROM layouts, inter-core communication, CRC, logging, and tracing |
+| `CM7/01_APP/` | Task creation, CM4 startup, firmware confirmation, watchdog servicing, networking, and RTT diagnostics |
+| `CM7/02_System/` | Network settings |
+| `CM7/03_Middlewares_User/` | WIZnet ioLibrary |
+| `CM7/04_BSP/` | EEPROM, Flash, MPU, watchdog, and W5500 drivers |
+| `CM4/01_APP/` | Heartbeat task creation and shared counter updates |
+| `Core/` on each core, `Drivers/`, `Middlewares/` | Startup, peripherals, HAL, and FreeRTOS |
+| `Makefile/`, `.vscode/` | Linker scripts, builds, and debugging for both cores and their A/B slots |
 
-```text
-Common/
-├── 01_APP/
-│   ├── 01_EEPROMPartitionMgr/
-│   │   └── eeprom_partition_mgr.c/.h                 Boot records and trial management
-│   ├── 02_FlashPartitionMgr/
-│   │   └── flash_partition_mgr.c/.h                  Slot lookup and vector validation
-│   ├── 03_CM4BootIPC/cm4_boot_ipc.c/.h               Boot requests and acknowledgments
-│   └── 04_CM4HeartbeatIPC/
-│       └── cm4_heartbeat_ipc.c/.h                    Shared heartbeat counter
-├── 02_System/Config/
-│   ├── eeprom_layout.h                               EEPROM region addresses and sizes
-│   └── flash_layout.h                                Flash layout for both cores
-├── 03_Middlewares_User/
-│   ├── 00_Port/
-│   │   ├── Debug/
-│   │   │   └── debug.c/.h                            Debug output and RTT initialization
-│   │   ├── ElogInit/elog_init.c/.h                   Logger initialization
-│   │   └── SystemView/system_view.c/.h               SystemView integration
-│   ├── CRC/crc.c/.h                                  CRC16 and CRC32
-│   ├── EasyLogger/                                   Logging library
-│   ├── SEGGER_RTT/                                   RTT debug channel
-│   └── SystemView/                                   Tracing library
-├── 04_BSP/                                           Reserved
-└── Src/
-    └── system_stm32h7xx_dualcore_boot_cm4_cm7.c      Vector table relocation
+### New Files and Public APIs
+
+The network task has exclusive access to the W5500 and socket 0. The only role of `test_task.c` is to forward RTT requests.
+
+**Network task and configuration**
+
+| Files | Public API and purpose |
+| --- | --- |
+| [network_task.c/.h](CM7/01_APP/06_Network_Task/network_task.h) | `OS_Init()` creates the task. Its entry point, `Network_TaskEntry()`, initializes the chip, waits for the link, connects to the server, exchanges data, and handles retries. `network_state_t` defines the task states. |
+| Test interfaces in `network_task.h` | `Network_InitQueue()` creates the queue and returns 1 on success. `Network_Post(command)` submits a `network_command_t` without blocking. It returns 1 if the request was queued or 0 on failure. |
+| `network_config.h` | Defines configuration macros only. `NETWORK_IP`, `NETWORK_MAC`, `NETWORK_MASK`, and `NETWORK_GATEWAY` configure the board. `NETWORK_HOST` and `NETWORK_TCP_PORT` identify the server. `NETWORK_RETRY_MS` defaults to 3000 ms. |
+
+**[bsp_w5500.c/.h](CM7/04_BSP/W5500/bsp_w5500.h) · Chip and link management**
+
+| API | Purpose |
+| --- | --- |
+| `W5500_Init(&version)` | Resets the chip, registers SPI callbacks, checks the chip ID, and allocates socket buffers. The reset drops existing connections. |
+| `W5500_ReadVersion(&version)` | Checks whether `VERSIONR` reads `0x04` without resetting the chip. |
+| `W5500_ConfigureNetwork()` | Applies and verifies static network settings and enables ping replies. Configuration can succeed with the cable unplugged. |
+| `W5500_ReadNetwork(&info)` | Fills a `w5500_network_t` structure with the MAC address, IP address, subnet mask, gateway, and link state. |
+| `W5500_ReadLink(&up)` | Reads the PHY link state. On success, `up=1` means the link is up and `0` means it is down. |
+| `W5500_BeginIO()`, `W5500_IOStatus()` | Internal BSP helpers. The first checks the calling context and clears the previous result. The second reports the first SPI error in the current operation. |
+
+**[bsp_w5500_tcp.c/.h](CM7/04_BSP/W5500/bsp_w5500_tcp.h) · Nonblocking TCP client**
+
+| API | Purpose |
+| --- | --- |
+| `W5500TCP_Connect()` | Starts a connection to the configured server. |
+| `W5500TCP_Poll()` | Checks the link, handshake, send completion, and timeouts. Continue polling even when the connection is idle. |
+| `W5500TCP_Send(data, length)` | Returns the number of bytes accepted for transmission. Retry any unsent bytes. A successful call does not guarantee delivery to the peer. |
+| `W5500TCP_Receive(data, capacity)` | Returns the number of bytes read into the buffer. |
+| `W5500TCP_Close()` | Closes the socket and discards pending data. The network task decides when to reconnect. |
+
+Send and receive calls return a positive byte count or 0 if no bytes were transferred. The other BSP calls return a `w5500_status_t` value. A return value of 0 means success. For connect and poll, 1 means the handshake is still in progress. Negative values indicate an error or a connection closed by the peer.
+
+**WIZnet and STM32 drivers**
+
+| New files | Purpose |
+| --- | --- |
+| [wizchip_conf.c/.h](CM7/03_Middlewares_User/WIZnet/wizchip_conf.h) | `reg_wizchip_*_cbfunc()` functions register callbacks. `wizchip_init()` allocates buffers. `ctlwizchip()` and `ctlnetwork()` provide access to chip and network settings. |
+| [w5500.c/.h](CM7/03_Middlewares_User/WIZnet/w5500.h) | `getVERSIONR()`, `getSn_SR()`, and `getSn_IR()` read the chip ID, socket state, and interrupt flags, respectively. |
+| [socket.c/.h](CM7/03_Middlewares_User/WIZnet/socket.h) | `socket()`, `connect()`, `send()`, `recv()`, and `close()` manage hardware sockets and transfer data. |
+| [spi.c/.h](CM7/Core/Inc/spi.h) | CubeMX generates `MX_SPI1_Init()` and the `hspi1` handle. The project includes ST's `stm32h7xx_hal_spi.c/.h`, `stm32h7xx_hal_spi_ex.c/.h`, and `stm32h7xx_ll_spi.h`. |
+
+## Build and Verification
+
+From the Application directory, run [Build All](.vscode/tasks.json) to build all four images. To build only CM7 slot B, run the following command.
+
+```bash
+make -C Makefile/CM7 APP_SLOT=B
 ```
 
-#### 1.2 CM7 Application
-
-```text
-CM7/
-├── 01_APP/
-│   ├── 01_OS_Init/os_init.c/.h                       Application task creation
-│   ├── 02_Watchdog_Task/watchdog_task.c/.h           Core health checks and boot confirmation
-│   ├── 03_Test_Task/test_task.c/.h                   RTT commands and fault injection
-│   ├── 04_Firmware_Writer/firmware_writer.c/.h       Chunked writes and CRC validation
-│   └── 05_CM4_Boot_Mgr/cm4_boot_mgr.c/.h             CM4 slot selection, confirmation and rollback
-├── 02_System/                                        Reserved
-├── 03_Middlewares_User/                              Reserved
-├── 04_BSP/
-│   ├── EEPROM/bsp_eeprom.c/.h                        Mutex-protected EEPROM access
-│   ├── Flash/bsp_flash.c/.h                          Internal flash erase and programming
-│   ├── MPU/bsp_mpu.c/.h                              Memory attributes and cache policy
-│   └── Watchdog/bsp_watchdog.c/.h                    Heartbeats, watchdog refresh and reset cause
-└── Core/
-    ├── Inc/
-    │   ├── main.h                                    Entry point declarations
-    │   ├── stm32h7xx_hal_conf.h                      HAL configuration
-    │   └── FreeRTOSConfig.h                          Kernel and scheduler settings
-    └── Src/
-        ├── main.c                                    Peripheral initialization and CM4 startup
-        ├── freertos.c                                Task creation and default task heartbeat
-        ├── i2c.c, iwdg.c                             I2C4 and IWDG1
-        ├── gpio.c, tim.c, usart.c                    GPIO, timer and UART setup
-        ├── stm32h7xx_it.c                            Interrupt handlers
-        ├── stm32h7xx_hal_msp.c                       Low-level HAL initialization
-        ├── stm32h7xx_hal_timebase_tim.c              HAL time base
-        └── syscalls.c, sysmem.c                      System calls and heap management
-```
-
-#### 1.3 CM4 Application
-
-```text
-CM4/
-├── 01_APP/
-│   ├── 01_OS_Init/os_init.c/.h                       Heartbeat task creation
-│   └── 02_Heartbeat_Task/heartbeat_task.c/.h         Periodic heartbeat updates
-├── 02_System/                                        Reserved
-├── 03_Middlewares_User/                              Reserved
-├── 04_BSP/                                           Reserved
-└── Core/
-    ├── Inc/
-    │   ├── main.h                                    Entry point declarations
-    │   ├── stm32h7xx_hal_conf.h                      HAL configuration
-    │   └── FreeRTOSConfig.h                          Kernel and scheduler settings
-    └── Src/
-        ├── main.c                                    Enable interrupts and start the application
-        ├── freertos.c                                Task creation and startup acknowledgment
-        ├── stm32h7xx_it.c                            Interrupt handlers
-        ├── stm32h7xx_hal_msp.c                       Low-level HAL initialization
-        ├── stm32h7xx_hal_timebase_tim.c              HAL time base
-        └── syscalls.c, sysmem.c                      System calls and heap management
-```
-
-#### 1.4 Project Configuration, Dependencies and Build Files
-
-```text
-02_Application/
-├── STM32H757XIH6.ioc                                 Dual-core CubeMX configuration
-├── Drivers/                                          CMSIS and HAL
-├── Middlewares/Third_Party/FreeRTOS/                 FreeRTOS kernel and CMSIS-RTOS adapter
-├── Makefile/
-│   ├── Makefile                                      Build both cores
-│   ├── CM7/
-│   │   ├── Makefile                                  CM7 build rules
-│   │   ├── startup_stm32h757xx_CM7.s                 Reset handler and vector table
-│   │   ├── stm32h757xx_flash_CM7_slot_APP_A.ld       Slot A linker script
-│   │   └── stm32h757xx_flash_CM7_slot_APP_B.ld       Slot B linker script
-│   └── CM4/
-│       ├── Makefile                                  CM4 build rules
-│       ├── startup_stm32h757xx_CM4.s                 Reset handler and vector table
-│       ├── stm32h757xx_flash_CM4_slot_APP_A.ld       Slot A linker script
-│       └── stm32h757xx_flash_CM4_slot_APP_B.ld       Slot B linker script
-└── .vscode/
-    ├── tasks.json                                    Build tasks
-    └── launch.json                                   Flash and debug settings
-```
-
-### 2. Implementation Steps
-
-#### 2.1 Build four independent images
-
-Two new linker scripts define the CM4 slots. For each core, `APP_SLOT` selects the slot at build time and `SystemInit()` sets VTOR to the corresponding base address.
-
-| Core | App A | App B |
+| Core | `build_A/` | `build_B/` |
 | --- | --- | --- |
 | CM7 | `0x08020000` | `0x080A0000` |
 | CM4 | `0x08120000` | `0x081A0000` |
 
-#### 2.2 Start CM4 and confirm its trial image
+Flash each BIN file at the address listed in the [partition table](../01_Bootloader/README.md). The current F5 configuration still points to an older ELF file. Both cores still report `v0.8.6` at startup.
 
-1. CM7 selects the CM4 slot from the EEPROM boot record, writes the target address to non-cacheable SRAM4, clears the heartbeat counter and releases CM4.
-2. When the [BootStub](../01_Bootloader/README.md) transfers control, the CM4 application prints its version, slot and vector table address. It starts FreeRTOS directly, skipping the STOP wait for HSEM0.
-3. The CM4 default task sends a single `Alive` acknowledgment. CM7 confirms the CM4 trial image if the acknowledgment arrives within 10 seconds and the reported slot matches the request. CM7 confirms its own image after 50 seconds of stable operation.
+Both CM7 slots built successfully. Hardware tests confirmed ping replies, TCP echo, and automatic reconnection after a cable disconnect and reconnect or a server restart. After the RTT command set was simplified, the firmware was rebuilt and tested in simulation.
 
-#### 2.3 Monitor both cores at runtime
-
-The CM4 heartbeat task updates a shared counter every 2 seconds. CM7 checks it every 2 seconds. If the counter stays unchanged for more than 8 seconds, CM7 stops refreshing IWDG1. The watchdog resets the board, and both cores restart from their confirmed slots.
-
-#### 2.4 Request an update over RTT
-
-First flash the target image to the inactive slot. CM7 checks the image length, startup vectors and CRC32. If all checks pass, it records the pending trial in EEPROM and resets the system.
-
-| Command | Purpose |
-| --- | --- |
-| `status` | Show the slots and remaining trial counts for both cores |
-| `upgrade` / `upgrade_cm4` | Request a CM7 or CM4 update, respectively. Both commands take `<slot> <bytes> <0xCRC32> <version>` |
-| `fail` | Simulate a hang during an unconfirmed CM7 trial only |
-
-## Build and On-Board Verification
-
-Open the Application project root in VS Code and run [Build All](.vscode/tasks.json). Each core's `build_A/` and `build_B/` directories contain its two BIN files. Flash each of the four images at the address listed above. The current F5 configuration still points to the old build paths.
-
-To build just the slot B images and generate the CM7 RTT command, run the following from the Application project root.
-
-```bash
-make -C Makefile/CM4 APP_SLOT=B
-make -C Makefile/CM7 APP_SLOT=B upgrade-command
-```
-
-| On-board tests for both cores | Result |
-| --- | --- |
-| Switch between A and B in both directions and reject CRC mismatches and invalid vectors | ✅ Passed |
-| Roll back after two hangs before confirmation and reset without rollback after confirmation | ✅ Passed |
-| Keep the original slot after power loss with a partial image and retry after power loss during a trial | ✅ Passed |
-
-We used J-Link to simulate a partial transfer and restored the complete image by flashing it again. Network OTA updates and resumable transfers are not yet implemented. Power loss during an individual flash or EEPROM write remains untested.
+A timeout occurred while CM7 was waiting for the CM4 startup acknowledgment. The cause is still unknown.
 
 ## License
 
