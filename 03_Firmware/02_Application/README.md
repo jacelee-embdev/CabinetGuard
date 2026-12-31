@@ -4,87 +4,43 @@
 
 # STM32H757XIH6 Application · Dual-Core A/B Updates and Boot Confirmation
 
-The CM7 and CM4 cores in [CabinetGuard](../../README.md) each run FreeRTOS. CM7 manages startup for both cores and handles Ethernet communication. CM4 uses shared RAM to acknowledge startup and report its heartbeat.
+The CM7 and CM4 cores in [CabinetGuard](../../README.md) each run FreeRTOS. CM7 handles Ethernet, firmware updates, and startup for both cores. CM4 reports its running slot and publishes a heartbeat through shared memory. Network OTA updates target CM7 only.
 
 ## Key Changes and Implementation Steps
 
-The CM7 application builds on v0.8.6 by adding a W5500 driver and a TCP client. The board initiates a connection to the PC and echoes the data it receives. Over-the-air (OTA) firmware updates are not yet implemented.
+CM7 now uses the existing W5500 TCP connection for SOIP v2.0 firmware updates in place of the echo test.
 
-### Project Structure
+1. **Configure the protocol.** [ota_config.h](CM7/02_System/Config/ota_config.h) defines packet sizes and timeouts. The [protocol module](CM7/01_APP/07_OTA/ota_protocol.c) builds and parses frames and checks each frame's CRC16.
+2. **Create the OTA task.** [OS_Init()](CM7/01_APP/01_OS_Init/os_init.c) initializes the static queues and creates a dedicated [OTA task](CM7/01_APP/07_OTA/ota_task.c).
+3. **Exchange data through two queues.** The [network task](CM7/01_APP/06_Network_Task/network_task.c) has exclusive access to the W5500. It posts incoming data with `OTA_PostRx()` and retrieves replies with `OTA_TakeTx()`.
+4. **Manage the session.** The [OTA state machine](CM7/01_APP/07_OTA/ota_manager.c) reports the target slot on `GET_INFO` and issues a token on `BEGIN_SESSION`. It rejects new sessions during a trial boot.
+5. **Erase and program the inactive slot.** The [firmware writer](CM7/01_APP/04_Firmware_Writer/firmware_writer.c) erases the slot on `ERASE`. `START_TRANSFER` supplies the image length and CRC32. Each `DATA` packet carries up to 512 bytes. The writer holds the first 32 bytes of the image in RAM.
+6. **Verify, commit, and reset.** `END_TRANSFER` checks the received length. Once `VERIFY` confirms the image CRC32, the device writes the first 32 bytes to Flash, checks the vectors, and records the pending trial in EEPROM. The device resets as soon as the reply has been sent or after a 5-second timeout.
+7. **Test on hardware.** The [acceptance script](../../04_Tools/OTA/cm7_acceptance.py) checks automatic reset, trial boot, and confirmation for both A → B and B → A updates.
 
-| Directory | Responsibilities |
-| --- | --- |
-| `Common/` | Flash and EEPROM layouts, inter-core communication, CRC, logging, and tracing |
-| `CM7/01_APP/` | Task creation, CM4 startup, firmware confirmation, watchdog servicing, networking, and RTT diagnostics |
-| `CM7/02_System/` | Network settings |
-| `CM7/03_Middlewares_User/` | WIZnet ioLibrary |
-| `CM7/04_BSP/` | EEPROM, Flash, MPU, watchdog, and W5500 drivers |
-| `CM4/01_APP/` | Heartbeat task creation and shared counter updates |
-| `Core/` on each core, `Drivers/`, `Middlewares/` | Startup, peripherals, HAL, and FreeRTOS |
-| `Makefile/`, `.vscode/` | Linker scripts, builds, and debugging for both cores and their A/B slots |
+## Build the CM7 Firmware
 
-### New Files and Public APIs
+Check the board and host network settings in [network_config.h](CM7/02_System/Config/network_config.h). Run these commands from `03_Firmware/02_Application` to build an image for each slot.
 
-The network task has exclusive access to the W5500 and socket 0. The only role of `test_task.c` is to forward RTT requests.
-
-**Network task and configuration**
-
-| Files | Public API and purpose |
-| --- | --- |
-| [network_task.c/.h](CM7/01_APP/06_Network_Task/network_task.h) | `OS_Init()` creates the task. Its entry point, `Network_TaskEntry()`, initializes the chip, waits for the link, connects to the server, exchanges data, and handles retries. `network_state_t` defines the task states. |
-| Test interfaces in `network_task.h` | `Network_InitQueue()` creates the queue and returns 1 on success. `Network_Post(command)` submits a `network_command_t` without blocking. It returns 1 if the request was queued or 0 on failure. |
-| `network_config.h` | Defines configuration macros only. `NETWORK_IP`, `NETWORK_MAC`, `NETWORK_MASK`, and `NETWORK_GATEWAY` configure the board. `NETWORK_HOST` and `NETWORK_TCP_PORT` identify the server. `NETWORK_RETRY_MS` defaults to 3000 ms. |
-
-**[bsp_w5500.c/.h](CM7/04_BSP/W5500/bsp_w5500.h) · Chip and link management**
-
-| API | Purpose |
-| --- | --- |
-| `W5500_Init(&version)` | Resets the chip, registers SPI callbacks, checks the chip ID, and allocates socket buffers. The reset drops existing connections. |
-| `W5500_ReadVersion(&version)` | Checks whether `VERSIONR` reads `0x04` without resetting the chip. |
-| `W5500_ConfigureNetwork()` | Applies and verifies static network settings and enables ping replies. Configuration can succeed with the cable unplugged. |
-| `W5500_ReadNetwork(&info)` | Fills a `w5500_network_t` structure with the MAC address, IP address, subnet mask, gateway, and link state. |
-| `W5500_ReadLink(&up)` | Reads the PHY link state. On success, `up=1` means the link is up and `0` means it is down. |
-| `W5500_BeginIO()`, `W5500_IOStatus()` | Internal BSP helpers. The first checks the calling context and clears the previous result. The second reports the first SPI error in the current operation. |
-
-**[bsp_w5500_tcp.c/.h](CM7/04_BSP/W5500/bsp_w5500_tcp.h) · Nonblocking TCP client**
-
-| API | Purpose |
-| --- | --- |
-| `W5500TCP_Connect()` | Starts a connection to the configured server. |
-| `W5500TCP_Poll()` | Checks the link, handshake, send completion, and timeouts. Continue polling even when the connection is idle. |
-| `W5500TCP_Send(data, length)` | Returns the number of bytes accepted for transmission. Retry any unsent bytes. A successful call does not guarantee delivery to the peer. |
-| `W5500TCP_Receive(data, capacity)` | Returns the number of bytes read into the buffer. |
-| `W5500TCP_Close()` | Closes the socket and discards pending data. The network task decides when to reconnect. |
-
-Send and receive calls return a positive byte count or 0 if no bytes were transferred. The other BSP calls return a `w5500_status_t` value. A return value of 0 means success. For connect and poll, 1 means the handshake is still in progress. Negative values indicate an error or a connection closed by the peer.
-
-**WIZnet and STM32 drivers**
-
-| New files | Purpose |
-| --- | --- |
-| [wizchip_conf.c/.h](CM7/03_Middlewares_User/WIZnet/wizchip_conf.h) | `reg_wizchip_*_cbfunc()` functions register callbacks. `wizchip_init()` allocates buffers. `ctlwizchip()` and `ctlnetwork()` provide access to chip and network settings. |
-| [w5500.c/.h](CM7/03_Middlewares_User/WIZnet/w5500.h) | `getVERSIONR()`, `getSn_SR()`, and `getSn_IR()` read the chip ID, socket state, and interrupt flags, respectively. |
-| [socket.c/.h](CM7/03_Middlewares_User/WIZnet/socket.h) | `socket()`, `connect()`, `send()`, `recv()`, and `close()` manage hardware sockets and transfer data. |
-| [spi.c/.h](CM7/Core/Inc/spi.h) | CubeMX generates `MX_SPI1_Init()` and the `hspi1` handle. The project includes ST's `stm32h7xx_hal_spi.c/.h`, `stm32h7xx_hal_spi_ex.c/.h`, and `stm32h7xx_ll_spi.h`. |
-
-## Build and Verification
-
-From the Application directory, run [Build All](.vscode/tasks.json) to build all four images. To build only CM7 slot B, run the following command.
-
-```bash
+```sh
+make -C Makefile/CM7 APP_SLOT=A
 make -C Makefile/CM7 APP_SLOT=B
 ```
 
-| Core | `build_A/` | `build_B/` |
+| Running slot | Target slot | BIN file relative to `Makefile/CM7/` |
 | --- | --- | --- |
-| CM7 | `0x08020000` | `0x080A0000` |
-| CM4 | `0x08120000` | `0x081A0000` |
+| A | B · `0x080A0000` | `build_B/STM32H757XIH6_CM7_APP_B.bin` |
+| B | A · `0x08020000` | `build_A/STM32H757XIH6_CM7_APP_A.bin` |
 
-Flash each BIN file at the address listed in the [partition table](../01_Bootloader/README.md). The current F5 configuration still points to an older ELF file.
+## Update Firmware with the Qt Host
 
-Both CM7 slots built successfully. Hardware tests confirmed ping replies, TCP echo, and automatic reconnection after a cable disconnect and reconnect or a server restart. After the RTT command set was simplified, the firmware was rebuilt and tested in simulation.
+1. In **OTA Upgrade**, select CM7 and TCP. Set the listening port to match `NETWORK_TCP_PORT` and click **Start Listening**.
+2. Wait for the board to connect, then click **Read Device Info**. Use the table above to select the BIN file for the **target slot** and click **Upgrade**.
+3. The device resets automatically after the host reports success. Keep the board powered for 60 seconds, then read the device information again. The running slot and the active slot in EEPROM should both match the new slot, and the pending flag should be clear. See the [bootloader guide](../01_Bootloader/README.md) for rollback behavior.
 
-A timeout occurred while CM7 was waiting for the CM4 startup acknowledgment. The cause is still unknown.
+## Hardware Test Results
+
+The [test report](../../04_Tools/OTA/README.md) shows that the device rejected oversized images, images linked for the wrong slot, and images with an incorrect CRC32. The board booted from the confirmed slot after a transfer interruption and after power loss during a partial update. The minimum free FreeRTOS heap was 4,464 bytes. The OTA task had 212 unused 32-bit words on its stack when sampled.
 
 ## License
 

@@ -22,7 +22,7 @@
  * Check the staged prefix and the Flash body as one CRC stream, then use
  * the BSP's verified write to commit the exact prefix used in the CRC.
  *
- * @version v0.8.3 2026-12-25
+ * @version v0.8.8 2026-12-31
  *
  * @note 1 tab == 4 spaces! A committed image still needs boot selection.
  *
@@ -60,8 +60,17 @@ _Static_assert(FLASH_PARTITION_SECTOR_BYTES == BSP_FLASH_SECTOR_BYTES,
 _Static_assert(0U == (FLASH_PARTITION_SLOT_BYTES % BSP_FLASH_WORD_BYTES),
                "Final word padding must fit in the slot");
 
+typedef enum writer_stage
+{
+    WRITER_IDLE = 0,  /* No target selected.                                  */
+    WRITER_PREPARED,  /* Layout checked, awaiting permission to erase.        */
+    WRITER_ERASED,    /* Erase verified, awaiting the expected CRC.           */
+    WRITER_WRITING,   /* Accept fragments or finish a complete image.         */
+} writer_stage_t;  /* Single owner, no hardware operations in parallel */
+
 typedef struct firmware_session
 {
+    writer_stage_t                                   stage; /* Write phase.   */
     const flash_partition_t *                       p_slot; /* NULL if idle.  */
     firmware_image_t                                 image; /* Target image.  */
     uint32_t                                      received; /* Bytes taken.   */
@@ -90,43 +99,24 @@ static firmware_session_t sg_writer = {0};
 void FirmwareWriter_Abort(void)
 {
     /******* 1. Drop the target and reset progress ********/
-    sg_writer.p_slot   = NULL;
-    sg_writer.received =   0U;
+    sg_writer.stage    = WRITER_IDLE;
+    sg_writer.p_slot   =        NULL;
+    sg_writer.received =          0U;
 }
 
 /**
- * @brief Open a transfer by erasing the inactive application slot.
- *
- * @par Processing steps
- * 1. Check the image description and minimum vector and code space.
- * 2. Require a known local slot and the inactive target on the chosen core.
- * 3. Erase every target sector before accepting the first fragment.
- *
- * @param[in] p_image : Image description copied before erasure.
- * @param[in] running : Confirmed running slot reported by the target core.
- *
- * @return firmware_writer_status_t : Session creation result.
- * @retval FIRMWARE_WRITER_OK              The target is erased and ready for
- *                                         offset zero.
- * @retval FIRMWARE_WRITER_ERROR_STATE     A transfer is already open.
- * @retval FIRMWARE_WRITER_ERROR_ARGUMENT  Missing description or invalid
- *                                         target.
- * @retval FIRMWARE_WRITER_ERROR_SIZE      The image is too short or too large.
- * @retval FIRMWARE_WRITER_ERROR_PROTECTED The running or target slot is
- *                                         unsafe.
- * @retval FIRMWARE_WRITER_ERROR_ERASE     Erasure or verification failed.
- *
- * @note CM7 cross-checks its own linked slot. For CM4, the caller must obtain
- *       the peer slot and arrange safe Bank 2 access before calling. An erase
- *       failure may leave the slot partially erased.
+ * @brief Validate the target before invalidating old image metadata.
+ * @param[in] p_image : Target core, slot and exact image size.
+ * @param[in] running : Confirmed running slot on the target core.
+ * @return Writer result. No EEPROM or Flash changes on this path.
  */
-firmware_writer_status_t FirmwareWriter_Begin(
+firmware_writer_status_t FirmwareWriter_Prepare(
                                     const firmware_image_t * const      p_image,
                                     const flash_slot_t                  running
                                                                                )
 {
     /***** 1. Require an idle writer and valid input ******/
-    if (NULL != sg_writer.p_slot)
+    if (WRITER_IDLE != sg_writer.stage)
     {
         return FIRMWARE_WRITER_ERROR_STATE;
     }
@@ -160,19 +150,95 @@ firmware_writer_status_t FirmwareWriter_Begin(
         return FIRMWARE_WRITER_ERROR_PROTECTED;
     }
 
-    /********** 4. Erase the entire destination ***********/
+    sg_writer.image  =           image;
+    sg_writer.p_slot =          p_slot;
+    sg_writer.stage  = WRITER_PREPARED;
+    return FIRMWARE_WRITER_OK;
+}
+
+/**
+ * @brief Erase the prepared slot once the caller has cleared its metadata.
+ * @return Writer result. An erase error invalidates the prepared target.
+ */
+firmware_writer_status_t FirmwareWriter_Erase(void)
+{
+    if (WRITER_PREPARED != sg_writer.stage)
+    {
+        return FIRMWARE_WRITER_ERROR_STATE;
+    }
+
+    const flash_partition_t * const p_slot = sg_writer.p_slot;
     const flash_status_t status = Flash_EraseSectors(
         p_slot->bank, p_slot->first_sector, p_slot->last_sector);
     if (BSP_FLASH_OK != status)
     {
+        FirmwareWriter_Abort();
         return FIRMWARE_WRITER_ERROR_ERASE;
     }
 
-    /************* 5. Publish the new session *************/
-    sg_writer.image    =  image;
-    sg_writer.received =     0U;
-    sg_writer.p_slot   = p_slot;
+    sg_writer.stage = WRITER_ERASED;
     return FIRMWARE_WRITER_OK;
+}
+
+/**
+ * @brief Bind the expected CRC before accepting the first byte.
+ * @param[in] crc32 : CRC-32/ISO-HDLC from START_TRANSFER. Zero is valid.
+ * @return Writer result. The CRC cannot change after this call succeeds.
+ */
+firmware_writer_status_t FirmwareWriter_Start(const uint32_t crc32)
+{
+    if (WRITER_ERASED != sg_writer.stage)
+    {
+        return FIRMWARE_WRITER_ERROR_STATE;
+    }
+
+    sg_writer.image.crc32 =          crc32;
+    sg_writer.received    =             0U;
+    sg_writer.stage       = WRITER_WRITING;
+    return FIRMWARE_WRITER_OK;
+}
+
+/**
+ * @brief Open a transfer by erasing the inactive application slot.
+ *
+ * @par Processing steps
+ * 1. Check the image description and minimum vector and code space.
+ * 2. Require a known local slot and the inactive target on the chosen core.
+ * 3. Erase every target sector before accepting the first fragment.
+ *
+ * @param[in] p_image : Image description copied before erasure.
+ * @param[in] running : Confirmed running slot reported by the target core.
+ *
+ * @return firmware_writer_status_t : Session creation result.
+ * @retval FIRMWARE_WRITER_OK              The target is erased and ready for
+ *                                         offset zero.
+ * @retval FIRMWARE_WRITER_ERROR_STATE     A transfer is already open.
+ * @retval FIRMWARE_WRITER_ERROR_ARGUMENT  Missing description or invalid
+ *                                         target.
+ * @retval FIRMWARE_WRITER_ERROR_SIZE      The image is too short or too large.
+ * @retval FIRMWARE_WRITER_ERROR_PROTECTED The running or target slot is
+ *                                         unsafe.
+ * @retval FIRMWARE_WRITER_ERROR_ERASE     Erasure or verification failed.
+ *
+ * @note CM7 cross-checks its own linked slot. For CM4, the caller must obtain
+ *       the peer slot and arrange safe Bank 2 access before calling. An erase
+ *       failure may leave the slot partially erased.
+ */
+firmware_writer_status_t FirmwareWriter_Begin(
+                                    const firmware_image_t * const      p_image,
+                                    const flash_slot_t                  running
+                                                                               )
+{
+    const firmware_writer_status_t status =
+        FirmwareWriter_Prepare(p_image, running);
+    if (FIRMWARE_WRITER_OK != status)
+    {
+        return status;
+    }
+
+    const firmware_writer_status_t erased = FirmwareWriter_Erase();
+    return (FIRMWARE_WRITER_OK == erased) ?
+           FirmwareWriter_Start(sg_writer.image.crc32) : erased;
 }
 
 /**
@@ -235,7 +301,7 @@ firmware_writer_status_t FirmwareWriter_Write(
                                                                                )
 {
     /********* 1. Validate the session and source *********/
-    if (NULL == sg_writer.p_slot)
+    if (WRITER_WRITING != sg_writer.stage)
     {
         return FIRMWARE_WRITER_ERROR_STATE;
     }
@@ -308,6 +374,72 @@ firmware_writer_status_t FirmwareWriter_Write(
 }
 
 /**
+ * @brief Compare a retransmission with bytes already accepted by Write.
+ * @param[in] offset : Start of the previous fragment.
+ * @param[in] p_data : Repeated payload.
+ * @param[in] length : Bytes to compare, excluding padding.
+ * @return OK for identical data, ERROR_OFFSET for a mismatch or overlap,
+ *         ERROR_READ on Flash failure, or an argument or state error.
+ * @note Never advance progress or reprogram an accepted Flash word.
+ */
+firmware_writer_status_t FirmwareWriter_Compare(
+                                    const uint32_t                       offset,
+                                    const uint8_t * const                p_data,
+                                    const uint32_t                       length
+                                                                               )
+{
+    if (WRITER_WRITING != sg_writer.stage)
+    {
+        return FIRMWARE_WRITER_ERROR_STATE;
+    }
+    if ((NULL == p_data) || (0U == length))
+    {
+        return FIRMWARE_WRITER_ERROR_ARGUMENT;
+    }
+    if ((offset >= sg_writer.received) ||
+        (length > (sg_writer.received - offset)))
+    {
+        return FIRMWARE_WRITER_ERROR_OFFSET;
+    }
+
+    /* The first word and an incomplete non-final word live only in RAM. */
+    const uint32_t staged = sg_writer.received -
+                            (sg_writer.received % BSP_FLASH_WORD_BYTES);
+    uint8_t block[BSP_FLASH_WORD_BYTES];
+    uint32_t used = 0U;
+    while (used < length)
+    {
+        const uint32_t pos   =                    offset + used;
+        const uint32_t index =       pos % BSP_FLASH_WORD_BYTES;
+        const uint32_t space =     BSP_FLASH_WORD_BYTES - index;
+        const uint32_t left  =                    length - used;
+        const uint32_t count =     (left < space) ? left : space;
+        const uint8_t *p_bytes = block;
+        if (pos < BSP_FLASH_WORD_BYTES)
+        {
+            p_bytes = (const uint8_t *)sg_writer.head + index;
+        }
+        else if ((pos >= staged) &&
+                 (sg_writer.received < sg_writer.image.size_bytes))
+        {
+            p_bytes = &sg_writer.word[index];
+        }
+        else if (BSP_FLASH_OK != Flash_Read(sg_writer.p_slot->base + pos,
+                                            block, count))
+        {
+            return FIRMWARE_WRITER_ERROR_READ;
+        }
+
+        if (0 != memcmp(p_bytes, &p_data[used], count))
+        {
+            return FIRMWARE_WRITER_ERROR_OFFSET;
+        }
+        used += count;
+    }
+    return FIRMWARE_WRITER_OK;
+}
+
+/**
  * @brief Check the complete image and program the initial Flash word last.
  *
  * @par Processing steps
@@ -333,7 +465,7 @@ firmware_writer_status_t FirmwareWriter_Write(
 firmware_writer_status_t FirmwareWriter_Finish(void)
 {
     /*********** 1. Require a complete transfer ***********/
-    if (NULL == sg_writer.p_slot)
+    if (WRITER_WRITING != sg_writer.stage)
     {
         return FIRMWARE_WRITER_ERROR_STATE;
     }

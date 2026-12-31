@@ -17,7 +17,7 @@
  * Configure IPv4 before connecting. Poll the socket from one owner task.
  * Retry only unsent bytes. Close before starting another connection.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.8 2026-12-31
  *
  * @note 1 tab == 4 spaces! No other task may access W5500 registers.
  *
@@ -204,6 +204,16 @@ w5500_status_t W5500TCP_Poll(void)
         default:
             return BSP_W5500_SOCKET;
     }
+}
+
+/**
+ * @brief Inspect the most recent successful socket poll without extra SPI.
+ * @return True when no submitted TCP send is waiting for SEND_OK.
+ * @note Only use after a positive send and a successful poll on that socket.
+ */
+bool W5500TCP_SendComplete(void)
+{
+    return 0U == sg_sending;
 }
 
 /**

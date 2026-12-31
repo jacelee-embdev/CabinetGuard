@@ -48,7 +48,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define APP_VERSION            "v0.8.7"
+#define APP_VERSION            "v0.8.8"
 #define CM4_BOOT_TIMEOUT_MS    (10000U)
 
 #define SHARED_RTT_ENABLE (SYSTEM_VIEW_ENABLE ||                               \

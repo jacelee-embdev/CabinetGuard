@@ -7,19 +7,20 @@
  * @par dependencies
  * - network_task.h, stddef.h, stdint.h, string.h
  * - FreeRTOS.h, task.h, queue.h, debug.h, elog.h
- * - network_config.h, bsp_w5500.h, bsp_w5500_tcp.h
+ * - network_config.h, ota_task.h, bsp_w5500.h, bsp_w5500_tcp.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Own the W5500, maintain a TCP client and echo binary test data.
+ * @brief Own the W5500 and exchange TCP data with the CM7 OTA task.
  *
  * Processing flow:
  *
  * Configure static IPv4, wait for link and connect to the PC. Retry socket
  * errors without resetting the PHY. Recover chip faults by reinitializing.
- * Service at most one diagnostic request and one chunk per iteration.
+ * Service at most one diagnostic command, one RX block and one TX block
+ * per iteration. Keep unsent bytes until accepted or disconnected.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.8 2026-12-31
  *
  * @note 1 tab == 4 spaces! TCP payloads never enter the RTT command parser.
  *
@@ -49,6 +50,7 @@
 #endif  /* DEBUG_LOG_ENABLE */
 
 #include "network_config.h"       /* User modules                             */
+#include "ota_task.h"
 #include "bsp_w5500.h"
 #include "bsp_w5500_tcp.h"
 
@@ -61,17 +63,16 @@
 
 _Static_assert(pdMS_TO_TICKS(NETWORK_POLL_MS) > 0U, "Invalid task delay");
 _Static_assert((NETWORK_BUFFER_BYTES > 0U) &&
-               (NETWORK_BUFFER_BYTES <= UINT16_MAX), "Invalid chunk size");
+               (NETWORK_BUFFER_BYTES <= OTA_BLOCK_BYTES), "Invalid RX size");
 
 typedef struct network_stream
 {
-    uint8_t    data[NETWORK_BUFFER_BYTES];  /* One chunk awaiting echo.       */
-    uint16_t                       length;  /* Received chunk length.         */
-    uint16_t                       offset;  /* Bytes accepted by the socket.  */
-    TickType_t                   progress;  /* Bound a full TX buffer wait.   */
-    uint32_t                     received;  /* Session bytes received.        */
-    uint32_t                       queued;  /* Session bytes submitted.       */
-} network_stream_t;
+    ota_block_t       tx;  /* Reply retained across partial sends.            */
+    uint16_t      offset;  /* Bytes accepted by the socket.                   */
+    TickType_t  progress;  /* Last TX progress or start of send attempt.      */
+    uint32_t    received;  /* Session bytes received.                         */
+    uint32_t      queued;  /* Session bytes submitted.                        */
+} network_stream_t;  /* TCP session state */
 
 /********************************** Defines ***********************************/
 
@@ -136,9 +137,11 @@ static void Network_Status(void)
  */
 static void Network_Stop(const w5500_status_t reason)
 {
+    OTA_NotifyDisconnect();
     const w5500_status_t result = W5500TCP_Close();
-    sg_stream.length = 0U;
-    sg_stream.offset = 0U;
+    sg_stream.tx.length       =    0U;
+    sg_stream.tx.reboot_reply = false;
+    sg_stream.offset          =    0U;
     if (BSP_W5500_OK != reason)
     {
         NET_LOG("TCP session ended: status=%d", (int)reason);
@@ -222,7 +225,8 @@ static void Network_CheckLink(void)
         sg_link = link;
         NET_LOG("NET PHY=%s", link ? "UP" : "DOWN");
     }
-    if ((0U == sg_auto) || (0U == link))
+    /* After disconnect, wait for OTA to drain the queues or reboot. */
+    if ((0U == sg_auto) || (0U == link) || !OTA_CanReceive())
     {
         Network_Schedule(sg_auto ? NETWORK_WAIT_LINK : NETWORK_PAUSED,
                          NETWORK_LINK_MS);
@@ -241,27 +245,51 @@ static void Network_CheckLink(void)
 }
 
 /**
- * @brief Echo one chunk while preserving partial and busy sends.
+ * @brief Read only when the sole RX producer has room to post the bytes.
  * @return BSP_W5500_OK on progress or idle, a negative status on failure.
  */
-static w5500_status_t Network_Echo(void)
+static w5500_status_t Network_Receive(void)
 {
-    if (sg_stream.offset == sg_stream.length)
+    if (!OTA_CanReceive())
     {
-        const int32_t count =
-            W5500TCP_Receive(sg_stream.data, sizeof(sg_stream.data));
-        if (count <= 0)
-        {
-            return (w5500_status_t)count;
-        }
-        sg_stream.received += (uint32_t)count;
-        sg_stream.length    = (uint16_t)count;
-        sg_stream.offset    = 0U;
-        sg_stream.progress  = xTaskGetTickCount();
+        return BSP_W5500_OK;
     }
 
-    const int32_t sent = W5500TCP_Send(&sg_stream.data[sg_stream.offset],
-                                       sg_stream.length - sg_stream.offset);
+    ota_block_t block = {0};
+    const int32_t count = W5500TCP_Receive(block.data, NETWORK_BUFFER_BYTES);
+    if (count <= 0)
+    {
+        return (w5500_status_t)count;
+    }
+    block.length = (uint16_t)count;
+    if (0 != OTA_PostRx(&block))
+    {
+        /* Fail closed if a consumed TCP block cannot reach the parser. */
+        return BSP_W5500_MEMORY;
+    }
+    sg_stream.received += (uint32_t)count;
+    return BSP_W5500_OK;
+}
+
+/**
+ * @brief Drain replies even when the RX queue is full.
+ * @return BSP_W5500_OK on progress or idle, a negative status on failure.
+ */
+static w5500_status_t Network_Send(void)
+{
+    if (sg_stream.offset == sg_stream.tx.length)
+    {
+        /* Retain a reset reply until its last SEND_OK has been observed. */
+        if (sg_stream.tx.reboot_reply || !OTA_TakeTx(&sg_stream.tx))
+        {
+            return BSP_W5500_OK;
+        }
+        sg_stream.offset   =                  0U;
+        sg_stream.progress = xTaskGetTickCount();
+    }
+
+    const int32_t sent = W5500TCP_Send(&sg_stream.tx.data[sg_stream.offset],
+                                       sg_stream.tx.length - sg_stream.offset);
     if (sent < 0)
     {
         return (w5500_status_t)sent;
@@ -269,9 +297,9 @@ static w5500_status_t Network_Echo(void)
     const TickType_t now = xTaskGetTickCount();
     if (sent > 0)
     {
-        sg_stream.offset += (uint16_t)sent;
-        sg_stream.queued += (uint32_t)sent;
-        sg_stream.progress = now;
+        sg_stream.offset  += (uint16_t)sent;
+        sg_stream.queued  += (uint32_t)sent;
+        sg_stream.progress =            now;
     }
     else if ((now - sg_stream.progress) >= pdMS_TO_TICKS(NETWORK_SEND_MS))
     {
@@ -281,7 +309,7 @@ static w5500_status_t Network_Echo(void)
 }
 
 /**
- * @brief Advance the TCP handshake or process one stream chunk.
+ * @brief Advance the handshake and service both directions without blocking.
  */
 static void Network_Service(void)
 {
@@ -297,7 +325,19 @@ static void Network_Service(void)
             Network_Schedule(NETWORK_ESTABLISHED, 0U);
             Network_Status();
         }
-        result = Network_Echo();
+        /* Poll sampled SEND_OK. A queued or partial reply is not complete. */
+        if (sg_stream.tx.reboot_reply &&
+            (sg_stream.offset == sg_stream.tx.length) &&
+            W5500TCP_SendComplete())
+        {
+            sg_stream.tx.reboot_reply = false;
+            OTA_NotifyReplySent();
+        }
+        result = Network_Receive();
+        if (BSP_W5500_OK == result)
+        {
+            result = Network_Send();
+        }
     }
     if (BSP_W5500_OK != result)
     {
