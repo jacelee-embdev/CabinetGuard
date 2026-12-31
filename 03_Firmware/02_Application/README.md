@@ -80,7 +80,7 @@ make -C Makefile/CM7 APP_SLOT=B
 | CM7 | `0x08020000` | `0x080A0000` |
 | CM4 | `0x08120000` | `0x081A0000` |
 
-Flash each BIN file at the address listed in the [partition table](../01_Bootloader/README.md). The current F5 configuration still points to an older ELF file. Both cores still report `v0.8.6` at startup.
+Flash each BIN file at the address listed in the [partition table](../01_Bootloader/README.md). The current F5 configuration still points to an older ELF file.
 
 Both CM7 slots built successfully. Hardware tests confirmed ping replies, TCP echo, and automatic reconnection after a cable disconnect and reconnect or a server restart. After the RTT command set was simplified, the firmware was rebuilt and tested in simulation.
 
