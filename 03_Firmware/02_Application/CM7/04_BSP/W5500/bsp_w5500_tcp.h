@@ -5,7 +5,7 @@
  * @file bsp_w5500_tcp.h
  *
  * @par dependencies
- * - stdint.h, bsp_w5500.h
+ * - stdbool.h, stdint.h, bsp_w5500.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -16,7 +16,7 @@
  * Configure IPv4 before connecting. Poll the socket from one owner task.
  * Retry only unsent bytes. Close before starting another connection.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.8 2026-12-31
  *
  * @note 1 tab == 4 spaces! No other task may access W5500 registers.
  *
@@ -28,7 +28,8 @@
 
 /********************************** Includes **********************************/
 
-#include <stdint.h>               /* C standard library                       */
+#include <stdbool.h>              /* C standard library                       */
+#include <stdint.h>
 
 #include "bsp_w5500.h"            /* User modules                             */
 
@@ -54,6 +55,13 @@ w5500_status_t W5500TCP_Connect(void);
  * @note Poll regularly even when idle. Close on EOF or error.
  */
 w5500_status_t W5500TCP_Poll(void);
+
+/**
+ * @brief Inspect the most recent successful socket poll without extra SPI.
+ * @return True when no submitted TCP send is waiting for SEND_OK.
+ * @note Only use after a positive send and a successful poll on that socket.
+ */
+bool W5500TCP_SendComplete(void);
 
 /**
  * @brief Queue bytes for transmission on the current connection.

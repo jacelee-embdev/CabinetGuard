@@ -13,10 +13,10 @@
  *
  * Processing flow:
  *
- * Create one worker in every build. Route local test commands to the
- * worker by value so no other task has to touch the W5500.
+ * Use one worker for TCP and local diagnostics. Pass SOIP bytes through
+ * the OTA queues and retain unsent replies until sent or disconnected.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.8 2026-12-31
  *
  * @note 1 tab == 4 spaces! The worker starts connecting automatically.
  *

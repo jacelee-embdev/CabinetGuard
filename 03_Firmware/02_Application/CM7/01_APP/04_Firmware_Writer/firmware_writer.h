@@ -18,7 +18,7 @@
  * Send consecutive fragments from offset zero. Finish verifies the payload
  * and commits the initial vectors. Abort on disconnect or cancellation.
  *
- * @version v0.8.3 2026-12-25
+ * @version v0.8.8 2026-12-31
  *
  * @note 1 tab == 4 spaces! Synchronous, single owner, non-reentrant.
  *       Use privileged CM7 thread mode. The caller must protect rollback
@@ -70,6 +70,32 @@ typedef enum firmware_writer_status
 #ifdef __cplusplus
 extern "C" {
 #endif  /* __cplusplus */
+
+/**
+ * @brief Stage a validated target without touching Flash or EEPROM.
+ * @param[in] p_image : Core, inactive slot and exact binary size.
+ * @param[in] running : Confirmed running slot on the target core.
+ * @return FIRMWARE_WRITER_OK or the same input errors as Begin.
+ * @note Follow with Erase and Start, or Abort on cancellation.
+ */
+firmware_writer_status_t FirmwareWriter_Prepare(
+                                    const firmware_image_t * const      p_image,
+                                    flash_slot_t                        running
+                                                                              );
+
+/**
+ * @brief Erase the entire prepared slot and verify the erased contents.
+ * @return FIRMWARE_WRITER_OK, ERROR_STATE or ERROR_ERASE.
+ * @note The caller must invalidate old image metadata before erasure.
+ */
+firmware_writer_status_t FirmwareWriter_Erase(void);
+
+/**
+ * @brief Supply the expected CRC and allow writes to the erased slot.
+ * @param[in] crc32 : CRC-32/ISO-HDLC of the unpadded image.
+ * @return FIRMWARE_WRITER_OK or FIRMWARE_WRITER_ERROR_STATE.
+ */
+firmware_writer_status_t FirmwareWriter_Start(uint32_t crc32);
 
 /**
  * @brief Open a transfer by erasing the inactive application slot.
@@ -128,6 +154,21 @@ firmware_writer_status_t FirmwareWriter_Begin(
  *       programming error closes the session. Begin again to retry.
  */
 firmware_writer_status_t FirmwareWriter_Write(
+                                    uint32_t                             offset,
+                                    const uint8_t * const                p_data,
+                                    uint32_t                             length
+                                                                              );
+
+/**
+ * @brief Compare a retransmission with bytes already accepted by Write.
+ * @param[in] offset : Start of the previous fragment.
+ * @param[in] p_data : Repeated payload.
+ * @param[in] length : Bytes to compare, excluding padding.
+ * @return OK for identical data, ERROR_OFFSET for a mismatch or overlap,
+ *         ERROR_READ on Flash failure, or an argument or state error.
+ * @note Never advance progress or reprogram an accepted Flash word.
+ */
+firmware_writer_status_t FirmwareWriter_Compare(
                                     uint32_t                             offset,
                                     const uint8_t * const                p_data,
                                     uint32_t                             length

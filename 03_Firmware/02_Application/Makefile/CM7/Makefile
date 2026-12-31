@@ -65,6 +65,9 @@ C_SOURCES =  \
 ../../CM7/01_APP/04_Firmware_Writer/firmware_writer.c \
 ../../CM7/01_APP/05_CM4_Boot_Mgr/cm4_boot_mgr.c \
 ../../CM7/01_APP/06_Network_Task/network_task.c \
+../../CM7/01_APP/07_OTA/ota_task.c \
+../../CM7/01_APP/07_OTA/ota_protocol.c \
+../../CM7/01_APP/07_OTA/ota_manager.c \
 ../../Common/03_Middlewares_User/00_Port/Debug/debug.c \
 ../../Common/01_APP/02_FlashPartitionMgr/flash_partition_mgr.c \
 ../../Common/01_APP/03_CM4BootIPC/cm4_boot_ipc.c \
@@ -204,6 +207,7 @@ C_INCLUDES =  \
 -I../../CM7/01_APP/04_Firmware_Writer \
 -I../../CM7/01_APP/05_CM4_Boot_Mgr \
 -I../../CM7/01_APP/06_Network_Task \
+-I../../CM7/01_APP/07_OTA \
 -I../../../01_Bootloader/CM4/01_BootStub \
 -I../../Common/03_Middlewares_User/00_Port/Debug \
 -I../../Common/01_APP/02_FlashPartitionMgr \

@@ -4,50 +4,35 @@
 
 # 机柜卫士
 
-机柜卫士（CabinetGuard）是基于 STM32H757XIH6 的单机柜环境监控终端。项目目标是在断网时持续监测温湿度和水浸状态，在触摸屏上区分环境告警与探头故障，并记录告警发生和解除的时间，供维护人员通过以太网导出。
+机柜卫士（CabinetGuard）是基于 STM32H757XIH6 的单机柜环境监控项目。CM7 和 CM4 分别运行 FreeRTOS，拥有独立的 A/B 应用分区。CM7 通过 W5500 接收网络升级包，并管理两核的启动和运行监测。
 
-> **当前进展 · W5500 以太网通信已通过实板验证。** Cortex-M7（CM7）通过 SPI1 驱动 W5500，主动连接电脑上的 TCP 服务器。开发板能原样回显数据，在网线重新接入或服务器重启后自动重连。当前网络功能用于通信测试，尚未接入 OTA 固件传输与写入。
+[Bootloader · 分区与启动](03_Firmware/01_Bootloader/README_zh.md) · [Application · 构建与网络升级](03_Firmware/02_Application/README_zh.md)
 
-## 工程目录
+## 双核启动与固件升级
 
-```text
-CabinetGuard/
-├── 01_Project_Management/              需求、方案与测试规划
-│   ├── 01_需求分析/
-│   ├── 02_功能定义与功能图谱/
-│   ├── 03_技术方案分析与制定/
-│   ├── 04_硬件选型/
-│   ├── 05_设计风险分析/
-│   └── 06_开发计划与测试规划/
-│       ├── 01_总览/
-│       └── 02_Bootloader与OTA开发/
-├── 02_Reference/                       硬件资料
-│   ├── 01_MCU/
-│   ├── 02_Development_Board/
-│   ├── 03_SDRAM/
-│   ├── 04_SD_NAND/
-│   ├── 05_W5500/
-│   ├── 06_LCD_Touch/
-│   ├── 07_Temperature_Humidity/
-│   ├── 08_Water_Leak/
-│   ├── 09_EEPROM/
-│   └── 10_RS485/
-├── 03_Firmware/                        嵌入式固件
-│   ├── 01_Bootloader/                  CM7 Bootloader 与 CM4 BootStub
-│   └── 02_Application/                 双核 FreeRTOS 应用与 W5500 网络通信
-└── 04_Tools/                           上位机及辅助工具（预留）
-```
+上电后，CM7 Bootloader 根据 EEPROM 记录选择 CM7 应用。CM7 应用将 CM4 的目标分区写入共享内存，再释放 CM4。CM4 BootStub 校验并跳转后，CM4 应用报告运行分区并持续发送心跳。
 
-[版本开发计划](01_Project_Management/06_开发计划与测试规划/01_总览/CabinetGuard_版本开发计划.md) · [启动与升级设计图](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/) · [硬件参考资料](02_Reference/)
-
-## 双核启动与固件构建
-
-[CM7 Bootloader](03_Firmware/01_Bootloader/README_zh.md) 根据 EEPROM 记录选择并启动 CM7 应用。随后，[CM7 应用](03_Firmware/02_Application/README_zh.md) 为 CM4 选择分区，由 BootStub 启动 CM4 应用。两核各有独立的 A/B 分区，共生成 2 份引导固件和 4 份应用固件。
+**CM7 网络 OTA** 由开发板主动连接 Qt 上位机，将收到的固件写入 CM7 的非运行分区。设备校验固件后自动复位，先试运行新镜像，稳定运行后再确认。若两次试启动都未确认，设备会回退到原分区。
 
 ## 实板验证
 
-- **以太网通信**　W5500 通过 Ping、TCP 回显及断线重连测试。
-- **双核 A/B 引导**　已验证两核独立切换分区、拒绝无效固件、试启动失败回滚和断电后重试。
+| 项目 | 验证结果 |
+| --- | --- |
+| 双核引导 | 两核可独立选择 A/B 分区，CM7 能收到 CM4 的启动应答和心跳 |
+| 网络升级 | CM7 已完成 A → B 和 B → A 双向升级，确认后断电重启仍运行新分区 |
+| 异常恢复 | 设备拒绝超容量、目标分区不匹配和 CRC32 错误的镜像。传输中断或部分写入后断电，原分区仍可启动 |
+
+## 工程目录
+
+| 目录 | 内容 |
+| --- | --- |
+| [01_Project_Management](01_Project_Management/) | 需求、设计、硬件选型与测试规划 |
+| [02_Reference](02_Reference/) | 主控、开发板、存储器与外设资料 |
+| [03_Firmware/01_Bootloader](03_Firmware/01_Bootloader/README_zh.md) | CM7 Bootloader 与 CM4 BootStub，两份引导固件 |
+| [03_Firmware/02_Application](03_Firmware/02_Application/README_zh.md) | CM7、CM4 各有 A/B 两份应用固件 |
+| [04_Tools](04_Tools/) | [CM7 OTA 实板验收脚本与记录](04_Tools/OTA/README.md) |
+
+[版本开发计划](01_Project_Management/06_开发计划与测试规划/01_总览/CabinetGuard_版本开发计划.md) · [启动与升级设计图](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/)
 
 ## 许可证
 
