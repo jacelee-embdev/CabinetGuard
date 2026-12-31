@@ -18,12 +18,13 @@
  * Send consecutive fragments from offset zero. Finish verifies the payload
  * and commits the initial vectors. Abort on disconnect or cancellation.
  *
- * @version v0.8.8 2026-12-31
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! Synchronous, single owner, non-reentrant.
- *       Use privileged CM7 thread mode. The caller must protect rollback
- *       images, coordinate CM4, DMA and watchdog timing, and exclude other
- *       Flash users until Finish or Abort. No boot metadata is changed.
+ *       Use privileged CM7 task context. For CM4, acquire a coordinator
+ *       hold before Prepare and release it after Finish or Abort, including
+ *       on errors. No trial is requested here. Exclude DMA and raw Flash
+ *       users throughout the transfer.
  *
  ******************************************************************************/
 
@@ -61,6 +62,7 @@ typedef enum firmware_writer_status
     FIRMWARE_WRITER_ERROR_READ      =  -8,  /* Flash read failed.             */
     FIRMWARE_WRITER_ERROR_VECTORS   =  -9,  /* Invalid stack or reset vector. */
     FIRMWARE_WRITER_ERROR_CRC       = -10,  /* Image CRC check failed.        */
+    FIRMWARE_WRITER_ERROR_RECORD    = -11,  /* CM4 metadata unsafe or stale.  */
 } firmware_writer_status_t;  /* Result of one writer operation */
 
 /********************************** Defines ***********************************/
@@ -85,8 +87,9 @@ firmware_writer_status_t FirmwareWriter_Prepare(
 
 /**
  * @brief Erase the entire prepared slot and verify the erased contents.
- * @return FIRMWARE_WRITER_OK, ERROR_STATE or ERROR_ERASE.
- * @note The caller must invalidate old image metadata before erasure.
+ * @return Writer status, including ERROR_RECORD or ERROR_PROTECTED.
+ * @note The caller invalidates CM7 metadata. For CM4 the writer verifies
+ *       the running slot and clears the old image details before erasing.
  */
 firmware_writer_status_t FirmwareWriter_Erase(void);
 
@@ -204,7 +207,7 @@ firmware_writer_status_t FirmwareWriter_Finish(void);
  *
  * @return None.
  *
- * @note Safe when idle. Staged bytes remain in RAM until overwritten.
+ * @note Safe when idle. Another task cannot abort this owner's session.
  *       Restarting with Begin erases the destination again.
  */
 void FirmwareWriter_Abort(void);

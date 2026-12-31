@@ -6,12 +6,12 @@
  *
  * @par dependencies
  * - ota_manager.h, stdbool.h, stddef.h, stdint.h, string.h
- * - stm32h7xx_hal.h, crc.h, flash_layout.h
+ * - stm32h7xx_hal.h, crc.h, flash_layout.h, cm4_boot_mgr.h, ota_coordinator.h
  * - flash_partition_mgr.h, eeprom_partition_mgr.h, firmware_writer.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Select the inactive CM7 slot and handle SOIP v2 sessions.
+ * @brief Select the inactive slot of either core and handle SOIP v2 sessions.
  *
  * Processing flow:
  *
@@ -21,7 +21,7 @@
  * until VERIFY checks the complete binary. Arm the trial only after
  * reading the committed vectors back from Flash.
  *
- * @version v0.8.8 2026-12-31
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! The session token is not authentication.
  *
@@ -45,19 +45,26 @@
 #include "flash_partition_mgr.h"  /* User modules                             */
 #include "eeprom_partition_mgr.h"
 #include "firmware_writer.h"
+#include "cm4_boot_mgr.h"
+#include "ota_coordinator.h"
 
 /********************************** Includes **********************************/
 
 /********************************** Defines ***********************************/
 
-#define OTA_CM7_BYTES   (FLASH_CM4_STUB_BASE - FLASH_CM7_BOOT_BASE)
+#define OTA_BANK_BYTES   (FLASH_CM4_STUB_BASE - FLASH_CM7_BOOT_BASE)
 #define OTA_TOKEN_BYTES (4U)     /* Little-endian host nonce or device token. */
 
 /* Status, three length-prefixed strings, three words and six slot bytes. */
-#define OTA_INFO_BYTES (1U + sizeof(OTA_DEVICE_NAME) + sizeof(OTA_BOOT_NAME) + \
+#define OTA_INFO_BYTES (1U + sizeof(OTA_DEVICE_CM7) + sizeof(OTA_BOOT_NAME) + \
                         sizeof(OTA_PROTOCOL_NAME) + 12U + 6U)
 
-_Static_assert((sizeof(OTA_DEVICE_NAME) <= 33U) &&
+_Static_assert(sizeof(OTA_DEVICE_CM7) == sizeof(OTA_DEVICE_CM4),
+               "Both GET_INFO replies must have the same length");
+_Static_assert((OTA_CM4_TRANSFER_MS > OTA_SESSION_TIMEOUT_MS) &&
+               (OTA_CM4_TRANSFER_MS + OTA_REBOOT_TIMEOUT_MS <
+                OTA_CM4_MAX_HOLD_MS), "Invalid CM4 transfer deadline");
+_Static_assert((sizeof(OTA_DEVICE_CM7) <= 33U) &&
                (sizeof(OTA_BOOT_NAME) <= 17U) &&
                (sizeof(OTA_PROTOCOL_NAME) <= 17U), "Qt text limit exceeded");
 _Static_assert((OTA_INFO_BYTES <= OTA_MAX_PAYLOAD_BYTES) &&
@@ -71,6 +78,10 @@ _Static_assert((OTA_SESSION_TIMEOUT_MS > 0U) &&
 typedef struct ota_session
 {
     ota_state_t                   state;  /* Current step.                    */
+    flash_core_t                   core;  /* Selected by GET_INFO.           */
+    flash_slot_t                running;  /* Bound at BEGIN_SESSION.         */
+    bool                           held;  /* Hold acquired by the OTA task.  */
+    uint32_t                    held_ms;  /* Hold start, never renewed.      */
     const flash_partition_t   *p_target;  /* Inactive partition.              */
     uint32_t                      token;  /* Zero outside a session.          */
     uint32_t                       size;  /* Exact binary length.             */
@@ -83,7 +94,7 @@ typedef struct ota_session
 
 /**************************** Variable Definitions ****************************/
 
-static ota_session_t sg_session = {.state = OTA_STATE_IDLE};
+static ota_session_t sg_session = {.core = FLASH_CORE_CM7};
 
 /**************************** Variable Definitions ****************************/
 
@@ -98,37 +109,54 @@ bool OTAManager_Verified(void)
     return OTA_STATE_VERIFIED == sg_session.state;
 }
 
-/**
- * @brief Discard the target and invalidate the token without resetting CM7.
- */
-void OTAManager_Reset(void)
+ota_core_t OTAManager_Core(void)
 {
-    /* A lost connection cannot cancel a persistent trial request. */
+    return (FLASH_CORE_CM4 == sg_session.core) ? OTA_CORE_CM4 : OTA_CORE_CM7;
+}
+
+/** Never release a hold acquired by another task. */
+static bool OTAManager_Release(void)
+{
+    if (!sg_session.held)
+    {
+        return true;
+    }
+    sg_session.held = false;
+    return OTACoordinator_End();
+}
+
+bool OTAManager_Reset(void)
+{
     if (OTAManager_Verified())
+    {
+        return true;
+    }
+    FirmwareWriter_Abort();
+    const bool released = OTAManager_Release();
+    sg_session = (ota_session_t){.core = FLASH_CORE_CM7};
+    return released;
+}
+
+/** Traffic may renew the idle timer but never the CM4 hold deadline. */
+void OTAManager_Poll(void)
+{
+    if (OTAManager_Verified() ||
+        ((OTA_STATE_IDLE == sg_session.state) &&
+         (FLASH_CORE_CM7 == sg_session.core)))
     {
         return;
     }
-    FirmwareWriter_Abort();
-    sg_session = (ota_session_t){.state = OTA_STATE_IDLE};
-}
 
-/**
- * @brief Expire an inactive session even across a HAL millisecond rollover.
- */
-void OTAManager_Poll(void)
-{
-    if (!OTAManager_Verified() && (OTA_STATE_IDLE != sg_session.state) &&
-        ((HAL_GetTick() - sg_session.last_ms) >= OTA_SESSION_TIMEOUT_MS))
+    const uint32_t now = HAL_GetTick();
+    const bool expired = sg_session.held &&
+                         ((now - sg_session.held_ms) >= OTA_CM4_TRANSFER_MS);
+    if (expired || ((now - sg_session.last_ms) >= OTA_SESSION_TIMEOUT_MS))
     {
-        OTAManager_Reset();
+        (void)OTAManager_Reset();
     }
 }
 
-/**
- * @brief Copy a possibly unaligned SOIP word on the little-endian STM32.
- * @param[in] p_data : Four validated payload bytes.
- * @return Word value.
- */
+/** Decode a little-endian word without requiring aligned input. */
 static uint32_t OTAManager_ReadWord(const uint8_t * const p_data)
 {
     uint32_t value = 0U;
@@ -154,12 +182,14 @@ static uint8_t *OTAManager_PutText(uint8_t * const p_out,
 /**
  * @brief Fill the GET_INFO fields after the status byte.
  * @param[out] p_out    : Reserved GET_INFO data area.
- * @param[in]  running  : Linked CM7 slot.
+ * @param[in]  core     : Target processor.
+ * @param[in]  running  : Confirmed CM4 reply or linked CM7 slot.
  * @param[in]  inactive : Opposite slot on the same core.
  * @param[in]  base     : Address of that inactive slot.
  * @param[in]  p_record : Snapshot of confirmed and trial boot data.
  */
 static void OTAManager_Info(
+                                    const flash_core_t                     core,
                                     uint8_t * const                       p_out,
                                     const flash_slot_t                  running,
                                     const flash_slot_t                 inactive,
@@ -168,8 +198,10 @@ static void OTAManager_Info(
                                                                               )
 {
     const uint32_t     chip_id = HAL_GetUIDw0();
-    const uint32_t flash_bytes =  OTA_CM7_BYTES;
-    uint8_t *p_next = OTAManager_PutText(p_out, OTA_DEVICE_NAME);
+    const uint32_t flash_bytes = OTA_BANK_BYTES;
+    const bool cm4 = (FLASH_CORE_CM4 == core);
+    const char *name = cm4 ? OTA_DEVICE_CM4 : OTA_DEVICE_CM7;
+    uint8_t *p_next = OTAManager_PutText(p_out, name);
     (void)memcpy(p_next, &chip_id, sizeof(chip_id));
     p_next = OTAManager_PutText(p_next + sizeof(chip_id), OTA_BOOT_NAME);
     (void)memcpy(p_next, &flash_bytes, sizeof(flash_bytes));
@@ -179,28 +211,57 @@ static void OTAManager_Info(
 
     p_next[0] = (uint8_t)running;
     p_next[1] = (uint8_t)inactive;
-    p_next[2] = p_record->active_slot;
-    p_next[3] = p_record->pending_slot;
-    p_next[4] = p_record->flags;
-    p_next[5] = p_record->boot_trial;
+    p_next[2] = cm4 ? p_record->cm4_active_slot : p_record->active_slot;
+    p_next[3] = cm4 ? p_record->cm4_pending_slot : p_record->pending_slot;
+    p_next[4] = cm4 ? p_record->cm4_flags : p_record->flags;
+    p_next[5] = cm4 ? p_record->cm4_boot_trial : p_record->boot_trial;
 }
 
-/**
- * @brief Resolve the same CM7 target for GET_INFO and BEGIN_SESSION.
- * @param[in]  p_frame  : Validated query or four-byte host nonce.
- * @param[out] p_output : Reply storage including the status byte.
- * @return SOIP response status.
- */
+/** Recheck the same rollback policy before session, erase and commit. */
+static bool OTAManager_Allowed(const flash_core_t core,
+                               const eeprom_boot_record_t * const p_record)
+{
+    const flash_slot_t local = FlashPartition_RunningSlot();
+    const bool trial =
+        (0U != (p_record->flags & EEPROM_BOOT_RECORD_FLAG_PENDING)) ||
+        (0U != (p_record->cm4_flags & EEPROM_BOOT_RECORD_FLAG_CM4_PENDING));
+    return !trial && (FLASH_SLOT_INVALID != local) &&
+           (local == p_record->active_slot) &&
+           ((FLASH_CORE_CM7 == core) ||
+            (CM4BootMgr_TargetSlot() == p_record->cm4_active_slot));
+}
+
+/** GET_INFO selects the core only until BEGIN_SESSION locks the target. */
 static ota_status_t OTAManager_Select(
                                     const ota_frame_t * const           p_frame,
                                     uint8_t           * const          p_output
                                                                               )
 {
-    /********** 1. Resolve the linked application *********/
-    const flash_slot_t running = FlashPartition_RunningSlot();
+    const bool info = (OTA_CMD_GET_INFO == p_frame->command);
+    flash_core_t core = sg_session.core;
+    if (info)
+    {
+        core = ((1U == p_frame->payload_bytes) &&
+                (OTA_CORE_CM4 == p_frame->p_payload[0])) ?
+               FLASH_CORE_CM4 : FLASH_CORE_CM7;
+        if ((OTA_STATE_IDLE != sg_session.state) && (sg_session.core != core))
+        {
+            return OTA_STATUS_ERR_BUSY;
+        }
+    }
+
+    const bool cm4 = (FLASH_CORE_CM4 == core);
+    const ota_cm4_state_t state = OTACoordinator_State();
+    if (cm4 && ((OTA_CM4_OFFLINE == state) || (OTA_CM4_FAULT == state) ||
+                (!info && (OTA_CM4_READY != state))))
+    {
+        return OTA_STATUS_ERR_BUSY;
+    }
+    const flash_slot_t running = cm4 ? CM4BootMgr_TargetSlot() :
+                                       FlashPartition_RunningSlot();
     const flash_slot_t inactive = FlashPartition_InactiveSlot(running);
     const flash_partition_t * const p_target =
-        FlashPartition_GetInfo(FLASH_CORE_CM7, inactive);
+        FlashPartition_GetInfo(core, inactive);
     if ((FLASH_SLOT_INVALID == running) || (NULL == p_target) ||
         (running == inactive))
     {
@@ -214,24 +275,29 @@ static ota_status_t OTAManager_Select(
         return OTA_STATUS_ERR_FLASH;
     }
 
-    /********* 2. Queries never change the session ********/
-    if (OTA_CMD_GET_INFO == p_frame->command)
+    if (info)
     {
-        OTAManager_Info(&p_output[1], running, inactive, p_target->base,
+        OTAManager_Info(core, &p_output[1], running, inactive, p_target->base,
                         &record);
+        if (OTA_STATE_IDLE == sg_session.state)
+        {
+            sg_session.core = core;
+            sg_session.last_ms = HAL_GetTick();
+        }
         return OTA_STATUS_OK;
     }
 
-    /******** 3. Protect the confirmed rollback slot ******/
-    if (((record.flags & EEPROM_BOOT_RECORD_FLAG_PENDING) != 0U) ||
-        (record.active_slot != running))
+    if (!OTAManager_Allowed(core, &record) ||
+        ((OTA_STATE_SESSION == sg_session.state) &&
+         (p_target != sg_session.p_target)))
     {
         return OTA_STATUS_ERR_BUSY;
     }
 
-    /********* 4. Match the host nonce and UID CRC ********/
+    /* Preserve the legacy CM7 token. Separate CM4 retries by target base. */
     const uint32_t mix = OTAManager_ReadWord(p_frame->p_payload) ^
-                         HAL_GetUIDw0() ^ HAL_GetUIDw1() ^ HAL_GetUIDw2();
+                         HAL_GetUIDw0() ^ HAL_GetUIDw1() ^ HAL_GetUIDw2() ^
+                         (cm4 ? p_target->base : 0U);
     uint32_t token = 0U;
     if (CRC_STATUS_OK != CRC_Calculate32IsoHdlc(
             (const uint8_t *)&mix, sizeof(mix), &token))
@@ -246,6 +312,8 @@ static ota_status_t OTAManager_Select(
     sg_session = (ota_session_t)
     {
         .state    = OTA_STATE_SESSION,
+        .core     = core,
+        .running  = running,
         .p_target =          p_target,
         .token    =             token,
         .last_ms  =     HAL_GetTick(),
@@ -261,14 +329,13 @@ static ota_status_t OTAManager_Select(
  */
 static ota_status_t OTAManager_Fail(const ota_status_t status)
 {
-    OTAManager_Reset();
-    return status;
+    return OTAManager_Reset() ? status : OTA_STATUS_ERR_TIMEOUT;
 }
 
 /**
  * @brief Recheck the live partition and shared record before either commit.
  * @param[out] p_record : Latest record, also preserving the CM4 fields.
- * @param[out] p_target : Inactive CM7 slot bound to this session.
+ * @param[out] p_target : Inactive slot bound to this session.
  * @return OK only when no trial or rollback image is at risk.
  */
 static ota_status_t OTAManager_LoadTarget(
@@ -276,10 +343,12 @@ static ota_status_t OTAManager_LoadTarget(
                                     flash_slot_t         * const       p_target
                                                                               )
 {
-    const flash_slot_t running = FlashPartition_RunningSlot();
-    const flash_slot_t target  = FlashPartition_InactiveSlot(running);
-    if ((FLASH_SLOT_INVALID == target) ||
-        (sg_session.p_target != FlashPartition_GetInfo(FLASH_CORE_CM7, target)))
+    const flash_core_t core = sg_session.core;
+    const flash_slot_t running = (FLASH_CORE_CM4 == core) ?
+        CM4BootMgr_TargetSlot() : FlashPartition_RunningSlot();
+    const flash_slot_t target = FlashPartition_InactiveSlot(running);
+    if ((running != sg_session.running) || (FLASH_SLOT_INVALID == target) ||
+        (sg_session.p_target != FlashPartition_GetInfo(core, target)))
     {
         return OTA_STATUS_ERR_STATE;
     }
@@ -289,10 +358,7 @@ static ota_status_t OTAManager_LoadTarget(
     {
         return OTA_STATUS_ERR_FLASH;
     }
-    /* Do not race a boot confirmation on either core's shared record. */
-    if ((running != p_record->active_slot) ||
-        (0U != (p_record->flags & EEPROM_BOOT_RECORD_FLAG_PENDING)) ||
-        (0U != (p_record->cm4_flags & EEPROM_BOOT_RECORD_FLAG_CM4_PENDING)))
+    if (!OTAManager_Allowed(core, p_record))
     {
         return OTA_STATUS_ERR_BUSY;
     }
@@ -320,24 +386,34 @@ static ota_status_t OTAManager_Erase(const uint32_t size)
     /********** 2. Validate before changing EEPROM ********/
     const firmware_image_t image =
     {
-        .core       = FLASH_CORE_CM7,
+        .core       = sg_session.core,
         .slot       =         target,
         .size_bytes =           size,
     };
+    if (FLASH_CORE_CM4 == image.core)
+    {
+        if (!OTACoordinator_Begin(OTA_CM4_MAX_HOLD_MS))
+        {
+            return OTAManager_Fail(OTA_STATUS_ERR_BUSY);
+        }
+        sg_session.held_ms = HAL_GetTick();
+        sg_session.held = true;
+    }
     const firmware_writer_status_t status =
-        FirmwareWriter_Prepare(&image, FlashPartition_RunningSlot());
+        FirmwareWriter_Prepare(&image, sg_session.running);
     if (FIRMWARE_WRITER_ERROR_SIZE == status)
     {
-        return OTA_STATUS_ERR_PARAM;
+        return OTAManager_Fail(OTA_STATUS_ERR_PARAM);
     }
     if (FIRMWARE_WRITER_OK != status)
     {
         return OTAManager_Fail(OTA_STATUS_ERR_STATE);
     }
 
-    /* Skip needless EEPROM writes on a restart after interruption. */
-    if ((0U != record.app_size[target]) || (0U != record.app_crc[target]) ||
-        (0U != record.app_version[target]))
+    /* The Bank 2 writer clears only CM4 metadata under the held lock. */
+    if ((FLASH_CORE_CM7 == image.core) &&
+        ((0U != record.app_size[target]) || (0U != record.app_crc[target]) ||
+         (0U != record.app_version[target])))
     {
         if (EEPROM_BOOT_RECORD_OK !=
             EEPROMBootRecord_ClearSlotImage(&record, target))
@@ -515,15 +591,26 @@ static ota_status_t OTAManager_Verify(const ota_frame_t * const p_frame)
         return OTAManager_Fail((FIRMWARE_WRITER_ERROR_CRC == status) ?
                                OTA_STATUS_ERR_VERIFY : OTA_STATUS_ERR_FLASH);
     }
-    if (FLASH_PARTITION_OK != FlashPartition_CheckSlot(FLASH_CORE_CM7, target))
+    if (FLASH_PARTITION_OK != FlashPartition_CheckSlot(sg_session.core, target))
     {
         return OTAManager_Fail(OTA_STATUS_ERR_VERIFY);
     }
 
     /********* 3. Keep the confirmed slot unchanged *******/
     /* SetPending verifies the new EEPROM copy before publishing it. */
-    if (EEPROM_BOOT_RECORD_OK != EEPROMBootRecord_SetPending(
-            &record, target, sg_session.size, crc, OTA_IMAGE_VERSION))
+    /* The old CM4 image can run again once Bank 2 is idle. Do not arm a
+     * trial if the peer cannot acknowledge release. */
+    if (!OTAManager_Release())
+    {
+        return OTAManager_Fail(OTA_STATUS_ERR_TIMEOUT);
+    }
+    const bool cm4 = (FLASH_CORE_CM4 == sg_session.core);
+    const eeprom_boot_record_status_t saved = cm4 ?
+        EEPROMBootRecord_SetCM4Pending(&record, target, sg_session.size, crc,
+                                       OTA_IMAGE_VERSION) :
+        EEPROMBootRecord_SetPending(&record, target, sg_session.size, crc,
+                                    OTA_IMAGE_VERSION);
+    if (EEPROM_BOOT_RECORD_OK != saved)
     {
         return OTAManager_Fail(OTA_STATUS_ERR_FLASH);
     }
@@ -567,7 +654,7 @@ static ota_status_t OTAManager_Dispatch(
         case OTA_CMD_GET_INFO:
             /* Legacy hosts omit the core. Qt sends 0 for CM7, 1 for CM4. */
             if ((length > 1U) || ((1U == length) &&
-                                  (0U != p_frame->p_payload[0])))
+                                  (OTA_CORE_CM4 < p_frame->p_payload[0])))
             {
                 return OTA_STATUS_ERR_PARAM;
             }
@@ -619,8 +706,7 @@ static ota_status_t OTAManager_Dispatch(
             {
                 return OTA_STATUS_ERR_PARAM;
             }
-            OTAManager_Reset();
-            return OTA_STATUS_OK;
+            return OTAManager_Reset() ? OTA_STATUS_OK : OTA_STATUS_ERR_TIMEOUT;
 
         case OTA_CMD_RESET:
             /* Qt sends RESET without a token after successful verification. */

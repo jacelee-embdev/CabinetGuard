@@ -68,10 +68,12 @@ C_SOURCES =  \
 ../../CM7/01_APP/07_OTA/ota_task.c \
 ../../CM7/01_APP/07_OTA/ota_protocol.c \
 ../../CM7/01_APP/07_OTA/ota_manager.c \
+../../CM7/01_APP/07_OTA/ota_coordinator.c \
 ../../Common/03_Middlewares_User/00_Port/Debug/debug.c \
 ../../Common/01_APP/02_FlashPartitionMgr/flash_partition_mgr.c \
 ../../Common/01_APP/03_CM4BootIPC/cm4_boot_ipc.c \
 ../../Common/01_APP/04_CM4HeartbeatIPC/cm4_heartbeat_ipc.c \
+../../Common/01_APP/05_CM4HoldIPC/cm4_hold_ipc.c \
 ../../Common/01_APP/01_EEPROMPartitionMgr/eeprom_partition_mgr.c \
 ../../Common/03_Middlewares_User/00_Port/SystemView/system_view.c \
 ../../Common/03_Middlewares_User/CRC/crc.c \
@@ -213,6 +215,7 @@ C_INCLUDES =  \
 -I../../Common/01_APP/02_FlashPartitionMgr \
 -I../../Common/01_APP/03_CM4BootIPC \
 -I../../Common/01_APP/04_CM4HeartbeatIPC \
+-I../../Common/01_APP/05_CM4HoldIPC \
 -I../../Common/01_APP/01_EEPROMPartitionMgr \
 -I../../Common/02_System/Config \
 -I../../Common/03_Middlewares_User/00_Port/SystemView \

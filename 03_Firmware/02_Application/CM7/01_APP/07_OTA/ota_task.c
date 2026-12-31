@@ -20,7 +20,7 @@
  * space. Clear partial data on disconnect. After committing a trial, wait
  * for the tagged response to reach SEND_OK or the reboot deadline.
  *
- * @version v0.8.8 2026-12-31
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! The watchdog task initializes EasyLogger first.
  *
@@ -223,7 +223,19 @@ static void OTA_Reply(const ota_frame_t * const p_frame)
     if (!committed && OTAManager_Verified())
     {
         sg_commit_tick = xTaskGetTickCount();
+#if DEBUG_LOG_ENABLE
+        log_i("CM%u trial saved. Waiting for SEND_OK before reset.",
+              (OTA_CORE_CM4 == OTAManager_Core()) ? 4U : 7U);
+#endif  /* DEBUG_LOG_ENABLE */
     }
+#if DEBUG_LOG_ENABLE
+    else if ((OTA_STATUS_OK == p_payload[0]) &&
+             (OTA_CMD_BEGIN_SESSION == p_frame->command))
+    {
+        log_i("CM%u OTA session started.",
+              (OTA_CORE_CM4 == OTAManager_Core()) ? 4U : 7U);
+    }
+#endif  /* DEBUG_LOG_ENABLE */
     sg_reply.reboot_reply = (OTA_STATUS_OK == p_payload[0]) &&
                             ((OTA_CMD_VERIFY == p_frame->command) ||
                              (OTA_CMD_RESET == p_frame->command));
@@ -317,7 +329,7 @@ void OTA_TaskEntry(void * const p_argument)
 
     /*************** 1. Report task startup ***************/
 #if DEBUG_LOG_ENABLE
-    log_i("CM7 OTA task started. Idle wait=%lu ms.",
+    log_i("CM7/CM4 OTA task started. Idle wait=%lu ms.",
           (unsigned long)OTA_IDLE_WAIT_MS);
 
     /* Sample after the first log call has used the task stack. */
@@ -340,7 +352,13 @@ void OTA_TaskEntry(void * const p_argument)
                 vTaskDelay(pdMS_TO_TICKS(OTA_ACTIVE_WAIT_MS));
                 continue;
             }
-            OTAManager_Reset();
+            /* Release from the OTA owner task before accepting a new peer. */
+            if (!OTAManager_Reset())
+            {
+#if DEBUG_LOG_ENABLE
+                log_e("CM4 release failed after disconnect.");
+#endif  /* DEBUG_LOG_ENABLE */
+            }
             sg_used = 0U;
             if ((pdPASS != xQueueReset(sg_p_rx)) ||
                 (pdPASS != xQueueReset(sg_p_tx)))
@@ -354,7 +372,8 @@ void OTA_TaskEntry(void * const p_argument)
         const TickType_t wait = OTAManager_Verified() ?
                                 pdMS_TO_TICKS(OTA_ACTIVE_WAIT_MS) :
                                 pdMS_TO_TICKS(OTA_IDLE_WAIT_MS);
-        if (pdPASS == xQueueReceive(sg_p_rx, &block, wait))
+        if ((pdPASS == xQueueReceive(sg_p_rx, &block, wait)) &&
+            !atomic_load(&sg_reset))
         {
             OTA_ProcessBlock(&block);
         }

@@ -18,7 +18,7 @@
  * valid copy before changing either core's state. Save to the older or
  * invalid copy so the other copy remains available during a write.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! Keep both firmware projects byte-compatible.
  *       A single writer must own the entire load, update and save sequence.
@@ -202,6 +202,18 @@ int EEPROMBootRecord_SlotImageValid(
 eeprom_boot_record_status_t EEPROMBootRecord_ClearSlotImage(
                                     eeprom_boot_record_t * const       p_record,
                                     flash_slot_t                           slot
+                                                                              );
+
+/**
+ * @brief Clear only the inactive CM4 image details before Bank 2 erasure.
+ * @param[in] running : Confirmed CM4 slot.
+ * @param[in] target  : Opposite slot selected for writing.
+ * @return Error on unreadable copies, slot mismatch, trial or save failure.
+ * @note Called by the CM7 writer while it owns a confirmed CM4 hold.
+ */
+eeprom_boot_record_status_t EEPROMBootRecord_ClearCM4SlotImage(
+                                    flash_slot_t                        running,
+                                    flash_slot_t                         target
                                                                               );
 
 /**

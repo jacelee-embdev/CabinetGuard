@@ -8,7 +8,7 @@
  * - cm4_boot_mgr.h
  * - stdint.h
  * - stm32h7xx_hal.h
- * - cm4_boot_ipc.h, cm4_heartbeat_ipc.h, eeprom_partition_mgr.h
+ * - cm4_boot_ipc.h, cm4_heartbeat_ipc.h, cm4_hold_ipc.h, eeprom_partition_mgr.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -36,6 +36,7 @@
 
 #include "cm4_boot_ipc.h"         /* User modules                             */
 #include "cm4_heartbeat_ipc.h"
+#include "cm4_hold_ipc.h"
 #include "eeprom_partition_mgr.h"
 
 /********************************** Includes **********************************/
@@ -177,6 +178,7 @@ cm4_boot_mgr_status_t CM4BootMgr_Start(const uint32_t timeout_ms)
     sg_attempt.started_ms =          HAL_GetTick();
     sg_attempt.state      = CM4_BOOT_MGR_WAIT_ALIVE;
     CM4HeartbeatIPC_Init();
+    CM4HoldIPC_Init();
     HAL_RCCEx_EnableBootCore(RCC_BOOT_C2);
 
     return sg_attempt.state;

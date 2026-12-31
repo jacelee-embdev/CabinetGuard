@@ -9,7 +9,7 @@
  * - FreeRTOS.h, task.h
  * - main.h, debug.h, elog.h, elog_init.h
  * - bsp_watchdog.h, eeprom_partition_mgr.h, flash_partition_mgr.h
- * - cm4_boot_mgr.h, cm4_heartbeat_ipc.h
+ * - cm4_boot_mgr.h, cm4_heartbeat_ipc.h, ota_coordinator.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -19,9 +19,10 @@
  *
  * Poll CM4 startup before feeding IWDG1. Stop feeding on a failed CM4 trial
  * when the boot manager requests a reset. Monitor CM4 after its boot reply
- * even during the CM7 grace period. A stale CM4 counter stops all feeds.
+ * even during the CM7 grace period. Only a bounded, confirmed OTA hold
+ * may replace heartbeat monitoring with the coordinator's deadline.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! One task owns boot confirmation and IWDG1 refresh.
  *
@@ -49,6 +50,7 @@
 #include "flash_partition_mgr.h"
 #include "cm4_boot_mgr.h"
 #include "cm4_heartbeat_ipc.h"
+#include "ota_coordinator.h"
 
 /********************************** Includes **********************************/
 
@@ -178,6 +180,27 @@ static void Watchdog_CheckCM4(void)
     if ((CM4_BOOT_MGR_RUNNING == state) || (CM4_BOOT_MGR_CONFIRMED == state))
     {
         const uint32_t counter = CM4HeartbeatIPC_Read();
+        const ota_cm4_watch_t action = OTACoordinator_Supervise(counter);
+        if (OTA_CM4_PAUSE == action)
+        {
+            return;
+        }
+        if (OTA_CM4_RESUMED == action)
+        {
+            Watchdog_ResetCM4Heartbeat(counter);
+#if DEBUG_LOG_ENABLE
+            log_i("CM4 heartbeat supervision resumed, count=%lu.",
+                  (unsigned long)counter);
+#endif  /* DEBUG_LOG_ENABLE */
+            return;
+        }
+        if (OTA_CM4_FAILED == action)
+        {
+#if DEBUG_LOG_ENABLE
+            log_e("CM4 hold or recovery failed. Stopping IWDG1 refresh.");
+#endif  /* DEBUG_LOG_ENABLE */
+            Watchdog_StopFeeding();
+        }
         if (BSP_WDG_HEALTHY != Watchdog_CheckCM4Heartbeat(counter))
         {
             Watchdog_StopFeeding();
@@ -267,6 +290,7 @@ void Watchdog_TaskEntry(void * const p_argument)
 
         /******** 3. Confirm once after a stable trial **********/
         if ((0U == checked_record) && (0U == in_grace) &&
+            (OTACoordinator_State() <= OTA_CM4_READY) &&
             ((now - stable_since) >= pdMS_TO_TICKS(WDG_CONFIRM_MS)))
         {
             Watchdog_ConfirmBoot();
