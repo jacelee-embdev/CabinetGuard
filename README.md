@@ -4,35 +4,50 @@
 
 # CabinetGuard
 
-CabinetGuard is an environmental monitoring project for a single equipment cabinet, built around the dual-core STM32H757XIH6 (CM7 and CM4). Each core runs FreeRTOS and has its own A/B application slots. CM7 receives firmware updates through the W5500, manages startup, and monitors both cores.
+CabinetGuard is an environmental monitor for a single equipment cabinet, built around the STM32H757XIH6. The project aims to monitor temperature, humidity, and water leaks even when the network is down. The touchscreen will distinguish environmental alarms from sensor faults. The device will record when each alarm starts and clears so maintenance staff can export the logs over Ethernet.
 
-[Bootloader · Flash layout and startup](03_Firmware/01_Bootloader/README.md) · [Application · Builds and network updates](03_Firmware/02_Application/README.md)
-
-## Dual-Core Startup and Firmware Updates
-
-At power-on, the CM7 bootloader selects the CM7 application using the boot record in EEPROM. The CM7 application writes the target CM4 slot to shared memory and releases CM4. The CM4 BootStub validates the request and jumps to the selected image. The CM4 application reports its running slot and sends periodic heartbeats.
-
-For **CM7 network updates**, the board connects to the Qt host and writes the incoming firmware to the inactive CM7 slot. After verifying the image, the board resets automatically and boots the new image on a trial basis. The application confirms the new slot after a period of stable operation. If two trial boots go unconfirmed, the board rolls back to the previous slot.
-
-## Hardware Verification
-
-| Test | Result |
-| --- | --- |
-| Dual-core startup | Each core can boot from either slot. CM7 receives the startup acknowledgment and periodic heartbeats from CM4. |
-| Network updates | CM7 completed both A → B and B → A updates. The newly confirmed slot remained active after a power cycle. |
-| Recovery | The device rejected oversized images, images linked for the wrong slot, and images with an incorrect CRC32. The original slot remained bootable after an interrupted transfer or power loss during a partial update. |
+> **Dual-core OTA updates passed on-board functional tests.** The Cortex-M7 (CM7) connects to a PC's TCP server through the W5500. Each update writes the inactive slot of either CM7 or Cortex-M4 (CM4). Both cores restart, and the other core keeps its original slot. If two trial boots go unconfirmed, the system returns the target core to its last confirmed slot.
 
 ## Project Layout
 
-| Directory | Contents |
-| --- | --- |
-| [01_Project_Management](01_Project_Management/) | Requirements, design, hardware selection, and test plans |
-| [02_Reference](02_Reference/) | Reference material for the MCU, development board, memory, and peripherals |
-| [03_Firmware/01_Bootloader](03_Firmware/01_Bootloader/README.md) | Two boot images, the CM7 bootloader and the CM4 BootStub |
-| [03_Firmware/02_Application](03_Firmware/02_Application/README.md) | A and B application images for CM7 and CM4 |
-| [04_Tools](04_Tools/) | [CM7 OTA acceptance script and test report](04_Tools/OTA/README.md) |
+```text
+CabinetGuard/
+├── 01_Project_Management/               Requirements, design and test plans
+│   ├── 01_需求分析/                     Requirements
+│   ├── 02_功能定义与功能图谱/           Features and functional map
+│   ├── 03_技术方案分析与制定/           Technical design
+│   ├── 04_硬件选型/                     Hardware selection
+│   ├── 05_设计风险分析/                 Design risk assessment
+│   └── 06_开发计划与测试规划/           Development and test plans
+│       ├── 01_总览/                     Roadmap and interface assignments
+│       └── 02_Bootloader与OTA开发/      Bootloader and OTA design
+├── 02_Reference/                        Hardware references
+│   ├── 01_MCU/
+│   ├── 02_Development_Board/
+│   ├── 03_SDRAM/
+│   ├── 04_SD_NAND/
+│   ├── 05_W5500/
+│   ├── 06_LCD_Touch/
+│   ├── 07_Temperature_Humidity/
+│   ├── 08_Water_Leak/
+│   ├── 09_EEPROM/
+│   └── 10_RS485/
+├── 03_Firmware/                         Embedded firmware
+│   ├── 01_Bootloader/                   CM7 Bootloader and CM4 BootStub
+│   └── 02_Application/                  Dual-core FreeRTOS application and OTA over W5500
+└── 04_Tools/                            Reserved for project tools
+```
 
-[Development roadmap](01_Project_Management/06_开发计划与测试规划/01_总览/CabinetGuard_版本开发计划.md) · [Boot and update diagrams](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/)
+[Development roadmap](01_Project_Management/06_开发计划与测试规划/01_总览/CabinetGuard_版本开发计划.md) · [Boot and update diagrams](01_Project_Management/06_开发计划与测试规划/02_Bootloader与OTA开发/) · [Hardware references](02_Reference/)
+
+## Dual-Core Startup and Firmware Builds
+
+The [CM7 Bootloader](03_Firmware/01_Bootloader/README.md) uses the EEPROM boot record to select and start the CM7 application. The [CM7 application](03_Firmware/02_Application/README.md) then selects a slot for CM4, and the BootStub starts the CM4 application. Each core has its own A/B slots. A full build produces two boot images and four application images.
+
+## Hardware Verification
+
+- The Qt host updated CM4 from B to A and back, then CM7 from A to B and back. All four boots were confirmed. The board finished on CM7 A and CM4 B.
+- Hardware tests also covered disconnects, invalid images, CRC failures, failed trial boots on both cores, and recovery after a power cut partway through a CM4 transfer. See the [Application test procedure and results](03_Firmware/02_Application/README.md#qt-ota-tests).
 
 ## License
 

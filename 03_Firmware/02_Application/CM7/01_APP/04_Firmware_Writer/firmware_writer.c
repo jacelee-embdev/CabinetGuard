@@ -9,7 +9,8 @@
  * - stddef.h, stdint.h, string.h
  * - stm32h7xx.h
  * - crc.h
- * - bsp_flash.h, flash_layout.h
+ * - bsp_flash.h, flash_layout.h, eeprom_partition_mgr.h, ota_coordinator.h
+ * - FreeRTOS.h, task.h
  *
  * @author Jace | Development Dept. | JesMicro
  *
@@ -22,7 +23,7 @@
  * Check the staged prefix and the Flash body as one CRC stream, then use
  * the BSP's verified write to commit the exact prefix used in the CRC.
  *
- * @version v0.8.8 2026-12-31
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! A committed image still needs boot selection.
  *
@@ -38,10 +39,14 @@
 
 #include "stm32h7xx.h"            /* MCU SDK / HAL                            */
 
+#include "FreeRTOS.h"
+#include "task.h"
 #include "crc.h"                  /* Middleware                               */
 
 #include "bsp_flash.h"            /* User modules                             */
 #include "flash_layout.h"
+#include "eeprom_partition_mgr.h"
+#include "ota_coordinator.h"
 
 /********************************** Includes **********************************/
 
@@ -71,6 +76,9 @@ typedef enum writer_stage
 typedef struct firmware_session
 {
     writer_stage_t                                   stage; /* Write phase.   */
+    TaskHandle_t                                     owner; /* CM7 caller.    */
+    uint32_t                                       hold_id; /* CM4 hold only. */
+    flash_slot_t                                   running; /* Peer or local. */
     const flash_partition_t *                       p_slot; /* NULL if idle.  */
     firmware_image_t                                 image; /* Target image.  */
     uint32_t                                      received; /* Bytes taken.   */
@@ -88,6 +96,34 @@ static firmware_session_t sg_writer = {0};
 
 /**************************** Function Definitions ****************************/
 
+/** An old Bank 2 transfer must not continue under a later hold. */
+static bool FirmwareWriter_Access(void)
+{
+    return (FLASH_CORE_CM7 == sg_writer.image.core) ||
+           ((0U != sg_writer.hold_id) &&
+            (sg_writer.hold_id ==
+             OTACoordinator_CM4Access(sg_writer.image.slot)));
+}
+
+/** The network and RTT tasks can reach the same non-reentrant writer. */
+static firmware_writer_status_t FirmwareWriter_Check(const writer_stage_t stage)
+{
+    taskENTER_CRITICAL();
+    const bool owns = (sg_writer.owner == xTaskGetCurrentTaskHandle()) &&
+                      (stage == sg_writer.stage);
+    taskEXIT_CRITICAL();
+    if (!owns)
+    {
+        return FIRMWARE_WRITER_ERROR_STATE;
+    }
+    if (!FirmwareWriter_Access())
+    {
+        FirmwareWriter_Abort();
+        return FIRMWARE_WRITER_ERROR_PROTECTED;
+    }
+    return FIRMWARE_WRITER_OK;
+}
+
 /**
  * @brief Close the current transfer without modifying Flash.
  *
@@ -98,10 +134,16 @@ static firmware_session_t sg_writer = {0};
  */
 void FirmwareWriter_Abort(void)
 {
-    /******* 1. Drop the target and reset progress ********/
-    sg_writer.stage    = WRITER_IDLE;
-    sg_writer.p_slot   =        NULL;
-    sg_writer.received =          0U;
+    taskENTER_CRITICAL();
+    if (sg_writer.owner == xTaskGetCurrentTaskHandle())
+    {
+        sg_writer.stage    = WRITER_IDLE;
+        sg_writer.owner    = NULL;
+        sg_writer.p_slot   = NULL;
+        sg_writer.hold_id  = 0U;
+        sg_writer.received = 0U;
+    }
+    taskEXIT_CRITICAL();
 }
 
 /**
@@ -116,10 +158,6 @@ firmware_writer_status_t FirmwareWriter_Prepare(
                                                                                )
 {
     /***** 1. Require an idle writer and valid input ******/
-    if (WRITER_IDLE != sg_writer.stage)
-    {
-        return FIRMWARE_WRITER_ERROR_STATE;
-    }
     if (NULL == p_image)
     {
         return FIRMWARE_WRITER_ERROR_ARGUMENT;
@@ -150,30 +188,72 @@ firmware_writer_status_t FirmwareWriter_Prepare(
         return FIRMWARE_WRITER_ERROR_PROTECTED;
     }
 
-    sg_writer.image  =           image;
-    sg_writer.p_slot =          p_slot;
-    sg_writer.stage  = WRITER_PREPARED;
+    uint32_t hold_id = 0U;
+    if (FLASH_CORE_CM4 == image.core)
+    {
+        hold_id = OTACoordinator_CM4Access(image.slot);
+        if ((0U == hold_id) || (BSP_FLASH_BANK_2 != p_slot->bank))
+        {
+            return FIRMWARE_WRITER_ERROR_PROTECTED;
+        }
+    }
+
+    taskENTER_CRITICAL();
+    if (WRITER_IDLE != sg_writer.stage)
+    {
+        taskEXIT_CRITICAL();
+        return FIRMWARE_WRITER_ERROR_STATE;
+    }
+    sg_writer.owner   = xTaskGetCurrentTaskHandle();
+    sg_writer.hold_id = hold_id;
+    sg_writer.running = running;
+    sg_writer.image   = image;
+    sg_writer.p_slot  = p_slot;
+    sg_writer.stage   = WRITER_PREPARED;
+    taskEXIT_CRITICAL();
     return FIRMWARE_WRITER_OK;
 }
 
 /**
- * @brief Erase the prepared slot once the caller has cleared its metadata.
+ * @brief Check the hold and invalidate CM4 metadata before erasure.
  * @return Writer result. An erase error invalidates the prepared target.
  */
 firmware_writer_status_t FirmwareWriter_Erase(void)
 {
-    if (WRITER_PREPARED != sg_writer.stage)
+    const firmware_writer_status_t check = FirmwareWriter_Check(WRITER_PREPARED);
+    if (FIRMWARE_WRITER_OK != check)
     {
-        return FIRMWARE_WRITER_ERROR_STATE;
+        return check;
     }
 
     const flash_partition_t * const p_slot = sg_writer.p_slot;
-    const flash_status_t status = Flash_EraseSectors(
-        p_slot->bank, p_slot->first_sector, p_slot->last_sector);
-    if (BSP_FLASH_OK != status)
+    if (FLASH_CORE_CM4 == sg_writer.image.core)
     {
-        FirmwareWriter_Abort();
-        return FIRMWARE_WRITER_ERROR_ERASE;
+        const flash_slot_t target = sg_writer.image.slot;
+        if (EEPROM_BOOT_RECORD_OK !=
+            EEPROMBootRecord_ClearCM4SlotImage(sg_writer.running, target))
+        {
+            FirmwareWriter_Abort();
+            return FIRMWARE_WRITER_ERROR_RECORD;
+        }
+    }
+    /* Keep Bank 1's original single request. Recheck Bank 2 per sector. */
+    uint32_t first = p_slot->first_sector;
+    while (first <= p_slot->last_sector)
+    {
+        if (!FirmwareWriter_Access())
+        {
+            FirmwareWriter_Abort();
+            return FIRMWARE_WRITER_ERROR_PROTECTED;
+        }
+        const uint32_t last = (FLASH_CORE_CM4 == sg_writer.image.core) ?
+                              first : p_slot->last_sector;
+        if (BSP_FLASH_OK != Flash_EraseSectors(p_slot->bank, first, last))
+        {
+            FirmwareWriter_Abort();
+            return FIRMWARE_WRITER_ERROR_ERASE;
+        }
+        first = last + 1U;
     }
 
     sg_writer.stage = WRITER_ERASED;
@@ -187,11 +267,11 @@ firmware_writer_status_t FirmwareWriter_Erase(void)
  */
 firmware_writer_status_t FirmwareWriter_Start(const uint32_t crc32)
 {
-    if (WRITER_ERASED != sg_writer.stage)
+    const firmware_writer_status_t check = FirmwareWriter_Check(WRITER_ERASED);
+    if (FIRMWARE_WRITER_OK != check)
     {
-        return FIRMWARE_WRITER_ERROR_STATE;
+        return check;
     }
-
     sg_writer.image.crc32 =          crc32;
     sg_writer.received    =             0U;
     sg_writer.stage       = WRITER_WRITING;
@@ -301,9 +381,10 @@ firmware_writer_status_t FirmwareWriter_Write(
                                                                                )
 {
     /********* 1. Validate the session and source *********/
-    if (WRITER_WRITING != sg_writer.stage)
+    const firmware_writer_status_t check = FirmwareWriter_Check(WRITER_WRITING);
+    if (FIRMWARE_WRITER_OK != check)
     {
-        return FIRMWARE_WRITER_ERROR_STATE;
+        return check;
     }
     if (NULL == p_data)
     {
@@ -361,6 +442,11 @@ firmware_writer_status_t FirmwareWriter_Write(
         {
             /*** 3.4 Write payload ****/
             /* The BSP fills unused lanes of the last word with 0xFF. */
+            if (!FirmwareWriter_Access())
+            {
+                FirmwareWriter_Abort();
+                return FIRMWARE_WRITER_ERROR_PROTECTED;
+            }
             const flash_status_t status = Flash_Write(
                 sg_writer.p_slot->base + base, p_word, index + count);
             if (BSP_FLASH_OK != status)
@@ -388,9 +474,10 @@ firmware_writer_status_t FirmwareWriter_Compare(
                                     const uint32_t                       length
                                                                                )
 {
-    if (WRITER_WRITING != sg_writer.stage)
+    const firmware_writer_status_t check = FirmwareWriter_Check(WRITER_WRITING);
+    if (FIRMWARE_WRITER_OK != check)
     {
-        return FIRMWARE_WRITER_ERROR_STATE;
+        return check;
     }
     if ((NULL == p_data) || (0U == length))
     {
@@ -465,9 +552,10 @@ firmware_writer_status_t FirmwareWriter_Compare(
 firmware_writer_status_t FirmwareWriter_Finish(void)
 {
     /*********** 1. Require a complete transfer ***********/
-    if (WRITER_WRITING != sg_writer.stage)
+    const firmware_writer_status_t check = FirmwareWriter_Check(WRITER_WRITING);
+    if (FIRMWARE_WRITER_OK != check)
     {
-        return FIRMWARE_WRITER_ERROR_STATE;
+        return check;
     }
     if (sg_writer.received != sg_writer.image.size_bytes)
     {
@@ -516,6 +604,11 @@ firmware_writer_status_t FirmwareWriter_Finish(void)
     }
 
     /********* 5. Commit the first word and close *********/
+    if (!FirmwareWriter_Access())
+    {
+        FirmwareWriter_Abort();
+        return FIRMWARE_WRITER_ERROR_PROTECTED;
+    }
     /* Flash_Write verifies the exact first word used in the CRC. */
     const flash_status_t status =
         Flash_Write(base, p_head, BSP_FLASH_WORD_BYTES);

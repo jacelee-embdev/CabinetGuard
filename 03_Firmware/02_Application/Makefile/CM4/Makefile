@@ -46,10 +46,12 @@ C_SOURCES =  \
 ../../CM4/Core/Src/main.c \
 ../../CM4/01_APP/01_OS_Init/os_init.c \
 ../../CM4/01_APP/02_Heartbeat_Task/heartbeat_task.c \
+../../CM4/01_APP/03_Hold_Task/hold_task.c \
 ../../Common/03_Middlewares_User/00_Port/Debug/debug.c \
 ../../Common/01_APP/02_FlashPartitionMgr/flash_partition_mgr.c \
 ../../Common/01_APP/03_CM4BootIPC/cm4_boot_ipc.c \
 ../../Common/01_APP/04_CM4HeartbeatIPC/cm4_heartbeat_ipc.c \
+../../Common/01_APP/05_CM4HoldIPC/cm4_hold_ipc.c \
 ../../Common/03_Middlewares_User/00_Port/SystemView/system_view.c \
 ../../Common/03_Middlewares_User/SystemView/Src/SEGGER_SYSVIEW.c \
 ../../Common/03_Middlewares_User/SystemView/Src/SEGGER_SYSVIEW_FreeRTOS.c \
@@ -159,10 +161,12 @@ C_INCLUDES =  \
 -I../../CM4/Core/Inc \
 -I../../CM4/01_APP/01_OS_Init \
 -I../../CM4/01_APP/02_Heartbeat_Task \
+-I../../CM4/01_APP/03_Hold_Task \
 -I../../Common/03_Middlewares_User/00_Port/Debug \
 -I../../Common/01_APP/02_FlashPartitionMgr \
 -I../../Common/01_APP/03_CM4BootIPC \
 -I../../Common/01_APP/04_CM4HeartbeatIPC \
+-I../../Common/01_APP/05_CM4HoldIPC \
 -I../../Common/02_System/Config \
 -I../../Common/03_Middlewares_User/00_Port/SystemView \
 -I../../Common/03_Middlewares_User/SystemView/Inc \

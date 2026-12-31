@@ -17,7 +17,7 @@
  * Check the CM7 task heartbeat and the CM4 progress counter separately.
  * Only the CM7 watchdog task refreshes the hardware counter.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! Normal operation requires the default task.
  *
@@ -85,6 +85,13 @@ watchdog_health_t Watchdog_CheckHealth(void);
  * @note Only the watchdog task calls this after CM4 boot confirmation.
  */
 watchdog_health_t Watchdog_CheckCM4Heartbeat(uint32_t counter);
+
+/**
+ * @brief Restart the CM4 deadline from a verified post-release heartbeat.
+ * @param[in] counter : Fresh CM4 sample observed by the watchdog task.
+ * @note Does not refresh IWDG1 or change CM7 supervision.
+ */
+void Watchdog_ResetCM4Heartbeat(uint32_t counter);
 
 /**
  * @brief Reload the CM7 independent watchdog counter.

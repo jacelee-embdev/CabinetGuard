@@ -9,15 +9,16 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief CM7 OTA session and SOIP v2 command handling.
+ * @brief CM7-owned SOIP v2 sessions for CM7 and CM4 applications.
  *
  * Processing flow:
  *
- * Dispatch one complete request at a time. Poll during idle waits and
- * abort the writer before accepting input from a new TCP connection.
+ * GET_INFO selects a core. BEGIN_SESSION locks its inactive slot until
+ * cancellation, expiry, disconnect or verification. Legacy hosts default
+ * to CM7. Only Bank 2 transfers acquire a CM4 hold.
  * ERASE and DATA are synchronous. END_TRANSFER only checks completeness.
  *
- * @version v0.8.8 2026-12-31
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! Only the OTA task may call this module.
  *
@@ -47,7 +48,7 @@ typedef enum ota_state
     OTA_STATE_RECEIVING,    /* Accept DATA until END_TRANSFER.                */
     OTA_STATE_READY_VERIFY, /* Transfer complete. Await VERIFY.               */
     OTA_STATE_VERIFIED,     /* Trial saved. Await SEND_OK.                    */
-} ota_state_t;  /* CM7 update state */
+} ota_state_t;  /* One transfer at a time across both cores. */
 
 /********************************** Defines ***********************************/
 
@@ -63,10 +64,14 @@ extern "C" {
  */
 bool OTAManager_Verified(void);
 
+/** Return the selected SOIP core for diagnostics on the OTA task. */
+ota_core_t OTAManager_Core(void);
+
 /**
- * @brief Discard an uncommitted transfer without resetting the MCU.
+ * @brief Abort an uncommitted transfer and forget its core selection.
+ * @return False if CM4 failed to acknowledge release.
  */
-void OTAManager_Reset(void);
+bool OTAManager_Reset(void);
 
 /**
  * @brief Expire the session during receive or transmit waits.

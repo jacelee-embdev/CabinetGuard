@@ -18,7 +18,7 @@
  * For TCP input, parse one frame at a time and process its payload
  * before removing the consumed prefix. Retain partial frames across reads.
  *
- * @version v0.8.8 2026-12-30
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! All multi-byte wire fields are little-endian.
  *
@@ -44,6 +44,13 @@
 
 #define OTA_MAX_FRAME_BYTES \
     (OTA_HEADER_BYTES + OTA_MAX_PAYLOAD_BYTES + OTA_CRC_BYTES)
+
+/* GET_INFO uses the Qt wire values, distinct from the Flash core IDs. */
+typedef enum ota_core
+{
+    OTA_CORE_CM7 = 0U,
+    OTA_CORE_CM4 = 1U,
+} ota_core_t;
 
 typedef enum ota_command
 {

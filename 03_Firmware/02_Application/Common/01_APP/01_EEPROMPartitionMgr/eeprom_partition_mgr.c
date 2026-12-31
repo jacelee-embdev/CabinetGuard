@@ -21,7 +21,7 @@
  * or older copy and verify it before publishing a change to the caller.
  * Keep the confirmed slot until the application confirms a trial.
  *
- * @version v0.8.5 2026-12-28
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! Serialize each load, update and save sequence.
  *       Initialize the EEPROM driver before opening the record store.
@@ -504,6 +504,51 @@ eeprom_boot_record_status_t EEPROMBootRecord_ClearSlotImage(
     next.app_size[slot]    = 0U;
     next.app_crc[slot]     = 0U;
     return EEPROMBootRecord_Apply(p_record, &next);
+}
+
+/** Re-read both copies under the writer's exclusive ownership. */
+eeprom_boot_record_status_t EEPROMBootRecord_ClearCM4SlotImage(
+                                    const flash_slot_t                  running,
+                                    const flash_slot_t                   target
+                                                                               )
+{
+    if ((0U == sg_ready) || (FLASH_SLOT_INVALID == target) ||
+        (target != FlashPartition_InactiveSlot(running)))
+    {
+        return EEPROM_BOOT_RECORD_ERROR;
+    }
+
+    /* A write scan rejects I/O errors even when one copy is readable.
+     * Blank devices use the same A/A defaults as EEPROMBootRecord_Load. */
+    eeprom_boot_record_t record = {0};
+    uint16_t offset = 0U;
+    const eeprom_boot_record_status_t status =
+        EEPROMBootRecord_Scan(&record, &offset);
+    if (EEPROM_BOOT_RECORD_ERROR == status)
+    {
+        return EEPROM_BOOT_RECORD_ERROR;
+    }
+    if (EEPROM_BOOT_RECORD_DEFAULTS == status)
+    {
+        memset(&record, 0, sizeof(record));
+    }
+    if ((record.active_slot != FlashPartition_RunningSlot()) ||
+        (record.cm4_active_slot != running) ||
+        (0U != (record.flags & EEPROM_BOOT_RECORD_FLAG_PENDING)) ||
+        (0U != (record.cm4_flags & EEPROM_BOOT_RECORD_FLAG_CM4_PENDING)))
+    {
+        return EEPROM_BOOT_RECORD_ERROR;
+    }
+    if ((0U == record.cm4_app_version[target]) &&
+        (0U == record.cm4_app_size[target]) &&
+        (0U == record.cm4_app_crc[target]))
+    {
+        return EEPROM_BOOT_RECORD_OK;
+    }
+    record.cm4_app_version[target] = 0U;
+    record.cm4_app_size[target]    = 0U;
+    record.cm4_app_crc[target]     = 0U;
+    return EEPROMBootRecord_Save(&record);
 }
 
 /**

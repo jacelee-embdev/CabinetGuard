@@ -20,7 +20,7 @@
  * Track the CM7 default task and the CM4 counter on the CM7 time base.
  * The watchdog task controls the refresh schedule and trial confirmation.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! The kernel tick is one millisecond.
  *
@@ -59,13 +59,15 @@ typedef struct watchdog_heartbeat
 {
     uint32_t last_kick_ms;   /* Actual tick, including during startup grace.  */
     uint8_t       started;   /* Set after the first heartbeat.                */
-} watchdog_heartbeat_t;  /* Default task progress */
+} watchdog_heartbeat_t;  /* Heartbeat progress */
 
 /********************************** Defines ***********************************/
 
 /**************************** Variable Definitions ****************************/
 
 static watchdog_heartbeat_t sg_heartbeat = {0};
+static watchdog_heartbeat_t sg_cm4_progress = {0};
+static uint32_t sg_cm4_counter = 0U;
 
 /**************************** Variable Definitions ****************************/
 
@@ -189,6 +191,14 @@ watchdog_health_t Watchdog_CheckHealth(void)
     return BSP_WDG_HEALTHY;
 }
 
+/** Only the watchdog task owns the CM4 baseline. */
+void Watchdog_ResetCM4Heartbeat(const uint32_t counter)
+{
+    sg_cm4_counter = counter;
+    sg_cm4_progress.last_kick_ms = xTaskGetTickCount();
+    sg_cm4_progress.started = 1U;
+}
+
 /**
  * @brief Track changes in the CM4 counter using only the CM7 tick.
  *
@@ -201,19 +211,13 @@ watchdog_health_t Watchdog_CheckHealth(void)
  */
 watchdog_health_t Watchdog_CheckCM4Heartbeat(const uint32_t counter)
 {
-    static uint32_t last_counter = 0U;
-    static watchdog_heartbeat_t progress = {0};
-    const uint32_t now = xTaskGetTickCount();
-
     /* A zero first sample starts the deadline even if CM4 never publishes. */
-    if ((0U == progress.started) || (counter != last_counter))
+    if ((0U == sg_cm4_progress.started) || (counter != sg_cm4_counter))
     {
-        last_counter          = counter;
-        progress.last_kick_ms = now;
-        progress.started      = 1U;
+        Watchdog_ResetCM4Heartbeat(counter);
     }
 
-    const uint32_t age_ms = now - progress.last_kick_ms;
+    const uint32_t age_ms = xTaskGetTickCount() - sg_cm4_progress.last_kick_ms;
     if (age_ms > WDG_CM4_TIMEOUT_MS)
     {
 #if DEBUG_LOG_ENABLE

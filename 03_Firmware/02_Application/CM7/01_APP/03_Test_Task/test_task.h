@@ -9,13 +9,14 @@
  *
  * @author Jace | Development Dept. | JesMicro
  *
- * @brief Declare the optional CM7 W5500 test task.
+ * @brief Declare the optional CM7 RTT test task.
  *
  * Processing flow:
  *
- * Forward commands from RTT terminal zero to the network task queue.
+ * Forward W5500 commands to the network task. Exercise the CM4 hold
+ * handshake with a bounded pause and confirm recovery by heartbeat.
  *
- * @version v0.8.7 2026-12-29
+ * @version v0.8.9 2026-12-31
  *
  * @note 1 tab == 4 spaces! Exclude this task from production builds.
  *
@@ -37,7 +38,19 @@ extern "C" {
  *
  * @return None. The task runs until reset.
  *
- * @note End "w5500", "net", "tcp", "tcp open" or "tcp close" with CR or LF.
+ * @note End commands with CR or LF. Network: w5500, net, tcp [open|close].
+ *       CM4: cm4 hold, cm4 release, cm4 status, cm4 test.
+ *       Manual holds and cm4 test release after three seconds.
+ *       cm4 long holds for 12 s and verifies watchdog recovery.
+ *       cm4 timeout deliberately triggers an IWDG1 reset unless released
+ *       manually before its 12 s deadline. Use only on a test board.
+ *       cm4 guard checks protection without erasing. cm4 info reports
+ *       a debugger staging address and a boot record snapshot. Write the
+ *       inactive slot binary at +8, its CRC32 at +4 and length at +0 last
+ *       (little-endian words, 48 KiB maximum for this local test only).
+ *       cm4 write a|b, cm4 crc a|b and cm4 abort a|b ERASE that slot and
+ *       clear its old metadata. The last two inject CRC failure and abort.
+ *       Reload before each test. No command selects a new boot slot.
  */
 void Test_TaskEntry(void *p_argument);
 

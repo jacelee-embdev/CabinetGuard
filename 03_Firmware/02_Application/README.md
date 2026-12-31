@@ -4,43 +4,39 @@
 
 # STM32H757XIH6 Application · Dual-Core A/B Updates and Boot Confirmation
 
-The CM7 and CM4 cores in [CabinetGuard](../../README.md) each run FreeRTOS. CM7 handles Ethernet, firmware updates, and startup for both cores. CM4 reports its running slot and publishes a heartbeat through shared memory. Network OTA updates target CM7 only.
+In [CabinetGuard](../../README.md), CM7 and CM4 each run FreeRTOS and have their own A/B application slots. The CM7 [network task](CM7/01_APP/06_Network_Task/network_task.c) connects to the Qt host through the W5500. The [OTA task](CM7/01_APP/07_OTA/ota_task.c) handles SOIP v2.0 requests. Each update targets one core. Both cores restart, and the other core keeps its original slot.
 
 ## Key Changes and Implementation Steps
 
-CM7 now uses the existing W5500 TCP connection for SOIP v2.0 firmware updates in place of the echo test.
+The previous implementation on `main` supported network updates for CM7 only. This change adds CM4 updates and coordinates Flash access between the cores.
 
-1. **Configure the protocol.** [ota_config.h](CM7/02_System/Config/ota_config.h) defines packet sizes and timeouts. The [protocol module](CM7/01_APP/07_OTA/ota_protocol.c) builds and parses frames and checks each frame's CRC16.
-2. **Create the OTA task.** [OS_Init()](CM7/01_APP/01_OS_Init/os_init.c) initializes the static queues and creates a dedicated [OTA task](CM7/01_APP/07_OTA/ota_task.c).
-3. **Exchange data through two queues.** The [network task](CM7/01_APP/06_Network_Task/network_task.c) has exclusive access to the W5500. It posts incoming data with `OTA_PostRx()` and retrieves replies with `OTA_TakeTx()`.
-4. **Manage the session.** The [OTA state machine](CM7/01_APP/07_OTA/ota_manager.c) reports the target slot on `GET_INFO` and issues a token on `BEGIN_SESSION`. It rejects new sessions during a trial boot.
-5. **Erase and program the inactive slot.** The [firmware writer](CM7/01_APP/04_Firmware_Writer/firmware_writer.c) erases the slot on `ERASE`. `START_TRANSFER` supplies the image length and CRC32. Each `DATA` packet carries up to 512 bytes. The writer holds the first 32 bytes of the image in RAM.
-6. **Verify, commit, and reset.** `END_TRANSFER` checks the received length. Once `VERIFY` confirms the image CRC32, the device writes the first 32 bytes to Flash, checks the vectors, and records the pending trial in EEPROM. The device resets as soon as the reply has been sent or after a 5-second timeout.
-7. **Test on hardware.** The [acceptance script](../../04_Tools/OTA/cm7_acceptance.py) checks automatic reset, trial boot, and confirmation for both A → B and B → A updates.
+1. **Select the target.** The [OTA manager](CM7/01_APP/07_OTA/ota_manager.c) selects the core specified by `GET_INFO` and locks the inactive slot at `BEGIN_SESSION`. New sessions receive `Device busy` during a trial on either core.
+2. **Pause CM4.** The [coordinator](CM7/01_APP/07_OTA/ota_coordinator.c) requests a hold through SRAM4. The [CM4 hold task](CM4/01_APP/03_Hold_Task/hold_task.c) acknowledges the request from [SRAM](Common/01_APP/05_CM4HoldIPC/cm4_hold_ipc.c) and enters STOP. The watchdog suspends CM4 heartbeat checks during the hold, which is limited to 120 seconds.
+3. **Program Bank 2.** The [firmware writer](CM7/01_APP/04_Firmware_Writer/firmware_writer.c) checks that the hold is valid, erases the inactive CM4 slot and validates the vectors in the first chunk. It writes the first 32 bytes only after the CRC32 check passes.
+4. **Resume and commit.** CM7 wakes CM4 through HSEM0 and waits for its acknowledgment before recording the pending trial in EEPROM. Cancellation or disconnection also releases the hold. If recovery fails, the watchdog task stops refreshing IWDG1.
 
-## Build the CM7 Firmware
+## Build and startup
 
-Check the board and host network settings in [network_config.h](CM7/02_System/Config/network_config.h). Run these commands from `03_Firmware/02_Application` to build an image for each slot.
+Open `03_Firmware/02_Application` in VS Code and run [Build All](.vscode/tasks.json) to build all four BINs. To build only CM4 slot A, run `make -C Makefile/CM4 APP_SLOT=A`. The outputs are in `build_A/` and `build_B/` under each core's Makefile directory. The current F5 configuration points to an older ELF.
 
-```sh
-make -C Makefile/CM7 APP_SLOT=A
-make -C Makefile/CM7 APP_SLOT=B
-```
+Before migrating from older firmware, back up Flash and EEPROM. Follow the [partition table](../01_Bootloader/README.md) to flash the CM7 application with dual-core OTA support and the CM4 application with hold support locally. Keep BCM4 disabled. The CM7 Bootloader selects the CM7 slot. The CM7 application selects the CM4 slot and starts CM4. The BootStub jumps to the selected application.
 
-| Running slot | Target slot | BIN file relative to `Makefile/CM7/` |
-| --- | --- | --- |
-| A | B · `0x080A0000` | `build_B/STM32H757XIH6_CM7_APP_B.bin` |
-| B | A · `0x08020000` | `build_A/STM32H757XIH6_CM7_APP_A.bin` |
+## Qt OTA tests
 
-## Update Firmware with the Qt Host
+Configure the PC address and TCP listener to match `NETWORK_HOST` and `NETWORK_TCP_PORT` in [network_config.h](CM7/02_System/Config/network_config.h). Once connected, select the target core, read the device information and choose the BIN for the target address. Selecting the wrong file can erase the inactive slot.
 
-1. In **OTA Upgrade**, select CM7 and TCP. Set the listening port to match `NETWORK_TCP_PORT` and click **Start Listening**.
-2. Wait for the board to connect, then click **Read Device Info**. Use the table above to select the BIN file for the **target slot** and click **Upgrade**.
-3. The device resets automatically after the host reports success. Keep the board powered for 60 seconds, then read the device information again. The running slot and the active slot in EEPROM should both match the new slot, and the pending flag should be clear. See the [bootloader guide](../01_Bootloader/README.md) for rollback behavior.
+Let the board reset automatically and wait for the RTT confirmation before continuing. All four updates passed on 2026-12-31 using the Qt host and W5500.
 
-## Hardware Test Results
+| Update | Target address | Observed confirmation | Other core |
+| --- | --- | --- | --- |
+| CM4 B → A | `0x08120000` | `[2.126] CM4 APP A confirmed.` | CM7 A |
+| CM4 A → B | `0x081A0000` | `[2.126] CM4 APP B confirmed.` | CM7 A |
+| CM7 A → B | `0x080A0000` | `[50.090] Confirmed CM7 APP B.` | CM4 B |
+| CM7 B → A | `0x08020000` | `[50.090] Confirmed CM7 APP A.` | CM4 B |
 
-The [test report](../../04_Tools/OTA/README.md) shows that the device rejected oversized images, images linked for the wrong slot, and images with an incorrect CRC32. The board booted from the confirmed slot after a transfer interruption and after power loss during a partial update. The minimum free FreeRTOS heap was 4,464 bytes. The OTA task had 212 unused 32-bit words on its stack when sampled.
+The [CM4 boot manager](CM7/01_APP/05_CM4_Boot_Mgr/cm4_boot_mgr.c) checks the Alive reply and running slot. The [watchdog task](CM7/01_APP/02_Watchdog_Task/watchdog_task.c) polls every two seconds and confirms CM7 after at least 50 seconds of healthy operation. Two unconfirmed trials trigger rollback on the next boot.
+
+Hardware tests also covered eight consecutive alternating updates, rollback after failed boots on each core, disconnects, CRC errors and recovery after a power cut once CM4 had received 8 KiB. This round did not separately test session idle timeout, power loss during a single programming operation or long-term endurance. An earlier CM4 startup acknowledgment timeout remains unexplained. The final builds differ from the tested images only in the version string and have not been retested on the board. The CM4 linker still reports an RWX segment.
 
 ## License
 
