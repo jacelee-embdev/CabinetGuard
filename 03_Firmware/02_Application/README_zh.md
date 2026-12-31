@@ -80,7 +80,7 @@ make -C Makefile/CM7 APP_SLOT=B
 | CM7 | `0x08020000` | `0x080A0000` |
 | CM4 | `0x08120000` | `0x081A0000` |
 
-按[分区表](../01_Bootloader/README_zh.md)烧录对应 BIN。现有 F5 指向旧 ELF。两核启动日志仍显示 `v0.8.6`。
+按[分区表](../01_Bootloader/README_zh.md)烧录对应 BIN。现有 F5 指向旧 ELF。
 
 CM7 A/B 均已构建。实板验证了 Ping、TCP 回显、拔插网线和重启服务器后的自动重连。精简 RTT 命令后已编译并模拟测试。测试中曾出现 CM4 启动应答超时，原因待查。
 
